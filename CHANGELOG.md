@@ -15,6 +15,24 @@
 ### Planned
 - 按 `docs/模块化架构与迁移路线图.md` 分阶段迁移模块；本轮（GitHub 接入准备）只新增文档与 `.gitignore`，不改动运行时代码。
 
+## [3.5.0] - 2026-12-24
+
+### Added
+- 国内直连静态版构建：`node scripts/build-site.mjs --no-cloud` / `npm run build:cn` 生成单文件 `dist-cn/index.html`（约 459 KB），在 HTML 中注入 `neon-cloud-disabled` 标记与隐藏账号/同步按钮的样式，页脚改为“国内直连版 · 战绩保存在本机”。
+- 国内直连版已发布到花生壳 Drop 免费国内节点：<https://gicp.fun/s/uz0iu2>（免 VPN、免备案、单文件托管；当前实测国内直连约 0.43–0.47 秒完成 459 KB 下载）。
+- 云端禁用分支：`frontend/cloud-section.js` 与 `index.html` 内联段新增 `Cloud.disabled` 判断；禁用时 `cloudInit()` 直接进入本地模式、`cloudApi()` 拒绝请求、`renderCloudUI()`/`renderRecordsModal()` 隐藏账号与同步入口并显示本地战绩说明、`cloudOpenAccountModal()` 直接返回。
+- 新增 `tests/cn-direct/run-cn-direct-smoke.mjs` 与 `npm run test:cn`：验证国内直连版无 `/api` 与外部请求、无控制台错误、账号入口隐藏、本地战绩面板、棋盘点击、顶栏“音效设置”三路滑杆、中英文切换。
+- 新增文档 `docs/cn-direct/国内直连版说明.md`；`.gitignore` 忽略 `.hsk/` 与 `dist-cn/`。
+
+### Changed
+- `scripts/build-site.mjs` 支持 `--no-cloud` 与 `--out` 参数，并在读取 `index.html` 时统一换行；默认 Cloudflare 完整版构建行为保持不变。
+- 版本号、根 `README.md`、`package.json`、`package-lock.json` 与 `CHANGELOG.md` 统一升级至 3.5.0。
+
+### Verified
+- 静态检查 49/49 JS/MJS 通过；`npm run test:cn` PASS。
+- 国内直连线上验证：`https://gicp.fun/s/uz0iu2` 返回 HTTP 200，下载 458,858 字节，与本地 `dist-cn/index.html` SHA-256 完全一致（`c78a0f6eed2b...`）；Edge 无代理加载约 639 ms，仅 2 个同源请求，无 `/api`、无外部请求、无控制台错误。
+- 未修改 Cloudflare Worker、D1 数据库、用户数据与 Cloudflare 线上站点；Cloudflare 完整版仍保留原地址与完整账号同步能力。
+
 ## [3.4.0] - 2026-12-24
 
 ### Added

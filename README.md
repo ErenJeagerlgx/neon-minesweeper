@@ -1,13 +1,14 @@
-# 霓虹雷区 NEON MINESWEEPER · Cloudflare 3.4.0
+# 霓虹雷区 NEON MINESWEEPER · Cloudflare 3.5.0
 
-《霓虹雷区 NEON MINESWEEPER》公网版：Playwright/Canvas 扫雷游戏 + **Cloudflare Pages（前端）+ Workers（API）+ D1（SQLite 云端数据库）+ Turnstile（人机验证）** 免费架构。保留 3.2.0 全部玩法、技能、粒子/光环特效、音效、键盘/触控操作、桌面/iPad/手机适配与中英双语；账号系统改为**独立用户名 / 密码**，微信扫码登录与演示登录已停用且前端不显示入口。
+《霓虹雷区 NEON MINESWEEPER》公网版：Playwright/Canvas 扫雷游戏 + **Cloudflare Pages（前端）+ Workers（API）+ D1（SQLite 云端数据库）+ Turnstile（人机验证）** 免费架构，并提供一份**国内直连静态版**（禁用云端账号与同步，单文件托管在国内节点，免 VPN / 免备案）。保留 3.2.0 全部玩法、技能、粒子/光环特效、音效、键盘/触控操作、桌面/iPad/手机适配与中英双语；账号系统改为**独立用户名 / 密码**，微信扫码登录与演示登录已停用且前端不显示入口。
 
-3.3.0 的 Cloudflare 云端架构保持不变；3.4.0 完成 AudioFX 独立模块、技能注册中心与五个技能逐个迁移、原创全程背景音乐《霓虹脉冲》和顶栏“音效设置”声音控制器，并修复一局结算后“剩余雷数”显示为负数的问题。
+3.3.0 的 Cloudflare 云端架构保持不变；3.4.0 完成 AudioFX 独立模块、技能注册中心与五个技能逐个迁移、原创全程背景音乐《霓虹脉冲》和顶栏“音效设置”声音控制器，并修复一局结算后“剩余雷数”显示为负数的问题；3.5.0 新增国内直连静态版，解决无 VPN 国内直连无法访问的问题。
 
-- **公网地址**：<https://neon.luangaoxiang.ccwu.cc/>
+- **公网地址（Cloudflare 完整云端版）**：<https://neon.luangaoxiang.ccwu.cc/>
+- **国内直连地址（免 VPN / 免备案，单机本地记录版）**：<https://gicp.fun/s/uz0iu2>
 - **Worker API**：同源 `https://neon.luangaoxiang.ccwu.cc/api/*`
 - **Pages 生产域名**：<https://neon-minesweeper.pages.dev>
-- **当前版本**：3.4.0（2026-12-24）
+- **当前版本**：3.5.0（2026-12-24）
 
 ## 一、真实验收状态（先看边界）
 
@@ -22,8 +23,9 @@
 | 本地 API/安全测试 | **15/15 PASS**（本地 wrangler dev + mock Turnstile） | `tests/cloudflare/api-report.json` |
 | 本地浏览器 E2E | **10/10 PASS**（Edge headless + mock Turnstile，含离线补传） | `tests/cloudflare/e2e-report.json` |
 | 游戏前端烟测 | **6/6 PASS**（25 组棋盘配置、技能面板、5000 格 XXL、特效资产、移动端） | `tests/cloudflare/game-smoke-report.json` |
-| 静态语法检查 | 48/48 JS/MJS 通过 + 配置/迁移/前端标记检查 | `npm run check` |
+| 静态语法检查 | 49/49 JS/MJS 通过 + 配置/迁移/前端标记检查 | `npm run check` |
 | 3.4.0 工程化与回归 | 第一阶段 11/11 + 对照 11/11；第二阶段黄金基线 6/6（94 步）；音乐与音效设置专项 7/7；A/B 性能 PASS；全量 `npm test` 9/9 | `tests/phase1/evidence/`、`tests/phase2/evidence/` |
+| 3.5.0 国内直连静态版 | `npm run test:cn` PASS；线上单文件 SHA-256 与构建产物一致；国内直连 curl 约 0.43–0.47 秒；浏览器加载约 0.64 秒，无 `/api` 与外部请求 | `docs/cn-direct/国内直连版说明.md` |
 | D1 备份 | 远程备份成功（12 表 / 55 条 INSERT，SHA-256 校验）；本地备份+恢复演练通过 | `docs/数据库备份与恢复教程.md` |
 | 费用 | 仅使用 Cloudflare 免费资源（Pages / Workers / D1 / Turnstile），未购买域名/服务器/付费套餐 | 见部署验收报告 |
 
@@ -31,7 +33,7 @@
 1. Playwright 自动化下真实 Turnstile 复选框点击不触发挑战请求（Cloudflare 反自动化），因此公网注册由**真实 Edge 界面手动完成**，随后 `run-remote-tests.mjs` 以 `NEON_REMOTE_USER/NEON_REMOTE_PASS` 复用该已注册账号验证登录、游客合并、跨浏览器恢复与 D1 持久化；脚本测试 05 名称已明确标注“跳过自动化无法完成的真实 Turnstile 注册”。没有为通过 Turnstile 添加任何反检测/绕过参数。
 2. 生产 Workers WebCrypto 对 PBKDF2 的硬上限是 **100000 次迭代**，高于此值会抛 `NotSupportedError`（本地 Node/Miniflare 不复现）。因此 `PBKDF2_ITERATIONS = 100000`，这是本运行环境允许的最大值；若未来需要更强口令哈希，应评估 Workers 原生支持的替代方案或更大算力，而非继续调高到生产不支持的值。
 3. 本轮公网验收使用一个一次性测试账号；密码与 `.cloudflare-turnstile.json` 等密钥均在本地忽略文件中，未写入仓库或公开文档。`.cloudflare-remote-test.json` 不随仓库提交。
-4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.4.0 以 `README.md`、`docs/phase1/`、`docs/phase2/` 与 3.3.0 云端文档为准。
+4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.5.0 以 `README.md`、`docs/phase1/`、`docs/phase2/`、`docs/cn-direct/` 与 3.3.0 云端文档为准。
 
 ## 二、功能清单
 
@@ -53,17 +55,17 @@
 - 分级限流、登录失败冷却（IP+账号双桶 30s/120s/600s/3600s）、防用户名枚举（统一 `401 invalid_credentials` + dummy PBKDF2 等时）、异常监控指标、管理员手动/自动关闭注册、并发重复写入幂等与同名唯一约束。
 - 微信登录：旧 3.2.0 代码/文档仅作历史参考，本版本不配置、不启用、不显示入口。
 
-## 三、工程结构（3.4.0）
+## 三、工程结构（3.5.0）
 
 | 路径 | 说明 |
 |---|---|
 | `index.html` | 完整游戏前端（单文件；AudioFX 与技能注册中心区段分别由 `frontend/audiofx.js`、`frontend/skills/` 同步生成；含顶栏“音效设置”声音控制器浮层）；`scripts/apply-cloud-ui.mjs` 为账号 UI 注入脚本 |
-| `frontend/` | `audiofx.js`（AudioFX 模块源与原创 BGM，唯一事实来源）、`skills/`（技能注册中心：`contracts.js`、`bootstrap.js` 与 `boom/sweep/guess/immortal/revive` 五个技能模块）、账号弹窗 HTML/CSS 与 `cloud-section.js` |
+| `frontend/` | `audiofx.js`（AudioFX 模块源与原创 BGM，唯一事实来源）、`skills/`（技能注册中心：`contracts.js`、`bootstrap.js` 与 `boom/sweep/guess/immortal/revive` 五个技能模块）、账号弹窗 HTML/CSS 与 `cloud-section.js`（含 `Cloud.disabled` 国内直连分支） |
 | `worker/` | Workers 后端：`index.js`（路由/核心业务）、`auth.js`（PBKDF2/会话）、`guards.js`（限流/冷却/异常）、`turnstile.js`、`validate.js`、`scores.js`、`util.js`、`config.js` |
 | `migrations/0001_init.sql` | D1 初始化迁移（12 张表 + 索引 + 默认设置） |
 | `wrangler.jsonc` | Worker + D1 绑定 + 路由 + 非敏感 vars |
 | `.dev.vars.example` | 本地开发环境变量示例（不含真实密钥） |
-| `scripts/build-site.mjs` | 从 `index.html` 装配 `frontend/audiofx.js` 与 `frontend/skills/` 生成 `dist/index.html` 与 `dist/_headers`（CSP/HSTS） |
+| `scripts/build-site.mjs` | 从 `index.html` 装配 `frontend/audiofx.js` 与 `frontend/skills/` 生成 `dist/index.html` 与 `dist/_headers`；`--no-cloud` 生成国内直连单文件 `dist-cn/index.html`（禁用云端账号/同步） |
 | `scripts/audiofx-module.mjs` / `sync-audiofx.mjs` | AudioFX 模块源 → 内联块的装配逻辑与同步/校验脚本（`npm run sync:audiofx` / `check:audiofx`） |
 | `scripts/skills-module.mjs` / `sync-skills.mjs` | 技能注册中心模块源 → 内联块的装配逻辑与同步/校验脚本（`npm run sync:skills` / `check:skills`） |
 | `scripts/backup-d1.mjs` / `restore-d1.mjs` | D1 备份（SQL+SHA-256+清单）与整库恢复脚本 |
@@ -71,9 +73,11 @@
 | `tests/cloudflare/` | 本地 API、E2E、公网远程验收、游戏烟测、mock Turnstile 与 JSON 报告 |
 | `tests/phase1/` | 第一阶段 AudioFX 迁移对照回归、BGM 与声音控制器专项测试及证据（基线/迁移后/对比/AB 性能 JSON） |
 | `tests/phase2/` | 第二阶段技能注册中心黄金基线（6 场景 94 步）、技能逐个迁移对照与剩余雷数回归测试及证据 |
+| `tests/cn-direct/` | 国内直连静态版浏览器冒烟（无 `/api`/外部请求、账号入口隐藏、本地战绩、棋盘与声音设置） |
 | `tests/run-all.mjs` | 统一测试入口 `npm test`（9 步）：静态检查→构建→phase1→对照→BGM/音效设置专项→AB 性能→游戏烟测→本地 API→本地 E2E（自动启停本地 8787/8799） |
 | `docs/phase1/` | 第一阶段依赖地图、AudioFX 接口、构建/测试流程、对照测试报告、验收交付清单、下一阶段目标架构（技能注册中心） |
 | `docs/phase2/` | 第二阶段技能注册中心契约与旧技能适配层、五个技能迁移记录、交付总报告、背景音乐与声音控制器说明 |
+| `docs/cn-direct/` | 国内直连静态版说明：访问地址、与云端版差异、构建/测试命令与线上验收记录 |
 | `docs/` | Cloudflare 部署教程、用户账号系统说明、数据库备份恢复教程、自动化测试报告、安全检查报告、修改记录、部署验收报告、截图 |
 | `server.js`、`scripts/selfcheck.js` | 3.2.0 旧 Node.js 后端与自检，**保留作历史参考**，不参与 Cloudflare 运行 |
 
@@ -98,6 +102,8 @@ npm run sync:audiofx      # 修改 frontend/audiofx.js 后同步 index.html 内�
 npm run sync:skills       # 修改 frontend/skills/ 后同步 index.html 内联技能注册中心块
 npm run check             # 静态检查（含 AudioFX/技能模块同步、唯一实例、无全局污染）
 npm run build:site
+npm run build:cn          # 国内直连单文件版 -> dist-cn/index.html（禁用云端账号/同步，兼容单文件托管）
+npm run test:cn           # 国内直连版浏览器冒烟（无 /api/外部请求、本地战绩、棋盘、声音设置、双语）
 npm run test:phase1       # 第一阶段对照回归 11 项（静态服务 + 模拟 AudioContext 探针，无需 Worker）
 npm run test:phase1:compare  # 与基线证据逐项对比（11 项）
 npm run test:music        # 背景音乐与顶栏“音效设置”专项 7 项
@@ -137,11 +143,16 @@ npm run test:cf-remote
 13. [技能注册中心接口契约与旧技能适配层](docs/phase2/01-技能注册中心接口契约与旧技能适配层.md) · 迁移记录：[起死回生](docs/phase2/02-迁移-起死回生.md) · [不死之身](docs/phase2/03-迁移-不死之身.md) · [横扫千军](docs/phase2/04-迁移-横扫千军.md) · [雷区爆破](docs/phase2/05-迁移-雷区爆破.md) · [无伤猜测](docs/phase2/06-迁移-无伤猜测.md)
 14. [背景音乐与声音控制器说明](docs/phase2/08-背景音乐与声音控制器说明.md) — 原创《霓虹脉冲》BGM、全局/音效/音乐三路音量与顶栏“音效设置”浮层
 
+### 国内直连静态版（已合并 main）
+
+15. [国内直连版说明](docs/cn-direct/国内直连版说明.md) — 免 VPN / 免备案的国内节点单文件版：访问地址 <https://gicp.fun/s/uz0iu2>，禁用云端账号与同步，保留完整玩法与本地战绩；含构建/测试/线上验收记录
+
 ## 六、已知限制与注意事项
 
 - **不计费、不升级**：全部资源使用 Cloudflare 免费计划；免费额度（Workers 请求数/日、D1 读写行数/日与存储、Pages 构建/带宽）如接近上限需在 Cloudflare Dashboard 观察，未启用任何付费功能。
 - **不提供密码找回/邮箱验证**：本版本只有独立用户名+密码；没有邮箱验证与密码找回，忘记密码只能由管理员后续通过运维方式处理（当前无自助找回）。前端已明确提示该限制。
 - **防作弊为现实边界**：服务端严格校验棋盘配置、字段白名单、时间范围、幂等、归属与最佳成绩重算，但仍无法证明客户端上报的“真实人类操作过程”；不计入绝对防作弊承诺。
+- **国内直连版限制**：<https://gicp.fun/s/uz0iu2> 为纯静态单机版，不包含云端账号、跨设备同步与排行榜；战绩保存在当前浏览器本地。国内 Cloudflare 完整版地址在无代理直连时仍会被 TLS 重置，需代理访问或等待后续备案方案。花生壳 Drop 免费托管条款与链接有效期以平台实时规则为准。
 - **Cloudflare 自动注入 Web Analytics**：自定义域经 Cloudflare 代理后 HTML 末尾会被自动注入 `static.cloudflareinsights.com/beacon.min.js`；已加入 CSP 白名单。在本机代理网络下该第三方 beacon 可能 TLS 失败（`ERR_SSL_PROTOCOL_ERROR`），远程测试仅记录为外部诊断，不计入应用错误。
 - **本地代理/DNS 环境**：本机 WLAN DNS 可能对 `neon` 子域有旧负缓存；公网解析 A 记录为 Cloudflare 代理 IP（如 `172.67.199.121` / `104.21.58.32`）。Wrangler 命令若 `fetch failed`，可设置 `HTTPS_PROXY/HTTP_PROXY` 后重试（不要写进代码或文档明文）。
 - **密钥文件**：`.dev.vars`、`.cloudflare-turnstile.json`、`.cloudflare-remote-test.json`、`backups/` 均已在 `.gitignore` 中；`TURNSTILE_SECRET`、`ADMIN_TOKEN`、`IP_HASH_SALT` 仅通过 `wrangler secret put` 写入云端，不在 `wrangler.jsonc` 中出现。
