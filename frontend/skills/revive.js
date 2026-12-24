@@ -1,25 +1,109 @@
-// 技能：起死回生（极端 XXL 被动）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
-function createReviveSkill() {
-  return createLegacySkillAdapter({
+// 技能：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
+// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
+// 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
+function createReviveSkill(ctx) {
+  const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+
+  function eligible() {
+    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && ctx.state.size === 'xxl';
+  }
+
+  function creditCorrectFlag(idx) {
+    if(!eligible() || !ctx.state.minesPlaced) return false;
+    const c = ctx.state.cells[idx];
+    // 一个雷位整局最多计入一次：取消插旗不会清除已计入标记，再次插旗不重复加进度/充能
+    if(!c || !c.mine || !c.flagged || c.reviveCounted || state.credited.has(idx)) return false;
+    c.reviveCounted = true;
+    state.credited.add(idx);
+    state.correctFlags += 1;
+    state.flagProgress += 1;
+    while(state.flagProgress >= REVIVE_FLAG_NEED){
+      state.flagProgress -= REVIVE_FLAG_NEED;
+      state.charges += 1;
+    }
+    // 不显示进度、充能值，也不在充能时给出声光/文字提示，避免被用来反推插旗对错
+    return true;
+  }
+
+  function completeRevive() {
+    if(!state.active) return;
+    state.active = false;
+    if(state.timerId){ clearTimeout(state.timerId); state.timerId = 0; }
+    if(ctx.dom.reviveFx) ctx.dom.reviveFx.classList.remove('run');
+    if(ctx.dom.board) ctx.dom.board.classList.remove('revive-shake');
+    ctx.addLog(ctx.bi('「起死回生」完成复活，恢复正常扫雷', '“Revive” completed — sweeping resumes'), 'skill');
+    ctx.showToast(ctx.bi('起死回生完成！继续扫雷', 'Revive complete! Keep sweeping.'), 'revive', 3400);
+    ctx.syncAll();
+  }
+
+  function triggerPassiveRevive(idx) {
+    if(!eligible() || ctx.state.status !== 'playing' || state.active) return false;
+    if(state.charges <= 0) return false;
+    state.charges -= 1;
+    state.active = true;
+    ctx.state.stats.reviveUsed += 1;
+    ctx.state.stats.reviveSaves += 1;
+    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 2 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 2s before revival'), 'skill');
+    const node = ctx.state.els[idx];
+    const p = node ? ctx.fx.nodeCenter(node) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    if(ctx.dom.reviveFx){
+      ctx.dom.reviveFx.style.setProperty('--rx', p.x + 'px');
+      ctx.dom.reviveFx.style.setProperty('--ry', p.y + 'px');
+      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
+      ctx.dom.reviveFx.classList.remove('run');
+      void ctx.dom.reviveFx.offsetWidth;
+      ctx.dom.reviveFx.classList.add('run');
+    }
+    ctx.fx.reviveAt(p.x, p.y);
+    ctx.flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
+    if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'revive-shake', 760);
+    ctx.audio.revive();
+    breakSafeStreaks();
+    if(state.timerId) clearTimeout(state.timerId);
+    state.timerId = setTimeout(completeRevive, 2000);
+    ctx.syncAll();
+    return true;
+  }
+
+  return {
     id: 'revive',
-    meta: { labelZh: '起死回生', labelEn: 'Revive', order: 50 },
-    getState: () => S.revive,
+    meta: { labelZh: '起死回生', labelEn: 'Revive', order: 50, modes: ['skill'], difficulties: ['hard', 'hell'] },
+    getState: () => state,
     getViewState: () => ({
-      active: !!(S.revive && S.revive.active),
-      eligible: reviveSkillEligible(),
-      charges: S.revive ? S.revive.charges : 0,
-      visible: reviveSkillEligible()
+      active: !!state.active,
+      eligible: eligible(),
+      charges: state.charges,
+      visible: eligible()
     }),
     isTargeting: () => false,
-    actions: {},
+    actions: {
+      eligible: () => eligible(),
+      isActive: () => !!state.active,
+      registerFlag: (payload) => creditCorrectFlag(payload.idx),
+      tryPassiveRevive: (payload) => triggerPassiveRevive(payload.idx),
+      finish: () => completeRevive()
+    },
     hooks: {
-      onFlag: (payload) => {
-        if(payload.flagged) registerCorrectFlag(payload.idx);
+      onMinesPlaced: (payload) => {
+        if(!eligible()) return;
+        // 静默计入开局前已插对的小旗，不显示数量或进度，避免利用提示反推雷位
+        const total = payload.total || ctx.state.totalCells;
+        for(let i = 0; i < total; i++){
+          if(ctx.state.cells[i].mine && ctx.state.cells[i].flagged) creditCorrectFlag(i);
+        }
       },
-      onMineHit: (payload) => tryPassiveRevive(payload.idx)
+      onFlag: (payload) => {
+        if(payload.flagged) creditCorrectFlag(payload.idx);
+      },
+      onMineHit: (payload) => triggerPassiveRevive(payload.idx)
     },
     reset: () => {
-      S.revive = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+      state.charges = 0;
+      state.flagProgress = 0;
+      state.correctFlags = 0;
+      state.credited.clear();
+      state.active = false;
+      state.timerId = 0;
     }
-  });
+  };
 }

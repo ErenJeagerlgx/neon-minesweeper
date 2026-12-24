@@ -2242,7 +2242,7 @@ const S = {
   sweep:{ level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] },
   guess:{ usedCount:0, creditCount:0, active:false, counted:new Set(), cacheKey:'', cachedResult:null },
   immortal:{ usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false },
-  revive:{ charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 },
+  revive:null,
   candidate:null, hasDeduction:false, previewCenter:null, previewEls:[],
   stats:{ clicks:0, flags:0, boomUsed:0, boomMines:0, sweepUsed:0, sweepMines:0, guessUsed:0, guessMines:0, immortalUsed:0, immortalSaves:0, reviveUsed:0, reviveSaves:0 },
   logs:[], logSeq:0,
@@ -2309,10 +2309,8 @@ function immortalReady(){
   if(S.immortal.usedCount >= S.immortal.maxUses) return false;
   return S.immortal.freeUse > 0 || S.immortal.chargeClicks >= IMMORTAL_NEED;
 }
-function reviveSkillEligible(){
-  return S.mode === 'skill' && SKILL_DIFFS.has(S.difficulty) && S.size === 'xxl';
-}
-function reviveActive(){ return !!(S.revive && S.revive.active); }
+function reviveSkillEligible(){ return SkillRegistry.dispatch('revive', 'eligible', {}, SkillContext); }
+function reviveActive(){ return SkillRegistry.dispatch('revive', 'isActive', {}, SkillContext); }
 function revealReviveCardSoon(){
   if(!reviveSkillEligible() || !el.reviveCard) return;
   requestAnimationFrame(() => {
@@ -4933,12 +4931,7 @@ function placeMines(safeIdx){
     S.cells[i].num = mine[i] ? 0 : nums[i];
   }
   S.minesPlaced = true;
-  if(reviveSkillEligible()){
-    // 静默计入开局前已插对的小旗，不显示数量或进度，避免利用提示反推雷位
-    for(let i = 0; i < total; i++){
-      if(S.cells[i].mine && S.cells[i].flagged) registerCorrectFlag(i, { quiet:true });
-    }
-  }
+  SkillRegistry.notify('onMinesPlaced', { total }, SkillContext);
   return true;
 }
 
@@ -5014,69 +5007,10 @@ function breakSafeStreaks(){
   if(broke) addLog(BI('踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数', 'A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted'), 'info');
 }
 
-/* ============================================================
-   技能 5：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
-   ============================================================ */
-function registerCorrectFlag(idx, opts){
-  opts = opts || {};
-  if(!reviveSkillEligible() || !S.minesPlaced) return false;
-  const c = S.cells[idx];
-  const rv = S.revive;
-  // 一个雷位整局最多计入一次：取消插旗不会清除已计入标记，再次插旗不重复加进度/充能
-  if(!c || !c.mine || !c.flagged || c.reviveCounted || rv.credited.has(idx)) return false;
-  c.reviveCounted = true;
-  rv.credited.add(idx);
-  rv.correctFlags += 1;
-  rv.flagProgress += 1;
-  while(rv.flagProgress >= REVIVE_FLAG_NEED){
-    rv.flagProgress -= REVIVE_FLAG_NEED;
-    rv.charges += 1;
-  }
-  // 不显示进度、充能值，也不在充能时给出声光/文字提示，避免被用来反推插旗对错
-  return true;
-}
-
-function tryPassiveRevive(idx){
-  if(!reviveSkillEligible() || S.status !== 'playing' || !S.revive || S.revive.active) return false;
-  const rv = S.revive;
-  if(rv.charges <= 0) return false;
-  rv.charges -= 1;
-  rv.active = true;
-  S.stats.reviveUsed += 1;
-  S.stats.reviveSaves += 1;
-  addLog(BI('「起死回生」被动触发：' + rcLabel(idx) + ' 是雷 · 全屏红闪 2 秒后复活', '“Revive” passive trigger: ' + rcLabel(idx) + ' is a mine · full-screen red flash for 2s before revival'), 'skill');
-  const node = S.els[idx];
-  const p = node ? FX.nodeCenter(node) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  if(el.reviveFx){
-    el.reviveFx.style.setProperty('--rx', p.x + 'px');
-    el.reviveFx.style.setProperty('--ry', p.y + 'px');
-    if(el.reviveFxSub) el.reviveFxSub.textContent = T('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
-    el.reviveFx.classList.remove('run');
-    void el.reviveFx.offsetWidth;
-    el.reviveFx.classList.add('run');
-  }
-  FX.reviveAt(p.x, p.y);
-  flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
-  if(el.board) restartClass(el.board, 'revive-shake', 760);
-  AudioFX.revive();
-  breakSafeStreaks();
-  if(rv.timerId) clearTimeout(rv.timerId);
-  rv.timerId = setTimeout(finishRevive, 2000);
-  syncAll();
-  return true;
-}
-
-function finishRevive(){
-  if(!S.revive || !S.revive.active) return;
-  const rv = S.revive;
-  rv.active = false;
-  if(rv.timerId){ clearTimeout(rv.timerId); rv.timerId = 0; }
-  if(el.reviveFx) el.reviveFx.classList.remove('run');
-  if(el.board) el.board.classList.remove('revive-shake');
-  addLog(BI('「起死回生」完成复活，恢复正常扫雷', '“Revive” completed — sweeping resumes'), 'skill');
-  showToast(BI('起死回生完成！继续扫雷', 'Revive complete! Keep sweeping.'), 'revive', 3400);
-  syncAll();
-}
+/* 技能 5：起死回生已迁移至 frontend/skills/revive.js；此处仅保留 window.NeonMines 兼容入口与兼容别名 */
+function registerCorrectFlag(idx, opts){ return SkillRegistry.dispatch('revive', 'registerFlag', { idx, opts }, SkillContext); }
+function tryPassiveRevive(idx){ return SkillRegistry.dispatch('revive', 'tryPassiveRevive', { idx }, SkillContext); }
+function finishRevive(){ return SkillRegistry.dispatch('revive', 'finish', {}, SkillContext); }
 
 /* ============================================================
    开局闭合矩形检测（不死之身加成）
@@ -6688,7 +6622,7 @@ function toggleFlag(idx){
 
 function handleLeftClick(idx){
   if(idx < 0 || idx >= S.totalCells || !S.cells[idx]) return;
-  if(S.revive.active) return;
+  if(reviveActive()) return;
   if(S.status === 'won' || S.status === 'lost') return;
   const targetSkill = SkillRegistry.resolveTarget(SkillContext);
   if(targetSkill){ SkillRegistry.dispatch(targetSkill, 'target', { idx }, SkillContext); return; }
@@ -7707,30 +7641,114 @@ function createImmortalSkill() {
   });
 }
 /* ---- frontend/skills/revive.js ---- */
-// 技能：起死回生（极端 XXL 被动）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
-function createReviveSkill() {
-  return createLegacySkillAdapter({
+// 技能：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
+// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
+// 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
+function createReviveSkill(ctx) {
+  const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+
+  function eligible() {
+    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && ctx.state.size === 'xxl';
+  }
+
+  function creditCorrectFlag(idx) {
+    if(!eligible() || !ctx.state.minesPlaced) return false;
+    const c = ctx.state.cells[idx];
+    // 一个雷位整局最多计入一次：取消插旗不会清除已计入标记，再次插旗不重复加进度/充能
+    if(!c || !c.mine || !c.flagged || c.reviveCounted || state.credited.has(idx)) return false;
+    c.reviveCounted = true;
+    state.credited.add(idx);
+    state.correctFlags += 1;
+    state.flagProgress += 1;
+    while(state.flagProgress >= REVIVE_FLAG_NEED){
+      state.flagProgress -= REVIVE_FLAG_NEED;
+      state.charges += 1;
+    }
+    // 不显示进度、充能值，也不在充能时给出声光/文字提示，避免被用来反推插旗对错
+    return true;
+  }
+
+  function completeRevive() {
+    if(!state.active) return;
+    state.active = false;
+    if(state.timerId){ clearTimeout(state.timerId); state.timerId = 0; }
+    if(ctx.dom.reviveFx) ctx.dom.reviveFx.classList.remove('run');
+    if(ctx.dom.board) ctx.dom.board.classList.remove('revive-shake');
+    ctx.addLog(ctx.bi('「起死回生」完成复活，恢复正常扫雷', '“Revive” completed — sweeping resumes'), 'skill');
+    ctx.showToast(ctx.bi('起死回生完成！继续扫雷', 'Revive complete! Keep sweeping.'), 'revive', 3400);
+    ctx.syncAll();
+  }
+
+  function triggerPassiveRevive(idx) {
+    if(!eligible() || ctx.state.status !== 'playing' || state.active) return false;
+    if(state.charges <= 0) return false;
+    state.charges -= 1;
+    state.active = true;
+    ctx.state.stats.reviveUsed += 1;
+    ctx.state.stats.reviveSaves += 1;
+    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 2 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 2s before revival'), 'skill');
+    const node = ctx.state.els[idx];
+    const p = node ? ctx.fx.nodeCenter(node) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    if(ctx.dom.reviveFx){
+      ctx.dom.reviveFx.style.setProperty('--rx', p.x + 'px');
+      ctx.dom.reviveFx.style.setProperty('--ry', p.y + 'px');
+      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
+      ctx.dom.reviveFx.classList.remove('run');
+      void ctx.dom.reviveFx.offsetWidth;
+      ctx.dom.reviveFx.classList.add('run');
+    }
+    ctx.fx.reviveAt(p.x, p.y);
+    ctx.flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
+    if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'revive-shake', 760);
+    ctx.audio.revive();
+    breakSafeStreaks();
+    if(state.timerId) clearTimeout(state.timerId);
+    state.timerId = setTimeout(completeRevive, 2000);
+    ctx.syncAll();
+    return true;
+  }
+
+  return {
     id: 'revive',
-    meta: { labelZh: '起死回生', labelEn: 'Revive', order: 50 },
-    getState: () => S.revive,
+    meta: { labelZh: '起死回生', labelEn: 'Revive', order: 50, modes: ['skill'], difficulties: ['hard', 'hell'] },
+    getState: () => state,
     getViewState: () => ({
-      active: !!(S.revive && S.revive.active),
-      eligible: reviveSkillEligible(),
-      charges: S.revive ? S.revive.charges : 0,
-      visible: reviveSkillEligible()
+      active: !!state.active,
+      eligible: eligible(),
+      charges: state.charges,
+      visible: eligible()
     }),
     isTargeting: () => false,
-    actions: {},
+    actions: {
+      eligible: () => eligible(),
+      isActive: () => !!state.active,
+      registerFlag: (payload) => creditCorrectFlag(payload.idx),
+      tryPassiveRevive: (payload) => triggerPassiveRevive(payload.idx),
+      finish: () => completeRevive()
+    },
     hooks: {
-      onFlag: (payload) => {
-        if(payload.flagged) registerCorrectFlag(payload.idx);
+      onMinesPlaced: (payload) => {
+        if(!eligible()) return;
+        // 静默计入开局前已插对的小旗，不显示数量或进度，避免利用提示反推雷位
+        const total = payload.total || ctx.state.totalCells;
+        for(let i = 0; i < total; i++){
+          if(ctx.state.cells[i].mine && ctx.state.cells[i].flagged) creditCorrectFlag(i);
+        }
       },
-      onMineHit: (payload) => tryPassiveRevive(payload.idx)
+      onFlag: (payload) => {
+        if(payload.flagged) creditCorrectFlag(payload.idx);
+      },
+      onMineHit: (payload) => triggerPassiveRevive(payload.idx)
     },
     reset: () => {
-      S.revive = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+      state.charges = 0;
+      state.flagProgress = 0;
+      state.correctFlags = 0;
+      state.credited.clear();
+      state.active = false;
+      state.timerId = 0;
     }
-  });
+  };
 }
 /* ---- frontend/skills/bootstrap.js ---- */
 // 技能注册中心启动：构造唯一实例，注册五个技能（基础阶段均为旧技能适配器）。
@@ -7764,6 +7782,8 @@ SkillRegistry.register(createSweepSkill(SkillContext));
 SkillRegistry.register(createGuessSkill(SkillContext));
 SkillRegistry.register(createImmortalSkill(SkillContext));
 SkillRegistry.register(createReviveSkill(SkillContext));
+// 已迁移技能：兼容旧读取路径 S.revive（与技能自有状态为同一对象，不保留第二份数据）。
+S.revive = SkillRegistry.getState('revive', SkillContext);
 /* <skills-module:end> */
 
 init();
