@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isAudioFXInSync, computeAudioFXModuleInfo } from './audiofx-module.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const targets = [];
@@ -17,7 +18,7 @@ function walk(dir, out = []) {
   }
   return out;
 }
-for (const dir of ['worker', 'scripts', 'frontend', 'tests/cloudflare']) targets.push(...walk(path.join(root, dir)));
+for (const dir of ['worker', 'scripts', 'frontend', 'tests']) targets.push(...walk(path.join(root, dir)));
 for (const file of ['server.js']) if (fs.existsSync(path.join(root, file))) targets.push(path.join(root, file));
 const uniqueTargets = Array.from(new Set(targets)).sort();
 let failed = 0;
@@ -63,6 +64,21 @@ if (/id=["'](?:wechatQrShell|demoLoginBtn)["']/.test(html)) fail('index.html 仍
 else ok('index.html 不含微信扫码/演示登录入口元素');
 if (!/PBKDF2_ITERATIONS\s*=\s*100000/.test(fs.readFileSync(path.join(root, 'worker/config.js'), 'utf8'))) fail('worker/config.js PBKDF2_ITERATIONS 必须为 100000（Workers 生产上限）');
 else ok('PBKDF2_ITERATIONS = 100000（符合 Workers WebCrypto 上限）');
+// AudioFX 模块源一致性（frontend/audiofx.js -> index.html 内联块）
+try {
+  const sync = isAudioFXInSync();
+  const info = computeAudioFXModuleInfo();
+  if (!sync.inSync) fail('index.html 内联 AudioFX 与 frontend/audiofx.js 不一致，请运行 npm run sync:audiofx');
+  else ok(`AudioFX 模块源已同步（module ${info.moduleLines} 行 / ${info.moduleBytes}B；inline ${info.inlineLines} 行 / ${info.inlineBytes}B）`);
+  const markers = (html.match(/\/\* <audiofx-module:start> \*\//g) || []).length;
+  const ends = (html.match(/\/\* <audiofx-module:end> \*\//g) || []).length;
+  const factory = (html.match(/function createAudioFX\(/g) || []).length;
+  const instance = (html.match(/const AudioFX = createAudioFX\(\{ isEnabled: \(\) => S\.soundOn \}\);/g) || []).length;
+  if (markers !== 1 || ends !== 1 || factory !== 1 || instance !== 1) fail(`AudioFX 内联结构异常（start=${markers} end=${ends} factory=${factory} instance=${instance}）`);
+  else ok('index.html 中 AudioFX 内联块唯一且由 createAudioFX({ isEnabled: () => S.soundOn }) 实例化');
+  if (/\bwindow\.AudioFX\b|\bglobalThis\.AudioFX\b/.test(html)) fail('index.html 不得把 AudioFX 挂载到 window/globalThis');
+  else ok('AudioFX 未挂载到 window/globalThis（无新增全局污染）');
+} catch (err) { fail('AudioFX 模块源检查异常: ' + err.message); }
 for (const secretFile of ['.cloudflare-turnstile.json', '.dev.vars']) {
   if (fs.existsSync(path.join(root, secretFile))) ok(`${secretFile} 存在（本地敏感文件，已被 .gitignore 忽略）`);
 }

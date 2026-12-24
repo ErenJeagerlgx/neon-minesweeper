@@ -1,0 +1,242 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-24T10:29:48.281Z",
+  "baseline": {
+    "label": "baseline-7d9f527",
+    "commit": null,
+    "distBytes": 411112,
+    "distSha256": "aebe83207654b76fe3f7c006737a17406fb47527acd85ddde62d50168ed4c513"
+  },
+  "after": {
+    "label": "after-audiofx-module",
+    "commit": null,
+    "distBytes": 411597,
+    "distSha256": "832618edc4251ceb7a6934130b4663a5ed03c6c25995829a4706c8e9452c6b27"
+  },
+  "performance": {
+    "initReadyMedianMs": {
+      "baseline": 496.9,
+      "after": 548.99,
+      "deltaMs": 52.09,
+      "limit": "上限 = baseline × 1.35 + 60ms"
+    },
+    "buildEasyMedianMs": {
+      "baseline": 0.8,
+      "after": 0.9,
+      "deltaMs": 0.1,
+      "limit": "上限 = baseline × 1.5 + 3ms"
+    },
+    "buildXxlMedianMs": {
+      "baseline": 45.3,
+      "after": 38.3,
+      "deltaMs": -7,
+      "limit": "上限 = baseline × 1.3 + 10ms"
+    },
+    "audioBenchMedianMs": {
+      "baseline": 26.4,
+      "after": 20.8,
+      "deltaMs": -5.6,
+      "limit": "上限 = baseline × 1.4 + 3ms"
+    }
+  },
+  "checks": [
+    {
+      "name": "两份报告均全部通过（baseline ok + after ok）",
+      "ok": true,
+      "detail": {
+        "basePass": 11,
+        "afterPass": 11
+      }
+    },
+    {
+      "name": "启动初始状态 / NeonMines 接口键 / 无新增 window 全局与基线完全一致",
+      "ok": true,
+      "detail": {
+        "neonKeys": 57,
+        "soundLabel": "音效 开"
+      }
+    },
+    {
+      "name": "24 组音效 WebAudio 遥测签名（节点/频率/滑音/增益/包络/延迟/噪声缓冲内容）逐事件完全一致",
+      "ok": true,
+      "detail": {
+        "calls": 23,
+        "events": 898
+      }
+    },
+    {
+      "name": "固定音量参数画像与静音门控一致",
+      "ok": true,
+      "detail": {
+        "methods": 19
+      }
+    },
+    {
+      "name": "核心玩法：建盘、首击、插旗/取消、踩雷失败、完整胜利的触发事件序列一致",
+      "ok": true,
+      "detail": {
+        "firstRevealed": 39,
+        "winEvents": 110,
+        "loseEvents": 25
+      }
+    },
+    {
+      "name": "技能系统：雷区爆破充能/瞄准/发动、不死之身瞄准的状态与事件序列一致",
+      "ok": true,
+      "detail": {
+        "events": [
+          200,
+          22,
+          76,
+          33
+        ]
+      }
+    },
+    {
+      "name": "动画资产：46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boomAt=109 粒子数一致",
+      "ok": true,
+      "detail": {
+        "keyframes": 46,
+        "sparkCard": 17,
+        "boomAt": 109
+      }
+    },
+    {
+      "name": "iPad 横屏 1024×768 触控与布局：无横向溢出、长按插旗、点按开局一致（坐标容差 ≤2px）",
+      "ok": true,
+      "detail": {
+        "layout": {
+          "innerWidth": 1024,
+          "innerHeight": 768,
+          "scrollWidth": 1024,
+          "scrollHeight": 861,
+          "soundBtn": {
+            "x": 910,
+            "y": 15,
+            "w": 90,
+            "h": 40,
+            "right": 1000,
+            "bottom": 55
+          },
+          "topbar": {
+            "x": 0,
+            "y": 0,
+            "w": 1024,
+            "h": 64,
+            "right": 1024,
+            "bottom": 64
+          },
+          "boardScroll": {
+            "x": 75,
+            "y": 292,
+            "w": 525,
+            "h": 427,
+            "right": 600,
+            "bottom": 719
+          },
+          "boardWrap": {
+            "x": 35,
+            "y": 281,
+            "w": 576,
+            "h": 478,
+            "right": 611,
+            "bottom": 759
+          },
+          "skillPanelHidden": true,
+          "cells": 81
+        },
+        "longPress": {
+          "flagged": true,
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "name": "iPad 竖屏 768×1024 布局：无横向溢出、控件可见（坐标容差 ≤2px）",
+      "ok": true,
+      "detail": {
+        "layout": {
+          "innerWidth": 768,
+          "innerHeight": 1024,
+          "scrollWidth": 768,
+          "scrollHeight": 1657,
+          "soundBtn": {
+            "x": 654,
+            "y": 15,
+            "w": 90,
+            "h": 40,
+            "right": 744,
+            "bottom": 55
+          },
+          "soundVisible": true,
+          "boardScroll": {
+            "x": 81,
+            "y": 246,
+            "w": 635,
+            "h": 490,
+            "right": 716,
+            "bottom": 736
+          },
+          "difficultyGrid": {
+            "x": 40,
+            "y": 994,
+            "w": 688,
+            "h": 49,
+            "right": 728,
+            "bottom": 1043
+          },
+          "sizeGrid": {
+            "x": 40,
+            "y": 1075,
+            "w": 688,
+            "h": 49,
+            "right": 728,
+            "bottom": 1124
+          },
+          "cells": 81
+        }
+      }
+    },
+    {
+      "name": "性能无回退（启动就绪、开局建盘、音效调用微基准；含 5 次/3 次中位数）",
+      "ok": true,
+      "detail": {
+        "initReadyMedianMs": {
+          "baseline": 496.9,
+          "after": 548.99,
+          "deltaMs": 52.09,
+          "limit": "上限 = baseline × 1.35 + 60ms"
+        },
+        "buildEasyMedianMs": {
+          "baseline": 0.8,
+          "after": 0.9,
+          "deltaMs": 0.1,
+          "limit": "上限 = baseline × 1.5 + 3ms"
+        },
+        "buildXxlMedianMs": {
+          "baseline": 45.3,
+          "after": 38.3,
+          "deltaMs": -7,
+          "limit": "上限 = baseline × 1.3 + 10ms"
+        },
+        "audioBenchMedianMs": {
+          "baseline": 26.4,
+          "after": 20.8,
+          "deltaMs": -5.6,
+          "limit": "上限 = baseline × 1.4 + 3ms"
+        }
+      }
+    },
+    {
+      "name": "构建产物信息记录（仅比较代码增量，不要求哈希相同）",
+      "ok": true,
+      "detail": {
+        "baselineBytes": 411112,
+        "afterBytes": 411597,
+        "deltaBytes": 485,
+        "baselineSha256": "aebe83207654b76fe3f7c006737a17406fb47527acd85ddde62d50168ed4c513",
+        "afterSha256": "832618edc4251ceb7a6934130b4663a5ed03c6c25995829a4706c8e9452c6b27"
+      }
+    }
+  ]
+}
