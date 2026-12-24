@@ -15,6 +15,18 @@
 ### Planned
 - 按 `docs/模块化架构与迁移路线图.md` 分阶段迁移模块；本轮（GitHub 接入准备）只新增文档与 `.gitignore`，不改动运行时代码。
 
+## [3.5.1] - 2026-12-24
+
+### Changed
+- GitHub 首页 `README.md` 新增“在线游玩”线路表，明确标注：
+  - **国内网址**：<https://gicp.fun/s/uz0iu2>（国内节点直连，免 VPN / 免备案；纯静态单机版，保留玩法、技能、BGM 与本地战绩，不含云端账号同步）
+  - **国外网址**：<https://neon.luangaoxiang.ccwu.cc/>（Cloudflare 完整云端版，支持账号注册/登录与云端战绩同步；国内无代理直连可能无法打开）
+  - **国外备用域名**：<https://neon-minesweeper.pages.dev>
+- 版本号与 `README.md` 标题、当前版本、工程结构统一更新至 3.5.1。
+
+### Verified
+- 仅文档与版本号变更，未修改运行时代码、Worker、D1 或任何线上部署。
+
 ## [3.5.0] - 2026-12-24
 
 ### Added

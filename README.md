@@ -1,14 +1,19 @@
-# 霓虹雷区 NEON MINESWEEPER · Cloudflare 3.5.0
+# 霓虹雷区 NEON MINESWEEPER · Cloudflare 3.5.1
 
 《霓虹雷区 NEON MINESWEEPER》公网版：Playwright/Canvas 扫雷游戏 + **Cloudflare Pages（前端）+ Workers（API）+ D1（SQLite 云端数据库）+ Turnstile（人机验证）** 免费架构，并提供一份**国内直连静态版**（禁用云端账号与同步，单文件托管在国内节点，免 VPN / 免备案）。保留 3.2.0 全部玩法、技能、粒子/光环特效、音效、键盘/触控操作、桌面/iPad/手机适配与中英双语；账号系统改为**独立用户名 / 密码**，微信扫码登录与演示登录已停用且前端不显示入口。
 
-3.3.0 的 Cloudflare 云端架构保持不变；3.4.0 完成 AudioFX 独立模块、技能注册中心与五个技能逐个迁移、原创全程背景音乐《霓虹脉冲》和顶栏“音效设置”声音控制器，并修复一局结算后“剩余雷数”显示为负数的问题；3.5.0 新增国内直连静态版，解决无 VPN 国内直连无法访问的问题。
+3.3.0 的 Cloudflare 云端架构保持不变；3.4.0 完成 AudioFX 独立模块、技能注册中心与五个技能逐个迁移、原创全程背景音乐《霓虹脉冲》和顶栏“音效设置”声音控制器，并修复一局结算后“剩余雷数”显示为负数的问题；3.5.0 新增国内直连静态版，解决无 VPN 国内直连无法访问的问题；3.5.1 在 GitHub 首页明确区分国内网址与国外网址。
 
-- **公网地址（Cloudflare 完整云端版）**：<https://neon.luangaoxiang.ccwu.cc/>
-- **国内直连地址（免 VPN / 免备案，单机本地记录版）**：<https://gicp.fun/s/uz0iu2>
+## 在线游玩
+
+| 线路 | 网址 | 说明 |
+|---|---|---|
+| **国内网址** | <https://gicp.fun/s/uz0iu2> | 国内节点直连，**免 VPN / 免备案**；纯静态单机版，玩法、技能、BGM 与本地战绩完整，不含云端账号同步 |
+| **国外网址** | <https://neon.luangaoxiang.ccwu.cc/> | Cloudflare **完整云端版**（全球节点）；支持账号注册 / 登录与云端战绩同步；国内无代理直连可能无法打开 |
+| 国外备用域名 | <https://neon-minesweeper.pages.dev> | Cloudflare Pages 默认域名 |
+
 - **Worker API**：同源 `https://neon.luangaoxiang.ccwu.cc/api/*`
-- **Pages 生产域名**：<https://neon-minesweeper.pages.dev>
-- **当前版本**：3.5.0（2026-12-24）
+- **当前版本**：3.5.1（2026-12-24）
 
 ## 一、真实验收状态（先看边界）
 
@@ -33,7 +38,7 @@
 1. Playwright 自动化下真实 Turnstile 复选框点击不触发挑战请求（Cloudflare 反自动化），因此公网注册由**真实 Edge 界面手动完成**，随后 `run-remote-tests.mjs` 以 `NEON_REMOTE_USER/NEON_REMOTE_PASS` 复用该已注册账号验证登录、游客合并、跨浏览器恢复与 D1 持久化；脚本测试 05 名称已明确标注“跳过自动化无法完成的真实 Turnstile 注册”。没有为通过 Turnstile 添加任何反检测/绕过参数。
 2. 生产 Workers WebCrypto 对 PBKDF2 的硬上限是 **100000 次迭代**，高于此值会抛 `NotSupportedError`（本地 Node/Miniflare 不复现）。因此 `PBKDF2_ITERATIONS = 100000`，这是本运行环境允许的最大值；若未来需要更强口令哈希，应评估 Workers 原生支持的替代方案或更大算力，而非继续调高到生产不支持的值。
 3. 本轮公网验收使用一个一次性测试账号；密码与 `.cloudflare-turnstile.json` 等密钥均在本地忽略文件中，未写入仓库或公开文档。`.cloudflare-remote-test.json` 不随仓库提交。
-4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.5.0 以 `README.md`、`docs/phase1/`、`docs/phase2/`、`docs/cn-direct/` 与 3.3.0 云端文档为准。
+4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.5.1 以 `README.md`、`docs/phase1/`、`docs/phase2/`、`docs/cn-direct/` 与 3.3.0 云端文档为准。
 
 ## 二、功能清单
 
@@ -55,7 +60,7 @@
 - 分级限流、登录失败冷却（IP+账号双桶 30s/120s/600s/3600s）、防用户名枚举（统一 `401 invalid_credentials` + dummy PBKDF2 等时）、异常监控指标、管理员手动/自动关闭注册、并发重复写入幂等与同名唯一约束。
 - 微信登录：旧 3.2.0 代码/文档仅作历史参考，本版本不配置、不启用、不显示入口。
 
-## 三、工程结构（3.5.0）
+## 三、工程结构（3.5.1）
 
 | 路径 | 说明 |
 |---|---|
