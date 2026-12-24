@@ -8,6 +8,8 @@
     "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
     "dev:api": "wrangler dev --local --ip 127.0.0.1 --port 8787",
     "build:site": "node scripts/build-site.mjs",
+    "build:cn": "node scripts/build-site.mjs --no-cloud",
+    "test:cn": "node tests/cn-direct/run-cn-direct-smoke.mjs",
     "sync:audiofx": "node scripts/sync-audiofx.mjs",
     "check:audiofx": "node scripts/sync-audiofx.mjs --check",
     "sync:skills": "node scripts/sync-skills.mjs",

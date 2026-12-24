@@ -46,6 +46,12 @@ const CLOUD_ERROR_TEXT = {
 };
 
 const Cloud = {
+  disabled: (() => {
+    try {
+      const meta = document.querySelector('meta[name="neon-cloud-disabled"]');
+      return !!(meta && meta.getAttribute('content') === '1');
+    } catch (err) { return false; }
+  })(),
   protocolOk: (location.protocol === 'http:' || location.protocol === 'https:'),
   apiBase: (() => {
     try {
@@ -168,6 +174,7 @@ function cloudApiUrl(path) {
   return base + path;
 }
 async function cloudApi(path, opts) {
+  if (Cloud.disabled) { const err = new Error('cloud_disabled'); err.code = 'cloud_disabled'; throw err; }
   opts = opts || {};
   const init = {
     method: opts.method || 'GET',
@@ -348,6 +355,11 @@ async function cloudInit() {
   if (Cloud.initialized) return Cloud.initPromise || Promise.resolve();
   Cloud.initialized = true;
   cloudBindUI();
+  if (Cloud.disabled) {
+    Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local'; Cloud.syncError = '';
+    renderCloudUI();
+    return Promise.resolve();
+  }
   if (!Cloud.protocolOk) {
     Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local';
     renderCloudUI();
@@ -611,6 +623,13 @@ function cloudSyncStatus() {
 }
 function renderCloudUI() {
   if (!el || !el.accountBtn) return;
+  if (Cloud.disabled) {
+    el.accountBtn.classList.add('hidden');
+    el.accountBtn.setAttribute('aria-hidden', 'true');
+    el.accountBtn.tabIndex = -1;
+    if (el.recordsModal && !el.recordsModal.classList.contains('hidden')) renderRecordsModal();
+    return;
+  }
   const st = cloudSyncStatus();
   let dataState = 'local';
   let name = T('登录 / 注册', 'Sign In / Register');
@@ -781,9 +800,13 @@ function renderRecordsModal() {
   })();
   const rate = t.games ? Math.round((t.wins || 0) * 100 / t.games) : 0;
   el.recordsTitle.textContent = loggedIn ? T('我的云端战绩', 'My Cloud Records') : T('我的战绩', 'My Records');
-  el.recordsLead.textContent = loggedIn
-    ? T('已登录「' + displayNickname(Cloud.user) + '」 · 服务端共 ' + (t.games || 0) + ' 局记录，退出后重新登录仍会同步。', 'Signed in as “' + displayNickname(Cloud.user) + '” · ' + (t.games || 0) + ' ' + ((t.games || 0) === 1 ? 'game' : 'games') + ' saved on the server; signing in again after signing out syncs them back.')
-    : T('当前为本地模式，最佳成绩与最近对局保存在此浏览器；登录账号后会自动合并并同步到云端。', 'Local Mode: best times and recent matches are stored in this browser. Sign in to merge and sync them to the cloud automatically.');
+  if (Cloud.disabled) {
+    el.recordsLead.textContent = T('国内直连版：最佳成绩与最近对局保存在此浏览器，不连接云端账号。', 'China Direct Edition: best times and recent matches are stored in this browser; cloud accounts are not connected.');
+  } else {
+    el.recordsLead.textContent = loggedIn
+      ? T('已登录「' + displayNickname(Cloud.user) + '」 · 服务端共 ' + (t.games || 0) + ' 局记录，退出后重新登录仍会同步。', 'Signed in as “' + displayNickname(Cloud.user) + '” · ' + (t.games || 0) + ' ' + ((t.games || 0) === 1 ? 'game' : 'games') + ' saved on the server; signing in again after signing out syncs them back.')
+      : T('当前为本地模式，最佳成绩与最近对局保存在此浏览器；登录账号后会自动合并并同步到云端。', 'Local Mode: best times and recent matches are stored in this browser. Sign in to merge and sync them to the cloud automatically.');
+  }
   el.recordsSummary.innerHTML = cloudStatsHtml(t, rate);
 
   const bestItems = [];
@@ -820,7 +843,12 @@ function renderRecordsModal() {
   }).join('') : '<div class="records-empty">' + T('还没有对局记录。完成任意一局后，这里会显示结果、用时与配置。', 'No matches yet. Finish a round to see its result, time and setup here.') + '</div>';
 
   const st = cloudSyncStatus();
-  if (loggedIn) {
+  if (Cloud.disabled) {
+    const localCount = cloudReadGuestHistory().length;
+    el.recordsSyncNote.textContent = T('本地保存 · 共 ' + localCount + ' 局（国内直连版）', 'Saved locally · ' + localCount + ' ' + (localCount === 1 ? 'game' : 'games') + ' (China Direct)');
+    el.recordsSyncBtn.classList.add('hidden');
+    el.recordsSyncBtn.disabled = true;
+  } else if (loggedIn) {
     if (st.cls === 'syncing') el.recordsSyncNote.textContent = T('正在同步到云端…', 'Syncing to the cloud…');
     else if (st.cls === 'error') el.recordsSyncNote.textContent = T('同步失败：' + cloudErrorText(Cloud.syncError || 'sync_failed') + ' · 本机暂存待重试', 'Sync failed: ' + cloudErrorText(Cloud.syncError || 'sync_failed') + ' · Saved locally and will retry');
     else el.recordsSyncNote.textContent = T('已同步云端 · 共 ' + (t.games || 0) + ' 局', 'Synced to the cloud · ' + (t.games || 0) + ' ' + ((t.games || 0) === 1 ? 'game' : 'games'));
@@ -832,7 +860,7 @@ function renderRecordsModal() {
   }
 }
 function cloudOpenAccountModal() {
-  if (!el || !el.accountModal) return;
+  if (!el || !el.accountModal || Cloud.disabled) return;
   if (!Cloud.user) {
     Cloud.authMode = 'login';
     Cloud.authError = '';

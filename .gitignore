@@ -30,7 +30,9 @@ data/
 node_modules/
 .wrangler/
 .wrangler-dry/
+.hsk/
 dist/
+dist-cn/
 build/
 .cache/
 .parcel-cache/
