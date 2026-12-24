@@ -1,0 +1,63 @@
+{
+  "kind": "phase2-skill-golden-comparison",
+  "generatedAt": "2026-12-24T13:25:05.528Z",
+  "baselineDir": "tests\\phase2\\evidence\\baselines",
+  "afterReport": "tests\\phase2\\evidence\\boom-cap-70-golden.json",
+  "afterLabel": "boom-cap-70",
+  "afterDistSha256": "fb9d3a33ef447e7286c7e8945abafbdcbeeb0fa9d33b9c7a48bae9ea5ad7d202",
+  "afterGit": {
+    "branch": "feature/boom-threshold-cap-70",
+    "commit": "35a236f6f7d26f274505d5b61c5af521895b4ad1"
+  },
+  "allPassed": true,
+  "checks": [
+    {
+      "skill": "boom",
+      "pass": true,
+      "stepCount": 23,
+      "baselineStepCount": 23,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "sweep",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "guess",
+      "pass": true,
+      "stepCount": 15,
+      "baselineStepCount": 15,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "immortal",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "revive",
+      "pass": true,
+      "stepCount": 16,
+      "baselineStepCount": 16,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "critical-order",
+      "pass": true,
+      "stepCount": 6,
+      "baselineStepCount": 6,
+      "firstDiff": null,
+      "pageErrors": []
+    }
+  ]
+}

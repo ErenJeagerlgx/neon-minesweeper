@@ -122,15 +122,22 @@ function createBoomSkill(ctx) {
     const toTier = state.tier + 1;
     const toInfo = BOOM_TIERS[toTier];
     const oldTh = state.threshold;
-    const newTh = oldTh + BOOM_UPGRADE_PENALTY;
+    const newTh = Math.min(BOOM_MAX_THRESHOLD, oldTh + BOOM_UPGRADE_PENALTY);
+    const capped = newTh >= BOOM_MAX_THRESHOLD;
     state.tier = toTier;
     state.tierUses = 0;
     state.threshold = newTh;
     state.chargeClicks = 0;
     state.armed = false;
     ctx.state.previewCenter = null;
-    ctx.addLog(ctx.bi('「雷区爆破' + fromInfo.label + '」升级为「雷区爆破' + toInfo.label + '」：范围 ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '；首次门槛 ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' 次安全点击', '“Demolition ' + fromInfo.label + '” upgraded to “Demolition ' + toInfo.label + '”: blast ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '; first threshold ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' safe clicks'), 'skill');
-    ctx.showToast(ctx.bi('升级成功！雷区爆破' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' 爆破，首次需 ' + newTh + ' 次安全点击', 'Upgrade complete! Demolition ' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' blast; first charge needs ' + newTh + ' safe clicks.'), 'boom', 3800);
+    const upZh = capped
+      ? '首次门槛 ' + newTh + ' 次安全点击（已达上限 ' + BOOM_MAX_THRESHOLD + '）'
+      : '首次门槛 ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' 次安全点击';
+    const upEn = capped
+      ? 'first threshold ' + newTh + ' safe clicks (at the ' + BOOM_MAX_THRESHOLD + ' cap)'
+      : 'first threshold ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' safe clicks';
+    ctx.addLog(ctx.bi('「雷区爆破' + fromInfo.label + '」升级为「雷区爆破' + toInfo.label + '」：范围 ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '；' + upZh, '“Demolition ' + fromInfo.label + '” upgraded to “Demolition ' + toInfo.label + '”: blast ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '; ' + upEn), 'skill');
+    ctx.showToast(ctx.bi('升级成功！雷区爆破' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' 爆破，首次需 ' + newTh + ' 次安全点击' + (capped ? '（已达门槛上限 ' + BOOM_MAX_THRESHOLD + '）' : ''), 'Upgrade complete! Demolition ' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' blast; first charge needs ' + newTh + ' safe clicks' + (capped ? ' (at the ' + BOOM_MAX_THRESHOLD + ' threshold cap)' : '') + '.'), 'boom', 3800);
     ctx.audio.charge();
     ctx.fx.sparkCard(ctx.dom.boomCard, ['255,179,71','255,106,92','255,230,176']);
     ctx.flashScreen('rgba(255,170,70,.26)');
@@ -161,14 +168,17 @@ function createBoomSkill(ctx) {
     state.usedCount += 1;
     state.tierUses += 1;
     state.chargeClicks = 0;
-    state.threshold += info.step;
+    state.threshold = Math.min(BOOM_MAX_THRESHOLD, state.threshold + info.step);
+    const reachedCap = state.threshold >= BOOM_MAX_THRESHOLD;
     ctx.state.previewCenter = null;
     ctx.state.stats.boomUsed += 1;
     ctx.state.stats.boomMines += minesHit;
     const nextTh = threshold();
     const canUp = canUpgrade();
     const nextInfo = state.tier < 3 ? BOOM_TIERS[state.tier + 1] : null;
-    ctx.addLog(ctx.bi('雷区爆破' + info.label + ' ' + ctx.rcLabel(center) + '：' + info.size + '×' + info.size + ' 区域显形 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : '') + '；下一轮需连续 ' + nextTh + ' 次安全点击' + (canUp ? '，已可升级为雷区爆破' + nextInfo.label : ''), 'Demolition ' + info.label + ' at ' + ctx.rcLabel(center) + ': ' + info.size + '×' + info.size + ' area revealed ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '') + '; next round needs ' + nextTh + ' consecutive safe clicks' + (canUp ? ', ready to upgrade to Demolition ' + nextInfo.label : '')), 'skill');
+    const capZh = reachedCap ? '（已达上限 ' + BOOM_MAX_THRESHOLD + '，不再增加）' : '';
+    const capEn = reachedCap ? ' (at the ' + BOOM_MAX_THRESHOLD + ' cap; no longer increases)' : '';
+    ctx.addLog(ctx.bi('雷区爆破' + info.label + ' ' + ctx.rcLabel(center) + '：' + info.size + '×' + info.size + ' 区域显形 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : '') + '；下一轮需连续 ' + nextTh + ' 次安全点击' + capZh + (canUp ? '，已可升级为雷区爆破' + nextInfo.label : ''), 'Demolition ' + info.label + ' at ' + ctx.rcLabel(center) + ': ' + info.size + '×' + info.size + ' area revealed ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '') + '; next round needs ' + nextTh + ' consecutive safe clicks' + capEn + (canUp ? ', ready to upgrade to Demolition ' + nextInfo.label : '')), 'skill');
     ctx.showToast(ctx.bi('雷区爆破' + info.label + '！命中 ' + minesHit + ' 枚雷，安全翻开 ' + safeNew + ' 格' + (canUp ? ' · 已可升级 ' + nextInfo.label : ''), 'Demolition ' + info.label + '! Hit ' + minesHit + ' mines and safely opened ' + safeNew + ' cells' + (canUp ? ' · Ready to upgrade to ' + nextInfo.label : '')), 'boom', 3100);
     if(canUp){
       ctx.audio.charge();

@@ -1,0 +1,73 @@
+{
+  "kind": "boom-threshold-cap-70",
+  "startedAt": "2026-12-24T13:25:54.772Z",
+  "finishedAt": "2026-12-24T13:25:57.906Z",
+  "git": {
+    "branch": "feature/boom-threshold-cap-70",
+    "commit": "35a236f6f7d26f274505d5b61c5af521895b4ad1"
+  },
+  "distSha256": "fb9d3a33ef447e7286c7e8945abafbdcbeeb0fa9d33b9c7a48bae9ea5ad7d202",
+  "checks": [
+    {
+      "name": "I级门槛65时技能卡显示下轮70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "I级 65 使用后到 70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "I级门槛达到70后再使用仍为70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "II级 65+7 封顶到70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "II级门槛达到70后再使用仍为70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "III级 61+9 封顶到70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "III级门槛达到70后再使用仍为70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "I级门槛65升级II封顶到70",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "门槛70时可升级按钮提示上限",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "门槛70升级III仍为70且不出现80",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "重新开局门槛重置为5",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "中英文玩法说明包含门槛上限70",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": []
+}

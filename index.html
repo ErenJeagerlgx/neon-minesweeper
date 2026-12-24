@@ -1771,9 +1771,9 @@ kbd{
         <h3>技能模式 <span>仅困难 / 地狱可选</span></h3>
         <div class="rule-skill">
           <h4><span>💥</span> 雷区爆破 I / II / III</h4>
-          <p><b>雷区爆破I</b>：连续安全点击 <b>5 次</b>充能 1 次；发动后炸开 <b>3×3</b> 区域，每发动一次下一轮门槛 +5（5 → 10 → 15 → …）。</p>
-          <p><b>升级 II</b>：使用「雷区爆破I」满 <b>3 次</b>后，技能卡出现「升级 II」按钮，可自愿选择升级；不升级就继续保留雷区爆破I（仍为 3×3）。点击升级后充能清零，首次雷区爆破II 的门槛 = 升级前既有门槛 +10（三次 I 后即 20 + 10 = <b>30 次</b>），范围提升为 <b>5×5</b>；之后每次门槛比上一次 +7（30 → 37 → 44 → …）。</p>
-          <p><b>升级 III</b>：使用「雷区爆破II」满 <b>3 次</b>后，可自愿升级为最高级雷区爆破III，范围 <b>7×7</b>；首次门槛同样为升级前既有门槛 +10（三次 II 后即 51 + 10 = <b>61 次</b>），之后每次门槛比上一次 +9（61 → 70 → 79 → …）。</p>
+          <p><b>雷区爆破I</b>：连续安全点击 <b>5 次</b>充能 1 次；发动后炸开 <b>3×3</b> 区域，每发动一次下一轮门槛 +5（5 → 10 → 15 → …）；<b>门槛上限 70 次</b>，达到 70 后继续使用不再增加。</p>
+          <p><b>升级 II</b>：使用「雷区爆破I」满 <b>3 次</b>后，技能卡出现「升级 II」按钮，可自愿选择升级；不升级就继续保留雷区爆破I（仍为 3×3）。点击升级后充能清零，首次雷区爆破II 的门槛 = min(升级前既有门槛 +10, <b>70</b>)（三次 I 后即 20 + 10 = <b>30 次</b>；若升级前已达 70 则保持 70），范围提升为 <b>5×5</b>；之后每次门槛比上一次 +7（30 → 37 → 44 → …），达到 70 后不再增加。</p>
+          <p><b>升级 III</b>：使用「雷区爆破II」满 <b>3 次</b>后，可自愿升级为最高级雷区爆破III，范围 <b>7×7</b>；首次门槛同样为 min(升级前既有门槛 +10, <b>70</b>)（三次 II 后即 51 + 10 = <b>61 次</b>；若升级前已达 70 则保持 70），之后每次门槛比上一次 +9（61 → 70 → 70 → …），达到 70 后不再增加。</p>
           <p>发动后选择一个未清理格，炸开对应尺寸区域（越界自动裁切）：区域内的地雷直接显形且不判负；安全格显示真实周围雷数，周围无雷则空白，<b>不会触发空白连锁展开</b>。充能已满后继续安全点击不会储存第二次。</p>
         </div>
         <div class="rule-skill">
@@ -1825,9 +1825,9 @@ kbd{
         <h3>SKILL MODE <span>Expert / Inferno only</span></h3>
         <div class="rule-skill">
           <h4><span>💥</span> Demolition I / II / III</h4>
-          <p><b>Demolition I</b>: <b>5</b> consecutive safe clicks charge 1 use. When triggered, blast a <b>3×3</b> area. Each use raises the next threshold by 5 (5 → 10 → 15 → …).</p>
-          <p><b>Upgrade II</b>: after using Demolition I <b>3 times</b>, an “Upgrade II” button appears on the skill card; upgrading is optional. If you do not upgrade, you keep Demolition I (still 3×3). Upgrading resets the charge to 0. The first Demolition II threshold is the previous threshold +10 (after three uses of I: 20 + 10 = <b>30 clicks</b>), the blast grows to <b>5×5</b>, and each later threshold increases by 7 (30 → 37 → 44 → …).</p>
-          <p><b>Upgrade III</b>: after using Demolition II <b>3 times</b>, you may upgrade to the top tier, Demolition III, with a <b>7×7</b> blast. Its first threshold is again the previous threshold +10 (after three uses of II: 51 + 10 = <b>61 clicks</b>), then each threshold increases by 9 (61 → 70 → 79 → …).</p>
+          <p><b>Demolition I</b>: <b>5</b> consecutive safe clicks charge 1 use. When triggered, blast a <b>3×3</b> area. Each use raises the next threshold by 5 (5 → 10 → 15 → …), with a <b>maximum threshold of 70</b>: once it reaches 70, further uses no longer increase it.</p>
+          <p><b>Upgrade II</b>: after using Demolition I <b>3 times</b>, an “Upgrade II” button appears on the skill card; upgrading is optional. If you do not upgrade, you keep Demolition I (still 3×3). Upgrading resets the charge to 0. The first Demolition II threshold is min(previous threshold +10, <b>70</b>) (after three uses of I: 20 + 10 = <b>30 clicks</b>; if already at 70 it stays 70), the blast grows to <b>5×5</b>, and each later threshold increases by 7 (30 → 37 → 44 → …), capped at 70.</p>
+          <p><b>Upgrade III</b>: after using Demolition II <b>3 times</b>, you may upgrade to the top tier, Demolition III, with a <b>7×7</b> blast. Its first threshold is again min(previous threshold +10, <b>70</b>) (after three uses of II: 51 + 10 = <b>61 clicks</b>; if already at 70 it stays 70), then each threshold increases by 9 (61 → 70 → 70 → …), never exceeding 70.</p>
           <p>When triggered, pick an uncleared cell to blast the matching area (clipped at board edges). Mines inside are revealed without causing a loss; safe cells show their real adjacent mine counts, or stay blank when no mines surround them — <b>blank cells do not cascade open</b>. Safe clicks after the meter is full do not store an extra charge.</p>
         </div>
         <div class="rule-skill">
@@ -2286,6 +2286,7 @@ const IMMORTAL_NEED = 20;
 const REVIVE_FLAG_NEED = 50;
 const BOOM_UPGRADE_NEED = 3;
 const BOOM_UPGRADE_PENALTY = 10;
+const BOOM_MAX_THRESHOLD = 70;
 const BOOM_TIERS = [
   null,
   { label:'I', radius:1, size:3, step:5 },
@@ -6158,7 +6159,7 @@ function updateSkillUI(){
   const bTh = boomThreshold();
   const bReady = S.boom.chargeClicks >= bTh;
   const bCanUp = boomCanUpgrade();
-  const bNextTh = bTh + bInfo.step;
+  const bNextTh = Math.min(BOOM_MAX_THRESHOLD, bTh + bInfo.step);
   el.boomName.textContent = T('雷区爆破' + bInfo.label, 'Demolition ' + bInfo.label);
   el.boomTag.textContent = T('主动 · ' + bInfo.size + '×' + bInfo.size, 'Active · ' + bInfo.size + '×' + bInfo.size);
   el.boomDesc.textContent = T(
@@ -6183,13 +6184,19 @@ function updateSkillUI(){
   const showUp = !!(bCanUp && bNextInfo && playing);
   el.boomUpgradeBtn.classList.toggle('hidden', !showUp);
   if(showUp){
-    const firstNewTh = bTh + BOOM_UPGRADE_PENALTY;
+    const firstNewTh = Math.min(BOOM_MAX_THRESHOLD, bTh + BOOM_UPGRADE_PENALTY);
+    const upCap = firstNewTh >= BOOM_MAX_THRESHOLD;
     el.boomUpgradeBtn.textContent = T('升级 ' + bNextInfo.label, 'Upgrade ' + bNextInfo.label);
     el.boomUpgradeBtn.disabled = !!S.boom.armed;
-    el.boomUpgradeBtn.title = T(
-      '升级为 雷区爆破' + bNextInfo.label + '：爆破范围 ' + bNextInfo.size + '×' + bNextInfo.size + '，首次充能门槛 ' + firstNewTh + ' 次（当前门槛 ' + bTh + ' + ' + BOOM_UPGRADE_PENALTY + '），升级后充能清零',
-      'Upgrade to Demolition ' + bNextInfo.label + ': ' + bNextInfo.size + '×' + bNextInfo.size + ' blast, first charge threshold ' + firstNewTh + ' (current threshold ' + bTh + ' + ' + BOOM_UPGRADE_PENALTY + '). Charge resets on upgrade.'
-    );
+    el.boomUpgradeBtn.title = upCap
+      ? T(
+        '升级为 雷区爆破' + bNextInfo.label + '：爆破范围 ' + bNextInfo.size + '×' + bNextInfo.size + '，首次充能门槛 ' + firstNewTh + ' 次（已达上限 ' + BOOM_MAX_THRESHOLD + '），升级后充能清零',
+        'Upgrade to Demolition ' + bNextInfo.label + ': ' + bNextInfo.size + '×' + bNextInfo.size + ' blast, first charge threshold ' + firstNewTh + ' (at the ' + BOOM_MAX_THRESHOLD + ' cap). Charge resets on upgrade.'
+      )
+      : T(
+        '升级为 雷区爆破' + bNextInfo.label + '：爆破范围 ' + bNextInfo.size + '×' + bNextInfo.size + '，首次充能门槛 ' + firstNewTh + ' 次（当前门槛 ' + bTh + ' + ' + BOOM_UPGRADE_PENALTY + '），升级后充能清零',
+        'Upgrade to Demolition ' + bNextInfo.label + ': ' + bNextInfo.size + '×' + bNextInfo.size + ' blast, first charge threshold ' + firstNewTh + ' (current threshold ' + bTh + ' + ' + BOOM_UPGRADE_PENALTY + '). Charge resets on upgrade.'
+      );
     el.boomUpgradeBtn.setAttribute('aria-label', T(
       '升级为雷区爆破' + bNextInfo.label + '，' + bNextInfo.size + '乘' + bNextInfo.size + '爆破',
       'Upgrade to Demolition ' + bNextInfo.label + ', ' + bNextInfo.size + ' by ' + bNextInfo.size + ' blast'
@@ -7564,15 +7571,22 @@ function createBoomSkill(ctx) {
     const toTier = state.tier + 1;
     const toInfo = BOOM_TIERS[toTier];
     const oldTh = state.threshold;
-    const newTh = oldTh + BOOM_UPGRADE_PENALTY;
+    const newTh = Math.min(BOOM_MAX_THRESHOLD, oldTh + BOOM_UPGRADE_PENALTY);
+    const capped = newTh >= BOOM_MAX_THRESHOLD;
     state.tier = toTier;
     state.tierUses = 0;
     state.threshold = newTh;
     state.chargeClicks = 0;
     state.armed = false;
     ctx.state.previewCenter = null;
-    ctx.addLog(ctx.bi('「雷区爆破' + fromInfo.label + '」升级为「雷区爆破' + toInfo.label + '」：范围 ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '；首次门槛 ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' 次安全点击', '“Demolition ' + fromInfo.label + '” upgraded to “Demolition ' + toInfo.label + '”: blast ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '; first threshold ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' safe clicks'), 'skill');
-    ctx.showToast(ctx.bi('升级成功！雷区爆破' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' 爆破，首次需 ' + newTh + ' 次安全点击', 'Upgrade complete! Demolition ' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' blast; first charge needs ' + newTh + ' safe clicks.'), 'boom', 3800);
+    const upZh = capped
+      ? '首次门槛 ' + newTh + ' 次安全点击（已达上限 ' + BOOM_MAX_THRESHOLD + '）'
+      : '首次门槛 ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' 次安全点击';
+    const upEn = capped
+      ? 'first threshold ' + newTh + ' safe clicks (at the ' + BOOM_MAX_THRESHOLD + ' cap)'
+      : 'first threshold ' + oldTh + ' + ' + BOOM_UPGRADE_PENALTY + ' = ' + newTh + ' safe clicks';
+    ctx.addLog(ctx.bi('「雷区爆破' + fromInfo.label + '」升级为「雷区爆破' + toInfo.label + '」：范围 ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '；' + upZh, '“Demolition ' + fromInfo.label + '” upgraded to “Demolition ' + toInfo.label + '”: blast ' + fromInfo.size + '×' + fromInfo.size + ' → ' + toInfo.size + '×' + toInfo.size + '; ' + upEn), 'skill');
+    ctx.showToast(ctx.bi('升级成功！雷区爆破' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' 爆破，首次需 ' + newTh + ' 次安全点击' + (capped ? '（已达门槛上限 ' + BOOM_MAX_THRESHOLD + '）' : ''), 'Upgrade complete! Demolition ' + toInfo.label + ' · ' + toInfo.size + '×' + toInfo.size + ' blast; first charge needs ' + newTh + ' safe clicks' + (capped ? ' (at the ' + BOOM_MAX_THRESHOLD + ' threshold cap)' : '') + '.'), 'boom', 3800);
     ctx.audio.charge();
     ctx.fx.sparkCard(ctx.dom.boomCard, ['255,179,71','255,106,92','255,230,176']);
     ctx.flashScreen('rgba(255,170,70,.26)');
@@ -7603,14 +7617,17 @@ function createBoomSkill(ctx) {
     state.usedCount += 1;
     state.tierUses += 1;
     state.chargeClicks = 0;
-    state.threshold += info.step;
+    state.threshold = Math.min(BOOM_MAX_THRESHOLD, state.threshold + info.step);
+    const reachedCap = state.threshold >= BOOM_MAX_THRESHOLD;
     ctx.state.previewCenter = null;
     ctx.state.stats.boomUsed += 1;
     ctx.state.stats.boomMines += minesHit;
     const nextTh = threshold();
     const canUp = canUpgrade();
     const nextInfo = state.tier < 3 ? BOOM_TIERS[state.tier + 1] : null;
-    ctx.addLog(ctx.bi('雷区爆破' + info.label + ' ' + ctx.rcLabel(center) + '：' + info.size + '×' + info.size + ' 区域显形 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : '') + '；下一轮需连续 ' + nextTh + ' 次安全点击' + (canUp ? '，已可升级为雷区爆破' + nextInfo.label : ''), 'Demolition ' + info.label + ' at ' + ctx.rcLabel(center) + ': ' + info.size + '×' + info.size + ' area revealed ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '') + '; next round needs ' + nextTh + ' consecutive safe clicks' + (canUp ? ', ready to upgrade to Demolition ' + nextInfo.label : '')), 'skill');
+    const capZh = reachedCap ? '（已达上限 ' + BOOM_MAX_THRESHOLD + '，不再增加）' : '';
+    const capEn = reachedCap ? ' (at the ' + BOOM_MAX_THRESHOLD + ' cap; no longer increases)' : '';
+    ctx.addLog(ctx.bi('雷区爆破' + info.label + ' ' + ctx.rcLabel(center) + '：' + info.size + '×' + info.size + ' 区域显形 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : '') + '；下一轮需连续 ' + nextTh + ' 次安全点击' + capZh + (canUp ? '，已可升级为雷区爆破' + nextInfo.label : ''), 'Demolition ' + info.label + ' at ' + ctx.rcLabel(center) + ': ' + info.size + '×' + info.size + ' area revealed ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '') + '; next round needs ' + nextTh + ' consecutive safe clicks' + capEn + (canUp ? ', ready to upgrade to Demolition ' + nextInfo.label : '')), 'skill');
     ctx.showToast(ctx.bi('雷区爆破' + info.label + '！命中 ' + minesHit + ' 枚雷，安全翻开 ' + safeNew + ' 格' + (canUp ? ' · 已可升级 ' + nextInfo.label : ''), 'Demolition ' + info.label + '! Hit ' + minesHit + ' mines and safely opened ' + safeNew + ' cells' + (canUp ? ' · Ready to upgrade to ' + nextInfo.label : '')), 'boom', 3100);
     if(canUp){
       ctx.audio.charge();
