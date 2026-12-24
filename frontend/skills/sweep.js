@@ -80,6 +80,7 @@ function createSweepSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true; state.hoverIdx = null;
     const lv = state.level;
     ctx.addLog(ctx.bi('「横扫千军' + (lv >= 2 ? 'II' : 'I') + '」进入瞄准：' + (lv >= 2 ? '任选一格，横扫其所在行与列' : '任选一行，点击该行任意格') + '（Esc 取消）', '“Sweep Strike ' + (lv >= 2 ? 'II' : 'I') + '” aiming: ' + (lv >= 2 ? 'pick any cell to sweep its row and column' : 'pick any row by clicking any cell in it') + ' (Esc to cancel)'), 'skill');

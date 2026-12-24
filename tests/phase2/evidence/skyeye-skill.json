@@ -1,0 +1,845 @@
+{
+  "kind": "skyeye-skill",
+  "startedAt": "2026-12-24T13:55:04.727Z",
+  "finishedAt": "2026-12-24T13:55:10.495Z",
+  "git": {
+    "branch": "feature/skyeye-revive-xl",
+    "commit": "bc61c41378c896a5c0b76c18fe45e18b569bca90"
+  },
+  "distSha256": "1b5f44668222646d788ca08924217c6c7b1d252544cfa131bcf15d70bac1b7b9",
+  "checks": [
+    {
+      "name": "技能注册与初始界面：天眼窥视卡片可见、未激活、规则中英齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "仅雷区爆破III 累积天眼进度：I / II 级不充能",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "使用 3 次雷区爆破III 后激活 1 次天眼窥视",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "天眼已就绪时继续使用雷区爆破III 不叠层",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "发动天眼窥视会取消雷区爆破瞄准，并进入瞄准状态",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "瞄准时悬停预览覆盖 3×3 区域并高亮中心",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "天眼瞄准期间按 F 不会误切标记模式",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "发动天眼：雷位立即闪烁显形、扫描框出现、消耗 1 次并清零进度",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "天眼扫描不改变任何棋盘格真实状态、不触发踩雷或结算",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 秒未到时仍保持闪烁，扫描框约 1.28 秒后先行淡出",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 秒后天眼效果结束：雷格闪烁消失、已插旗雷位原样恢复、棋盘状态不变",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "天眼使用后清零，下一次必须再使用 3 次雷区爆破III",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "天眼瞄准与横扫千军 / 无伤猜测 / 不死之身互斥取消，不消耗激活次数",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3×3 区域内无雷时：提示未发现地雷，仍持续 3 秒后恢复",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "扫描过程中重置对局：定时器与覆盖层清理，天眼状态归零",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "瞄准棋盘角落时预览自动裁切为 2×2（4 格）并高亮中心",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "失败结算清理天眼扫描：覆盖层与定时器消失，状态归零",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "胜利结算清理天眼扫描：覆盖层与定时器消失，正常弹出结算",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "中英切换后天眼卡片文案同步为英文",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "details": {
+    "init": {
+      "stateExists": true,
+      "progress": 0,
+      "charge": 0,
+      "armed": false,
+      "active": false,
+      "totalUses": 0,
+      "cardHidden": false,
+      "btnDisabled": true,
+      "btnText": "未激活",
+      "progressText": "0 / 3",
+      "panelTag": "SKILL MODE · 5",
+      "rulesZh": true,
+      "rulesEn": true
+    },
+    "boomTier12": {
+      "r1": {
+        "tier": 1,
+        "idx": 8,
+        "armed": true,
+        "status": "playing",
+        "used": 1,
+        "skyProgress": 0,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破I」进入瞄准：选择 3×3 中心格（Esc 取消）",
+          "雷区爆破I (1,9)：3×3 区域显形 2 枚雷、翻开 2 格；下一轮需连续 10 次安全点击"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "0 / 3"
+      },
+      "r2": {
+        "tier": 2,
+        "idx": 10,
+        "armed": true,
+        "status": "playing",
+        "used": 2,
+        "skyProgress": 0,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破II」进入瞄准：选择 5×5 中心格（Esc 取消）",
+          "雷区爆破II (1,11)：5×5 区域显形 1 枚雷、翻开 10 格；下一轮需连续 14 次安全点击"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "0 / 3"
+      }
+    },
+    "boomTier3Unlock": [
+      {
+        "tier": 3,
+        "idx": 13,
+        "armed": true,
+        "status": "playing",
+        "used": 3,
+        "skyProgress": 1,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (1,14)：7×7 区域显形 2 枚雷、翻开 17 格；下一轮需连续 18 次安全点击",
+          "「天眼窥视」充能 1/3：再使用 2 次雷区爆破III 即可激活"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "1 / 3"
+      },
+      {
+        "tier": 3,
+        "idx": 17,
+        "armed": true,
+        "status": "playing",
+        "used": 4,
+        "skyProgress": 2,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (1,18)：7×7 区域显形 4 枚雷、翻开 12 格；下一轮需连续 18 次安全点击",
+          "「天眼窥视」充能 2/3：再使用 1 次雷区爆破III 即可激活"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "2 / 3"
+      },
+      {
+        "tier": 3,
+        "idx": 22,
+        "armed": true,
+        "status": "playing",
+        "used": 5,
+        "skyProgress": 3,
+        "skyCharge": 1,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (1,23)：7×7 区域显形 3 枚雷、翻开 9 格；下一轮需连续 18 次安全点击",
+          "「天眼窥视」已激活：点击技能后任选任意 3×3 区域，雷位将闪烁提示 3 秒"
+        ],
+        "btnText": "发动天眼窥视",
+        "btnDisabled": false,
+        "cardClass": "skill-card unlock-flash is-ready",
+        "progressText": "已激活"
+      }
+    ],
+    "extraBoomWhileReady": {
+      "tier": 3,
+      "idx": 55,
+      "armed": true,
+      "status": "playing",
+      "used": 6,
+      "skyProgress": 3,
+      "skyCharge": 1,
+      "logs": [
+        "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+        "雷区爆破III (3,8)：7×7 区域显形 5 枚雷、翻开 18 格；下一轮需连续 18 次安全点击"
+      ],
+      "btnText": "发动天眼窥视",
+      "btnDisabled": false,
+      "cardClass": "skill-card unlock-flash is-ready",
+      "progressText": "已激活"
+    },
+    "scan": {
+      "target": {
+        "center": 110,
+        "area": [
+          85,
+          86,
+          87,
+          109,
+          110,
+          111,
+          133,
+          134,
+          135
+        ],
+        "beforeCells": [
+          {
+            "i": 85,
+            "mine": false,
+            "num": 2,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n2",
+            "html": "2",
+            "aria": "第4行第14列 数字2"
+          },
+          {
+            "i": 86,
+            "mine": false,
+            "num": 1,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n1",
+            "html": "1",
+            "aria": "第4行第15列 数字1"
+          },
+          {
+            "i": 87,
+            "mine": false,
+            "num": 2,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n2",
+            "html": "2",
+            "aria": "第4行第16列 数字2"
+          },
+          {
+            "i": 109,
+            "mine": false,
+            "num": 1,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第5行第14列"
+          },
+          {
+            "i": 110,
+            "mine": true,
+            "num": 0,
+            "revealed": false,
+            "flagged": true,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell flagged",
+            "html": "<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M7 3.6v17M4.6 20.5h7.2\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"></path><path d=\"M8 4.7c3.1-1.7 5.7 1.6 9.3.1v8.3c-3.6 1.5-6.2-1.8-9.3-.1V4.7Z\" fill=\"currentColor\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\"></path></svg>",
+            "aria": "第5行第15列 已插旗"
+          },
+          {
+            "i": 111,
+            "mine": false,
+            "num": 3,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第5行第16列"
+          },
+          {
+            "i": 133,
+            "mine": false,
+            "num": 1,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第6行第14列"
+          },
+          {
+            "i": 134,
+            "mine": false,
+            "num": 2,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第6行第15列"
+          },
+          {
+            "i": 135,
+            "mine": true,
+            "num": 0,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第6行第16列"
+          }
+        ],
+        "previewCount": 9,
+        "centerCount": 1,
+        "previewFromState": [
+          85,
+          86,
+          87,
+          109,
+          110,
+          111,
+          133,
+          134,
+          135
+        ],
+        "centerFlagged": true,
+        "expectedMines": [
+          110,
+          135
+        ],
+        "revealedSafeBefore": 124,
+        "flagsBefore": 1,
+        "statusBefore": "playing"
+      },
+      "during": {
+        "center": 110,
+        "area": [
+          85,
+          86,
+          87,
+          109,
+          110,
+          111,
+          133,
+          134,
+          135
+        ],
+        "now": 1798120506440,
+        "active": true,
+        "armed": false,
+        "charge": 0,
+        "progress": 0,
+        "totalUses": 1,
+        "expiresAt": 1798120509427,
+        "flashSet": [
+          110,
+          135
+        ],
+        "flashCount": 2,
+        "flashAnims": 2,
+        "waapiOnMine": true,
+        "scanOverlay": 1,
+        "scanLabelOk": true,
+        "revealDom": [
+          110,
+          135
+        ],
+        "boardClass": "board blast-shake sweep-shake",
+        "cardClass": "skill-card unlock-flash is-scanning",
+        "btnText": "扫描生效中",
+        "btnDisabled": true,
+        "boardHint": "天眼窥视生效中：雷位正在闪烁提示，3 秒后自动恢复原样（不改变棋盘）",
+        "statusText": "天眼窥视生效中 · 3 秒后恢复",
+        "cardText": "👁️ 天眼窥视 生效中 · 3 秒后恢复 天眼扫描进行中：雷位正在闪烁提示位置，3 秒后自动恢复原样；扫描不会揭开格子或改变旗帜。 雷区爆破III 使用进度 生效中 雷位闪烁提示中 · 3 秒后自动恢复原样 扫描生效中",
+        "cellsAfter": [
+          {
+            "i": 85,
+            "mine": false,
+            "num": 2,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n2",
+            "html": "2",
+            "aria": "第4行第14列 数字2"
+          },
+          {
+            "i": 86,
+            "mine": false,
+            "num": 1,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n1",
+            "html": "1",
+            "aria": "第4行第15列 数字1"
+          },
+          {
+            "i": 87,
+            "mine": false,
+            "num": 2,
+            "revealed": true,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": true,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell revealed by-skill has-num n2",
+            "html": "2",
+            "aria": "第4行第16列 数字2"
+          },
+          {
+            "i": 109,
+            "mine": false,
+            "num": 1,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第5行第14列"
+          },
+          {
+            "i": 110,
+            "mine": true,
+            "num": 0,
+            "revealed": false,
+            "flagged": true,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell skyeye-reveal",
+            "html": "<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><g stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8\"></path></g><circle cx=\"12\" cy=\"12\" r=\"5.5\" fill=\"currentColor\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"1\"></circle><circle cx=\"10.1\" cy=\"10.1\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"></circle></svg>",
+            "aria": "第5行第15列 天眼窥视地雷"
+          },
+          {
+            "i": 111,
+            "mine": false,
+            "num": 3,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第5行第16列"
+          },
+          {
+            "i": 133,
+            "mine": false,
+            "num": 1,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第6行第14列"
+          },
+          {
+            "i": 134,
+            "mine": false,
+            "num": 2,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell",
+            "html": "",
+            "aria": "第6行第15列"
+          },
+          {
+            "i": 135,
+            "mine": true,
+            "num": 0,
+            "revealed": false,
+            "flagged": false,
+            "knownMine": false,
+            "bySkill": false,
+            "boom": false,
+            "reviveCounted": false,
+            "className": "cell skyeye-reveal",
+            "html": "<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><g stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8\"></path></g><circle cx=\"12\" cy=\"12\" r=\"5.5\" fill=\"currentColor\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\"1\"></circle><circle cx=\"10.1\" cy=\"10.1\" r=\"1.5\" fill=\"#fff\" opacity=\".85\"></circle></svg>",
+            "aria": "第6行第16列 天眼窥视地雷"
+          }
+        ],
+        "logs": [
+          "雷区爆破III (3,8)：7×7 区域显形 5 枚雷、翻开 18 格；下一轮需连续 18 次安全点击",
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "「天眼窥视」进入瞄准：任选棋盘上任意一格作为 3×3 区域中心（Esc 取消）",
+          "「天眼窥视」扫描 (5,15) 周围 3×3：发现 2 枚雷位，闪烁提示 3 秒后恢复原样"
+        ],
+        "status": "playing",
+        "revealedSafeAfter": 124,
+        "flagsAfter": 1
+      }
+    },
+    "restored": {
+      "active": false,
+      "flashCount": 0,
+      "flashSetSize": 0,
+      "scanOverlay": 0,
+      "revealDomCount": 0,
+      "currentCells": [
+        {
+          "i": 85,
+          "mine": false,
+          "num": 2,
+          "revealed": true,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": true,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell revealed by-skill has-num n2",
+          "html": "2",
+          "aria": "第4行第14列 数字2"
+        },
+        {
+          "i": 86,
+          "mine": false,
+          "num": 1,
+          "revealed": true,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": true,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell revealed by-skill has-num n1",
+          "html": "1",
+          "aria": "第4行第15列 数字1"
+        },
+        {
+          "i": 87,
+          "mine": false,
+          "num": 2,
+          "revealed": true,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": true,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell revealed by-skill has-num n2",
+          "html": "2",
+          "aria": "第4行第16列 数字2"
+        },
+        {
+          "i": 109,
+          "mine": false,
+          "num": 1,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell",
+          "html": "",
+          "aria": "第5行第14列"
+        },
+        {
+          "i": 110,
+          "mine": true,
+          "num": 0,
+          "revealed": false,
+          "flagged": true,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell flagged",
+          "html": "<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M7 3.6v17M4.6 20.5h7.2\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"></path><path d=\"M8 4.7c3.1-1.7 5.7 1.6 9.3.1v8.3c-3.6 1.5-6.2-1.8-9.3-.1V4.7Z\" fill=\"currentColor\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\"></path></svg>",
+          "aria": "第5行第15列 已插旗"
+        },
+        {
+          "i": 111,
+          "mine": false,
+          "num": 3,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell",
+          "html": "",
+          "aria": "第5行第16列"
+        },
+        {
+          "i": 133,
+          "mine": false,
+          "num": 1,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell",
+          "html": "",
+          "aria": "第6行第14列"
+        },
+        {
+          "i": 134,
+          "mine": false,
+          "num": 2,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell",
+          "html": "",
+          "aria": "第6行第15列"
+        },
+        {
+          "i": 135,
+          "mine": true,
+          "num": 0,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "reviveCounted": false,
+          "className": "cell",
+          "html": "",
+          "aria": "第6行第16列"
+        }
+      ],
+      "btnText": "未激活",
+      "btnDisabled": true,
+      "status": "playing",
+      "logs": [
+        "「天眼窥视」进入瞄准：任选棋盘上任意一格作为 3×3 区域中心（Esc 取消）",
+        "「天眼窥视」扫描 (5,15) 周围 3×3：发现 2 枚雷位，闪烁提示 3 秒后恢复原样",
+        "「天眼窥视」效果结束：闪烁区域已恢复原样"
+      ]
+    },
+    "recharge": [
+      {
+        "tier": 3,
+        "idx": 107,
+        "armed": true,
+        "status": "playing",
+        "used": 7,
+        "skyProgress": 1,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (5,12)：7×7 区域显形 4 枚雷、翻开 18 格、清除 1 面旗；下一轮需连续 18 次安全点击",
+          "「天眼窥视」充能 1/3：再使用 2 次雷区爆破III 即可激活"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "1 / 3"
+      },
+      {
+        "tier": 3,
+        "idx": 111,
+        "armed": true,
+        "status": "playing",
+        "used": 8,
+        "skyProgress": 2,
+        "skyCharge": 0,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (5,16)：7×7 区域显形 3 枚雷、翻开 13 格；下一轮需连续 18 次安全点击",
+          "「天眼窥视」充能 2/3：再使用 1 次雷区爆破III 即可激活"
+        ],
+        "btnText": "未激活",
+        "btnDisabled": true,
+        "cardClass": "skill-card is-locked",
+        "progressText": "2 / 3"
+      },
+      {
+        "tier": 3,
+        "idx": 115,
+        "armed": true,
+        "status": "playing",
+        "used": 9,
+        "skyProgress": 3,
+        "skyCharge": 1,
+        "logs": [
+          "「雷区爆破III」进入瞄准：选择 7×7 中心格（Esc 取消）",
+          "雷区爆破III (5,20)：7×7 区域显形 2 枚雷、翻开 14 格；下一轮需连续 18 次安全点击",
+          "「天眼窥视」已激活：点击技能后任选任意 3×3 区域，雷位将闪烁提示 3 秒"
+        ],
+        "btnText": "发动天眼窥视",
+        "btnDisabled": false,
+        "cardClass": "skill-card unlock-flash is-ready",
+        "progressText": "已激活"
+      }
+    ],
+    "mutex": {
+      "firstArmed": true,
+      "secondArmed": true,
+      "thirdArmed": true,
+      "afterSweep": {
+        "sky": false,
+        "sweep": true
+      },
+      "afterGuess": {
+        "sky": false,
+        "guess": true
+      },
+      "afterImmortal": {
+        "sky": false,
+        "immortal": true
+      },
+      "charge": 1
+    },
+    "emptyArea": {
+      "center": 26,
+      "armed": true,
+      "active": true,
+      "flashCount": 0,
+      "scanOverlay": 1,
+      "revealCount": 0,
+      "logs": [
+        "已取消「无伤猜测」锁定",
+        "「天眼窥视」进入瞄准：任选棋盘上任意一格作为 3×3 区域中心（Esc 取消）",
+        "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+        "已取消「不死之身」守护（次数保留）",
+        "「天眼窥视」进入瞄准：任选棋盘上任意一格作为 3×3 区域中心（Esc 取消）",
+        "「天眼窥视」扫描 (2,3) 周围 3×3：未发现地雷，3 秒后恢复原样"
+      ],
+      "status": "playing"
+    },
+    "edgeCrop": {
+      "armed": true,
+      "preview": 4,
+      "center": 1,
+      "hasCenterZero": true,
+      "afterCancelPreview": 0
+    },
+    "failSettlement": {
+      "scanActiveBeforeFail": true,
+      "status": "lost",
+      "active": false,
+      "armed": false,
+      "progress": 0,
+      "charge": 0,
+      "scanOverlay": 0,
+      "revealCount": 0,
+      "resultVisible": true,
+      "btnText": "对局结束"
+    },
+    "winSettlement": {
+      "scanActiveBeforeWin": true,
+      "status": "won",
+      "active": false,
+      "armed": false,
+      "scanOverlay": 0,
+      "revealCount": 0,
+      "resultVisible": true
+    },
+    "en": {
+      "name": "Sky Eye",
+      "meter": "Demolition III Uses",
+      "foot": "Upgrade to Demolition III first",
+      "desc": "Every 3 Demolition III uses grants 1 use. Activate, then pick any 3×3 area on the board: mines inside flash for 3 seconds and then restore."
+    }
+  },
+  "pageErrors": []
+}

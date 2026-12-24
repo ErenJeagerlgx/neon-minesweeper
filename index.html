@@ -281,6 +281,7 @@ kbd{
 .board-wrap:has(.board.guess-armed){border-color:rgba(54,231,255,.46);box-shadow:inset 0 10px 34px rgba(0,0,0,.55), 0 0 34px rgba(54,231,255,.12)}
 .board-wrap:has(.board.immortal-armed){border-color:rgba(125,255,176,.5);box-shadow:inset 0 10px 34px rgba(0,0,0,.55), 0 0 36px rgba(125,255,176,.15), 0 0 22px rgba(255,226,122,.08)}
 .board-wrap:has(.board.sweep-armed){border-color:rgba(124,247,255,.56);box-shadow:inset 0 10px 34px rgba(0,0,0,.55), 0 0 36px rgba(124,247,255,.16), 0 0 24px rgba(255,106,213,.1)}
+.board-wrap:has(.board.skyeye-armed){border-color:rgba(158,247,255,.58);box-shadow:inset 0 10px 34px rgba(0,0,0,.55), 0 0 36px rgba(158,247,255,.17), 0 0 26px rgba(196,181,253,.12)}
 .board-stage{
   display:grid;
   grid-template-columns:16px minmax(0,1fr);
@@ -559,6 +560,44 @@ kbd{
   100%{transform:scale(1);filter:brightness(1)}
 }
 
+/* 天眼窥视：瞄准预览 / 3 秒雷位闪烁 / 扫描框（不使用新的 @keyframes，闪烁由 WAAPI 驱动） */
+.board.skyeye-armed .cell{cursor:crosshair}
+.cell.skyeye-preview{
+  animation:none !important;
+  background:linear-gradient(140deg, rgba(158,247,255,.36), rgba(196,181,253,.26) 52%, rgba(255,143,224,.2)) !important;
+  border-color:rgba(190,252,255,.9) !important;
+  box-shadow:inset 0 0 0 1px rgba(228,253,255,.62), 0 0 16px rgba(158,247,255,.42) !important;
+  color:#f0fdff !important; filter:brightness(1.18) !important; z-index:2;
+}
+.cell.skyeye-center{
+  background:linear-gradient(140deg, rgba(196,181,253,.58), rgba(158,247,255,.34) 55%, rgba(255,143,224,.28)) !important;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.62), 0 0 24px rgba(196,181,253,.78), 0 0 14px rgba(158,247,255,.56) !important;
+  z-index:3 !important;
+}
+.cell.skyeye-reveal{
+  animation:none !important;
+  background:linear-gradient(145deg, rgba(44,112,164,.94), rgba(118,40,132,.92)) !important;
+  border-color:rgba(170,244,255,.96) !important;
+  color:#ffe6fb !important;
+  box-shadow:inset 0 0 0 1px rgba(230,253,255,.78), 0 0 20px rgba(124,247,255,.62), 0 0 30px rgba(255,86,160,.34) !important;
+  z-index:4 !important;
+}
+.cell.skyeye-reveal .ico{filter:drop-shadow(0 0 6px rgba(255,120,190,.92)) drop-shadow(0 0 10px rgba(124,247,255,.55))}
+.skyeye-scan{
+  position:fixed;z-index:60;pointer-events:none;overflow:hidden;
+  border:1px solid rgba(170,246,255,.86);border-radius:10px;
+  background:linear-gradient(150deg, rgba(54,231,255,.16), rgba(167,139,250,.08) 55%, rgba(255,106,213,.08));
+  box-shadow:inset 0 0 20px rgba(124,247,255,.2), 0 0 26px rgba(124,247,255,.34);
+  will-change:transform,opacity;
+}
+.skyeye-scan::before,.skyeye-scan::after{
+  content:'';position:absolute;width:14px;height:14px;border:2px solid rgba(215,253,255,.9);pointer-events:none;
+  filter:drop-shadow(0 0 6px rgba(124,247,255,.8));
+}
+.skyeye-scan::before{left:3px;top:3px;border-right:0;border-bottom:0;border-radius:5px 0 0 0}
+.skyeye-scan::after{right:3px;bottom:3px;border-left:0;border-top:0;border-radius:0 0 5px 0}
+.skyeye-scan-line{position:absolute;left:0;top:0;width:100%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(190,252,255,.96),transparent);box-shadow:0 0 12px rgba(124,247,255,.92)}
+
 /* 不死之身：守护瞄准
    呼吸/发光动画由共享的 #immortalFxCanvas 统一绘制（视觉参数与原 immCellPulse 完全一致），
    避免 5000 个格子各自维护一条无限循环 CSS 动画造成持续样式重算与重绘。 */
@@ -761,6 +800,14 @@ kbd{
 #sweepCard.is-locked::before{background:radial-gradient(340px 110px at 0% 0%, rgba(120,150,255,.06), transparent 68%)}
 #reviveCard::before{background:radial-gradient(340px 130px at 0% 0%, rgba(255,60,95,.14), transparent 70%)}
 #reviveCard.is-reviving{border-color:rgba(255,70,100,.92);box-shadow:0 0 36px rgba(255,30,70,.42), inset 0 0 24px rgba(255,40,80,.18)}
+#skyEyeCard::before{background:radial-gradient(340px 130px at 0% 0%, rgba(158,247,255,.15), transparent 70%)}
+#skyEyeCard.is-ready{border-color:rgba(158,247,255,.66);box-shadow:0 0 28px rgba(158,247,255,.2), 0 0 16px rgba(196,181,253,.14)}
+#skyEyeCard.is-ready::before{background:radial-gradient(340px 130px at 0% 0%, rgba(196,181,253,.2), transparent 72%)}
+#skyEyeCard.is-armed{border-color:rgba(196,181,253,.82);box-shadow:0 0 34px rgba(196,181,253,.24), 0 0 22px rgba(158,247,255,.18)}
+#skyEyeCard.is-armed::before{background:radial-gradient(360px 140px at 0% 0%, rgba(196,181,253,.24), transparent 72%)}
+#skyEyeCard.is-scanning{border-color:rgba(255,143,224,.7);box-shadow:0 0 32px rgba(199,181,255,.22), inset 0 0 22px rgba(158,247,255,.12)}
+#skyEyeCard.is-locked{opacity:.82}
+#skyEyeCard.is-locked::before{background:radial-gradient(340px 110px at 0% 0%, rgba(120,150,255,.06), transparent 68%)}
 .skill-card.unlock-flash{animation:sweepUnlock .8s ease-out}
 @keyframes sweepUnlock{
   0%{box-shadow:0 0 0 rgba(124,247,255,0)}
@@ -777,6 +824,7 @@ kbd{
 .skill-icon.guess{background:linear-gradient(150deg, rgba(54,231,255,.22), rgba(52,28,98,.7))}
 .skill-icon.immortal{background:linear-gradient(150deg, rgba(125,255,176,.26), rgba(255,226,122,.18) 55%, rgba(28,30,42,.78));border-color:rgba(255,226,122,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 16px rgba(125,255,176,.12)}
 .skill-icon.sweep{background:linear-gradient(150deg, rgba(124,247,255,.25), rgba(167,139,250,.22) 55%, rgba(255,106,213,.16));border-color:rgba(124,247,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 16px rgba(124,247,255,.15)}
+.skill-icon.skyeye{background:linear-gradient(150deg, rgba(158,247,255,.28), rgba(196,181,253,.24) 52%, rgba(255,143,224,.18));border-color:rgba(190,242,255,.36);box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 0 18px rgba(158,247,255,.18)}
 .skill-icon.revive{background:linear-gradient(150deg, rgba(255,70,100,.34), rgba(255,170,90,.16) 55%, rgba(34,12,22,.82));border-color:rgba(255,110,135,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 18px rgba(255,45,85,.18);animation:reviveIconBeat 1.8s ease-in-out infinite}
 @keyframes reviveIconBeat{0%,100%{transform:scale(1)}16%{transform:scale(1.14)}30%{transform:scale(1)}46%{transform:scale(1.08)}60%{transform:scale(1)}}
 .skill-copy{min-width:0;flex:1}
@@ -811,6 +859,7 @@ kbd{
 .meter-fill.guess{background:linear-gradient(90deg,#36e7ff,#8e7bff);box-shadow:0 0 10px rgba(54,231,255,.55)}
 .meter-fill.immortal{background:linear-gradient(90deg,#7dffb0,#ffe27a 62%,#ffb347);box-shadow:0 0 10px rgba(125,255,176,.55)}
 .meter-fill.sweep{background:linear-gradient(90deg,#7cf7ff,#a78bfa 55%,#ff6ad5);box-shadow:0 0 10px rgba(124,247,255,.55)}
+.meter-fill.skyeye{background:linear-gradient(90deg,#9ef7ff,#c4b5fd 55%,#ff8fe0);box-shadow:0 0 10px rgba(158,247,255,.55)}
 .skill-card.is-ready .meter-fill{animation:meterGlow 1.25s ease-in-out infinite}
 @keyframes meterGlow{50%{filter:brightness(1.35)}}
 .cand-line{
@@ -843,6 +892,8 @@ kbd{
 .skill-btn.armed:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #immortalCard .skill-btn.ready{background:linear-gradient(120deg,#8dffa9,#ffe27a 70%,#ffc266);box-shadow:0 0 20px rgba(125,255,176,.36), 0 0 12px rgba(255,226,122,.22);color:#0b1c0e}
 #immortalCard .skill-btn.armed{background:linear-gradient(120deg,#c9ffb0,#ffe9a0);box-shadow:0 0 20px rgba(255,226,122,.36);color:#132008}
+#skyEyeCard .skill-btn.ready{background:linear-gradient(120deg,#9ef7ff,#c4b5fd 55%,#ff8fe0);box-shadow:0 0 20px rgba(158,247,255,.34), 0 0 12px rgba(196,181,253,.2);color:#08131f}
+#skyEyeCard .skill-btn.armed{background:linear-gradient(120deg,#c4b5fd,#9ef7ff 60%,#ffb3ef);box-shadow:0 0 22px rgba(196,181,253,.36);color:#120b24}
 #reviveCard .skill-btn{cursor:default;opacity:1;border-color:rgba(255,86,118,.34);background:rgba(255,45,85,.08);color:#ffb5c0}
 #reviveCard .skill-btn:disabled{opacity:1}
 .skill-btn:not(:disabled):active{transform:scale(.97)}
@@ -1618,7 +1669,7 @@ kbd{
     <section class="skill-panel glass hidden" id="skillPanel" aria-label="技能面板">
       <div class="card-head">
         <h2 class="card-title">战术技能</h2>
-        <span class="card-tag" id="skillPanelTag">SKILL MODE · 4</span>
+        <span class="card-tag" id="skillPanelTag">SKILL MODE · 5</span>
       </div>
 
       <div class="skill-card" id="boomCard">
@@ -1654,6 +1705,24 @@ kbd{
         <div class="skill-footer">
           <span class="skill-foot" id="sweepFoot">升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II</span>
           <button class="skill-btn" id="sweepBtn" type="button" disabled>未解锁</button>
+        </div>
+      </div>
+
+      <div class="skill-card" id="skyEyeCard">
+        <div class="skill-top">
+          <div class="skill-icon skyeye" aria-hidden="true">👁️</div>
+          <div class="skill-copy">
+            <h3 class="skill-name"><span id="skyEyeName">天眼窥视</span> <span class="skill-tag" id="skyEyeTag">未激活</span></h3>
+            <p class="skill-desc" id="skyEyeDesc">每使用 3 次雷区爆破III 激活 1 次。发动后任选棋盘上任意 3×3 区域，区域内雷位闪烁提示 3 秒后恢复原样。</p>
+          </div>
+        </div>
+        <div class="skill-meter">
+          <div class="meter-label"><span id="skyEyeMeterLabel">雷区爆破III 使用进度</span><strong id="skyEyeProgressText">0 / 3</strong></div>
+          <div class="meter-track"><div class="meter-fill skyeye" id="skyEyeBar"></div></div>
+        </div>
+        <div class="skill-footer">
+          <span class="skill-foot" id="skyEyeFoot">每使用 3 次雷区爆破III 激活一次 · 扫描不改变棋盘</span>
+          <button class="skill-btn" id="skyEyeBtn" type="button" disabled>未激活</button>
         </div>
       </div>
 
@@ -1723,7 +1792,7 @@ kbd{
       <div class="skill-promo">
         <div>
           <strong>想用技能破局？</strong>
-          <p>技能模式解锁「雷区爆破I」「横扫千军」「无伤猜测」与「不死之身」，仅困难 / 地狱难度可选；困难 / 地狱 + 极端 XXL 棋盘额外解锁「起死回生」。</p>
+          <p>技能模式解锁「雷区爆破I」「横扫千军」「天眼窥视」「无伤猜测」与「不死之身」，仅困难 / 地狱难度可选；困难 / 地狱 + 极限 XL / 极端 XXL 棋盘额外解锁「起死回生」。</p>
         </div>
         <button class="promo-btn" id="goSkillBtn" type="button">开启技能模式</button>
       </div>
@@ -1783,6 +1852,11 @@ kbd{
           <p>横扫千军扫出的地雷会计入已确认雷数，不触发踩雷失败，也不会推进安全连击充能。</p>
         </div>
         <div class="rule-skill">
+          <h4><span>👁️</span> 天眼窥视</h4>
+          <p><b>激活方式</b>：每使用 <b>3 次</b>「雷区爆破III」，获得 <b>1 次</b>「天眼窥视」；已就绪时继续使用雷区爆破III 不会叠加次数。</p>
+          <p><b>发动效果</b>：点击「天眼窥视」后，可任选棋盘上任意一格（包括已翻开格）作为 <b>3×3</b> 区域中心，越界自动裁切。区域内有雷时，雷格会以霓虹闪烁提示位置，<b>3 秒后恢复原样</b>；扫描<b>不会揭开格子、不会改变旗帜、不会触发踩雷、胜负判定或雷区状态</b>。若区域内没有雷，则提示“未发现地雷”。使用后次数清零，下一次仍需再使用 3 次「雷区爆破III」重新激活。</p>
+        </div>
+        <div class="rule-skill">
           <h4><span>🛡️</span> 无伤猜测</h4>
           <p>系统根据已揭开数字做约束推理。当某组数字仍无法确定、只能二选一时，自动用 <b>A / B</b> 标出两个格子；每出现一组新的二选一累积 <b>1 次</b>，累计 <b>2 次</b>充能 1 次。</p>
           <p>发动后只能点击当前 <b>A / B</b> 其中一格：点到安全格则正常揭开（包含空白展开）；点到雷则无伤显形并提示“此位置是雷”，不判负。每发动一次，下一轮需要多遇到 <b>1 次</b>无解二选一：2 → 3 → 4 → …。</p>
@@ -1793,12 +1867,12 @@ kbd{
           <p>点击「发动不死之身」后，任选一个未清理格：若点到安全格，则正常揭开、<b>无事发生</b>；若点到雷，则触发重生特效、该雷无伤显形，<b>不判负并继续扫雷</b>。每次发动无论是否踩雷都会消耗 1 次机会；若踩雷打断未充满的安全连击，该次充能进度会重新计数（已就绪的机会保留）。</p>
         </div>
         <div class="rule-skill">
-          <h4><span>❤️</span> 起死回生（困难 / 地狱 · 极端 XXL 专属）</h4>
-          <p><b>解锁条件</b>：仅在技能模式、困难或地狱难度、且棋盘尺寸为<b>极端 XXL（100 × 50）</b>时出现，是第五个技能。</p>
+          <h4><span>❤️</span> 起死回生（困难 / 地狱 · 极限 XL / 极端 XXL 专属）</h4>
+          <p><b>解锁条件</b>：仅在技能模式、困难或地狱难度、且棋盘尺寸为<b>极限 XL</b> 或 <b>极端 XXL（100 × 50）</b>时出现，是第六个技能。</p>
           <p><b>充能方式</b>：每正确用旗帜标出 <b>50 个雷位</b>，获得 <b>1 次</b>「起死回生」，次数<b>可叠加</b>。同一雷位本局只计 1 次，取消旗帜后再次插旗不会重复计数，取消旗帜或雷位被技能显形不扣减已获得的进度与次数；已插旗但尚未开局时不计入，首击雷区生成后若该旗恰好标中雷位会自动补计。为防作弊，<b>不显示充能进度、统计条、可用次数或已就绪状态</b>，充能时也不提供声光文字提示。</p>
           <p><b>被动触发</b>：当你<b>没有发动或瞄准任何其他技能</b>时，点击到未揭开的地雷会自动消耗 1 次「起死回生」：<b>全屏闪红 2 秒</b>，屏幕正中央闪烁红色大字「<b>你的生命还没有结束，复活吧！</b>」；2 秒后恢复正常并继续扫雷，该雷格保持未揭开，可随后插旗标记。期间棋盘输入锁定、计时继续；若可用次数为 0 则正常判负。</p>
         </div>
-        <p class="rule-note">提示：技能模式保留随机雷区，可能出现二选一局面，由「无伤猜测」应对；普通模式不生成带 2 选 1 死局的棋盘。手动插旗不参与逻辑推理，也不影响二选一检测；但在困难 / 地狱 + 极端 XXL 的技能模式中，正确标出雷位会为「起死回生」充能。若踩到雷导致安全连击中断，未充满的「雷区爆破 / 不死之身」充能会重新计数（已充满的机会保留；雷区爆破的升级进度不会因踩雷清零；横扫千军使用次数保留；起死回生已叠加的次数保留）。</p>
+        <p class="rule-note">提示：技能模式保留随机雷区，可能出现二选一局面，由「无伤猜测」应对；普通模式不生成带 2 选 1 死局的棋盘。手动插旗不参与逻辑推理，也不影响二选一检测；但在困难 / 地狱 + 极限 XL / 极端 XXL 的技能模式中，正确标出雷位会为「起死回生」充能。若踩到雷导致安全连击中断，未充满的「雷区爆破 / 不死之身」充能会重新计数（已充满的机会保留；雷区爆破的升级进度不会因踩雷清零；横扫千军使用次数保留；起死回生已叠加的次数保留）。</p>
       </section>
     </div>
 
@@ -1837,6 +1911,11 @@ kbd{
           <p>Mines revealed by Sweep Strike count as confirmed mines, never trigger a mine-hit loss, and do not advance the safe-click streak for Demolition or Immortal Body.</p>
         </div>
         <div class="rule-skill">
+          <h4><span>👁️</span> Sky Eye</h4>
+          <p><b>Activation</b>: every <b>3 uses</b> of <b>Demolition III</b> grants <b>1 use</b> of Sky Eye; additional Demolition III uses while Sky Eye is ready do not stack charges.</p>
+          <p><b>Effect</b>: activate Sky Eye, then pick any cell on the board (including an already revealed cell) as the center of a <b>3×3</b> area, clipped at board edges. Any mines inside flash their positions with a neon pulse and <b>restore after 3 seconds</b>. Scanning <b>never reveals cells, changes flags, triggers a mine hit, affects win/loss or alters the minefield</b>. If the area has no mines, a “no mines found” message appears. After use the charge resets; you need another 3 Demolition III uses to reactivate it.</p>
+        </div>
+        <div class="rule-skill">
           <h4><span>🛡️</span> Safe Guess</h4>
           <p>The game reasons over the revealed numbers. When a group of clues still leaves two cells in an unavoidable 50/50, it marks both cells <b>A / B</b>. Each new pair adds <b>1</b> read; at <b>2</b> reads, 1 use is charged.</p>
           <p>When triggered, you may click only one of the current <b>A / B</b> cells: a safe cell reveals normally (including blank expansion); a mine is revealed harmlessly and reports “This cell is a mine” without a loss. Each use raises the next threshold by <b>1</b> forced 50/50: 2 → 3 → 4 → ….</p>
@@ -1847,12 +1926,12 @@ kbd{
           <p>After clicking “Activate Immortal Body”, pick any uncleared cell: a safe cell reveals normally and <b>nothing special happens</b>; a mine triggers the rebirth effect and is revealed harmlessly — <b>no loss, and the sweep continues</b>. Every activation consumes 1 use whether or not it hits a mine. If a mine breaks an unfinished safe-click streak, that charge restarts from zero (already ready uses are kept).</p>
         </div>
         <div class="rule-skill">
-          <h4><span>❤️</span> Revive (Expert / Inferno · Extreme XXL only)</h4>
-          <p><b>Unlock condition</b>: appears only in Skill Mode on Expert or Inferno with the <b>Extreme XXL (100 × 50)</b> board. It is the fifth skill.</p>
+          <h4><span>❤️</span> Revive (Expert / Inferno · Giant XL / Extreme XXL only)</h4>
+          <p><b>Unlock condition</b>: appears only in Skill Mode on Expert or Inferno with the <b>Giant XL</b> or <b>Extreme XXL (100 × 50)</b> board. It is the sixth skill.</p>
           <p><b>Charging</b>: each <b>50 mines</b> correctly marked with flags grants <b>1 use</b> of Revive; uses <b>stack</b>. Each mine counts at most once per round: unflagging and re-flagging does not count it again, and unflagging or having a mine revealed by a skill never removes progress or banked uses. Flags placed before the round starts do not count yet; once the first click generates the mines, any pre-placed flag that happens to sit on a mine is credited automatically. To prevent cheating, <b>charge progress, meter, available uses and ready state are all hidden</b>, and charging gives no sound, light or text cue.</p>
           <p><b>Passive trigger</b>: while you have <b>no other skill activated or aimed</b>, clicking an unrevealed mine automatically consumes 1 Revive: the screen flashes red for <b>2 seconds</b> with large flashing red text in the center — “<b>Your life isn't over yet — revive!</b>”. After 2 seconds play resumes and the mine stays unrevealed so you can flag it later. Board input is locked during the effect and the timer keeps running. If you have 0 uses, a mine hit is a normal loss.</p>
         </div>
-        <p class="rule-note">Note: Skill Mode keeps random minefields, so 50/50 positions can occur and are handled by Safe Guess; Normal Mode never generates a board with a forced 50/50 dead end. Manual flags are not used in logical deduction and do not affect 50/50 detection; however, in Skill Mode on Expert / Inferno + Extreme XXL, correctly flagged mines charge Revive. If a mine hit breaks your safe-click streak, unfinished Demolition / Immortal Body charges restart from zero (already full charges are kept; Demolition upgrade progress is not reset by a mine hit; Sweep Strike uses are kept; banked Revive uses are kept).</p>
+        <p class="rule-note">Note: Skill Mode keeps random minefields, so 50/50 positions can occur and are handled by Safe Guess; Normal Mode never generates a board with a forced 50/50 dead end. Manual flags are not used in logical deduction and do not affect 50/50 detection; however, in Skill Mode on Expert / Inferno + Giant XL / Extreme XXL, correctly flagged mines charge Revive. If a mine hit breaks your safe-click streak, unfinished Demolition / Immortal Body charges restart from zero (already full charges are kept; Demolition upgrade progress is not reset by a mine hit; Sweep Strike uses are kept; banked Revive uses are kept).</p>
       </section>
     </div>
 
@@ -2076,6 +2155,12 @@ const STATIC_TEXT_EN = {
   '连续 20 次安全点击激活 1 次；若开局首击出现闭合矩形，则立即获得第 1 次，并在连续 20 次安全点击后再获得第 2 次。发动后点击任意未清理格：安全格无事发生，踩雷则原地重生并继续扫雷。':'20 consecutive safe clicks charge 1 use. If the opening first click reveals a closed rectangle, use 1 is granted immediately and use 2 after 20 more consecutive safe clicks. Pick any uncleared cell: safe cells do nothing; hitting a mine triggers an in-place rebirth and the sweep continues.',
   '本局可发动 1 次 · 已发动 0 次':'1 use available this round · 0 used',
   '起死回生':'Revive',
+  '天眼窥视':'Sky Eye',
+  '未激活':'Not Charged',
+  '每使用 3 次雷区爆破III 激活 1 次。发动后任选棋盘上任意 3×3 区域，区域内雷位闪烁提示 3 秒后恢复原样。':'Every 3 Demolition III uses grants 1 use. Activate, then pick any 3×3 area on the board: mines inside flash for 3 seconds and then restore.',
+  '雷区爆破III 使用进度':'Demolition III Uses',
+  '未激活 · 需 3 次雷区爆破III':'Not Charged · 3 Demolition III uses needed',
+  '每使用 3 次雷区爆破III 激活一次 · 扫描不改变棋盘':'1 use per 3 Demolition III uses · Scanning never changes the board',
   '被动 · 可叠加':'Passive · Stackable',
   '每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。':'Each 50 mines correctly flagged grants 1 use (stackable; charge and count are hidden). While no skill is active, hitting a mine automatically triggers a 2-second full-screen red flash and revives you.',
   '正确标旗自动积蓄 · 进度与次数隐藏':'Charges silently on correct flags · Progress & count hidden',
@@ -2090,7 +2175,7 @@ const STATIC_TEXT_EN = {
   '普通模式无猜':'No-Guess Normal Mode',
   '· 不会出现 2 选 1 无解死局。':'· Never forces an unsolvable 50/50.',
   '想用技能破局？':'Want skills to break the deadlock?',
-  '技能模式解锁「雷区爆破I」「横扫千军」「无伤猜测」与「不死之身」，仅困难 / 地狱难度可选；困难 / 地狱 + 极端 XXL 棋盘额外解锁「起死回生」。':'Skill Mode unlocks Demolition I, Sweep Strike, Safe Guess and Immortal Body on Expert / Inferno. Expert / Inferno + Extreme XXL also unlocks Revive.',
+  '技能模式解锁「雷区爆破I」「横扫千军」「天眼窥视」「无伤猜测」与「不死之身」，仅困难 / 地狱难度可选；困难 / 地狱 + 极限 XL / 极端 XXL 棋盘额外解锁「起死回生」。':'Skill Mode unlocks Demolition I, Sweep Strike, Sky Eye, Safe Guess and Immortal Body on Expert / Inferno. Expert / Inferno + Giant XL / Extreme XXL also unlocks Revive.',
   '开启技能模式':'Turn On Skill Mode',
   '系统日志':'System Log',
   '0 条':'0 entries',
@@ -2842,6 +2927,7 @@ function collectDom(){
     'modeSwitch','configSummary','bestTime','skillPanel','skillPanelTag','guidePanel','logList','logCount',
     'boomCard','boomName','boomTag','boomDesc','boomUpgradeBtn','boomProgressText','boomBar','boomFoot','boomBtn',
     'sweepCard','sweepName','sweepTag','sweepDesc','sweepMeterLabel','sweepProgressText','sweepBar','sweepFoot','sweepBtn',
+    'skyEyeCard','skyEyeName','skyEyeTag','skyEyeDesc','skyEyeMeterLabel','skyEyeProgressText','skyEyeBar','skyEyeFoot','skyEyeBtn',
     'guessCard','guessProgressText','guessBar','guessFoot','guessBtn','candLine',
     'immortalCard','immortalTag','immortalDesc','immortalMeterLabel','immortalProgressText','immortalBar','immortalFoot','immortalBtn',
     'reviveCard','reviveName','reviveTag','reviveDesc','reviveFoot','reviveBtn',
@@ -4641,7 +4727,15 @@ function startNewGame(reason, opts){
     'New round: ' + DIFFS[S.difficulty].labelEn + ' · ' + SIZES[S.size].labelEn + ' · ' + (S.mode === 'skill' ? 'Skill Mode' : 'Normal Mode')
   );
   addLog(isBI(reason) ? reason : (reason ? BI(String(reason), String(reason)) : defaultReason), 'info');
-  if(reviveSkillEligible()) addLog(BI('极端 XXL 专属技能「起死回生」已启用：每正确标出 ' + REVIVE_FLAG_NEED + ' 个雷位获得 1 次（可叠加）', 'Extreme XXL exclusive skill “Revive” enabled: each ' + REVIVE_FLAG_NEED + ' correctly flagged mines grants 1 use (stackable)'), 'skill');
+  if(reviveSkillEligible()){
+    const rvZh = S.size === 'xl'
+      ? '极限 XL 专属技能「起死回生」已启用：每正确标出 ' + REVIVE_FLAG_NEED + ' 个雷位获得 1 次（可叠加）'
+      : '极端 XXL 专属技能「起死回生」已启用：每正确标出 ' + REVIVE_FLAG_NEED + ' 个雷位获得 1 次（可叠加）';
+    const rvEn = S.size === 'xl'
+      ? 'Giant XL exclusive skill “Revive” enabled: each ' + REVIVE_FLAG_NEED + ' correctly flagged mines grants 1 use (stackable)'
+      : 'Extreme XXL exclusive skill “Revive” enabled: each ' + REVIVE_FLAG_NEED + ' correctly flagged mines grants 1 use (stackable)';
+    addLog(BI(rvZh, rvEn), 'skill');
+  }
   syncAll();
   requestAnimationFrame(() => { fitBoard(); });
   if(opts.toast){ showToast(opts.toast, 'info', 2600); }
@@ -4650,12 +4744,13 @@ function startNewGame(reason, opts){
 function clearTransientFx(){
   SkillRegistry.dispatch('boom', 'clearTransient', {}, SkillContext);
   SkillRegistry.dispatch('sweep', 'clearTransient', {}, SkillContext);
+  SkillRegistry.dispatch('skyeye', 'clearTransient', {}, SkillContext);
   if(S.revive && S.revive.timerId){ clearTimeout(S.revive.timerId); S.revive.timerId = 0; }
   if(S.revive){ S.revive.active = false; }
   SkillRegistry.dispatch('guess', 'clearTransient', {}, SkillContext);
   if(S.immortal){ S.immortal.armed = false; }
   if(el.reviveFx){ el.reviveFx.classList.remove('run', 'flash'); }
-  if(el.board){ el.board.classList.remove('shake','blast-shake','rebirth-shake','sweep-shake','revive-shake','immortal-armed'); }
+  if(el.board){ el.board.classList.remove('shake','blast-shake','rebirth-shake','sweep-shake','revive-shake','immortal-armed','skyeye-armed'); }
   if(el.flash){ el.flash.classList.remove('run'); }
   clearBoardAnimations();
   ImmortalAura.stop();
@@ -5937,7 +6032,7 @@ function localizeCellLabel(label){
   const map = {
     '已重生地雷':'reborn mine', '已确认地雷':'confirmed mine', '地雷':'mine',
     '未引爆地雷':'unexploded mine', '错误旗帜':'wrong flag', '未揭开':'unrevealed',
-    '已标记地雷':'marked mine', '已插旗':'flagged', '空白':'blank'
+    '已标记地雷':'marked mine', '已插旗':'flagged', '空白':'blank', '天眼窥视地雷':'sky-eye mine'
   };
   let out = 'Row ' + m[1] + ', Column ' + m[2];
   const rest = m[3] || '';
@@ -5950,10 +6045,13 @@ function localizeCellLabel(label){
 function syncCells(){
   const cand = getActiveCandidate();
   const guessActive = S.guess.active && S.status === 'playing';
+  const skyeyeActive = !!(S.skyeye && S.skyeye.active && S.status === 'playing');
+  const skyeyeSet = skyeyeActive ? S.skyeye.flashSet : null;
   for(let i = 0; i < S.totalCells; i++){
     const c = S.cells[i];
     const r = Math.floor(i / S.cols) + 1;
     const col = i % S.cols + 1;
+    const skyeyeMine = !!(skyeyeActive && skyeyeSet && skyeyeSet.has(i));
     let cls = 'cell', html = '', label = '第' + r + '行第' + col + '列';
 
     if(c.revealed){
@@ -5963,6 +6061,7 @@ function syncCells(){
         if(c.boom) cls += ' mine-boom';
         if(c.bySkill) cls += ' by-skill';
         if(c.rebirth) cls += ' rebirth-tile';
+        if(skyeyeMine) cls += ' skyeye-reveal';
         html = SVG_MINE;
         label += c.rebirth ? ' 已重生地雷' : (c.knownMine ? ' 已确认地雷' : ' 地雷');
       }else{
@@ -5986,7 +6085,11 @@ function syncCells(){
       else { cls += ' revealed blank'; }
     }else{
       const role = cand ? (i === cand.a ? 'a' : (i === cand.b ? 'b' : null)) : null;
-      if(role){
+      if(c.mine && skyeyeMine){
+        cls += ' skyeye-reveal';
+        html = SVG_MINE;
+        label += ' 天眼窥视地雷';
+      }else if(role){
         cls += role === 'a' ? ' candidate candidate-a' : ' candidate candidate-b';
         if(guessActive) cls += ' active-pick';
         html = '<span class="cand-mark">' + role.toUpperCase() + '</span>';
@@ -6013,17 +6116,20 @@ function syncCells(){
 function applyBoomPreview(){ return SkillRegistry.dispatch('boom', 'applyPreview', {}, SkillContext); }
 
 function applySweepPreview(){ return SkillRegistry.dispatch('sweep', 'applyPreview', {}, SkillContext); }
+function applySkyEyePreview(){ return SkillRegistry.dispatch('skyeye', 'applyPreview', {}, SkillContext); }
 
 function syncAll(){
   const playing = S.status === 'playing';
   el.board.classList.toggle('boom-armed', !!(S.boom.armed && playing));
   el.board.classList.toggle('sweep-armed', !!(S.sweep.armed && playing));
+  el.board.classList.toggle('skyeye-armed', !!(S.skyeye && S.skyeye.armed && playing));
   el.board.classList.toggle('guess-armed', !!(S.guess.active && playing));
   el.board.classList.toggle('immortal-armed', !!(S.immortal.armed && playing));
   el.board.classList.toggle('flag-mode', !!S.flagMode);
   syncCells();
   applyBoomPreview();
   applySweepPreview();
+  applySkyEyePreview();
   updateHUD();
   updateConfigUI();
   updateSkillUI();
@@ -6049,8 +6155,10 @@ function updateHUD(){
     if(reviveActive()){ icon = '❤️'; statusText = T('起死回生 · 生命重启中', 'Revive · Life restarting'); tone = 'revive'; resetTitle = T('重新开始本局（将中断起死回生特效）', 'Restart this round (cancels Revive effect)'); }
     else if(S.boom.armed){ icon = '🎯'; statusText = T('爆破瞄准中', 'Demolition aiming'); tone = 'boom'; resetTitle = T('重新开始本局（将取消爆破瞄准）', 'Restart this round (cancels Demolition aim)'); }
     else if(S.sweep.armed){ icon = '⚔️'; statusText = S.sweep.level >= 2 ? T('横扫千军II 瞄准中', 'Sweep Strike II aiming') : T('横扫千军I 瞄准中', 'Sweep Strike I aiming'); tone = 'sweep'; resetTitle = T('重新开始本局（将取消横扫瞄准）', 'Restart this round (cancels Sweep aim)'); }
+    else if(S.skyeye && S.skyeye.armed){ icon = '👁️'; statusText = T('天眼窥视瞄准中', 'Sky Eye aiming'); tone = 'sweep'; resetTitle = T('重新开始本局（将取消天眼瞄准）', 'Restart this round (cancels Sky Eye aim)'); }
     else if(S.guess.active){ icon = '🛡️'; statusText = T('无伤预判锁定', 'Safe Guess locked'); tone = 'guess'; resetTitle = T('重新开始本局（将取消无伤预判）', 'Restart this round (cancels Safe Guess)'); }
     else if(S.immortal.armed){ icon = '♾️'; statusText = T('不死之身守护中', 'Immortal Body guarding'); tone = 'rebirth'; resetTitle = T('重新开始本局（将取消不死之身）', 'Restart this round (cancels Immortal Body)'); }
+    else if(S.skyeye && S.skyeye.active){ icon = '👁️'; statusText = T('天眼窥视生效中 · 3 秒后恢复', 'Sky Eye active · Restores in 3s'); tone = 'sweep'; resetTitle = T('重新开始本局（将结束天眼窥视）', 'Restart this round (ends Sky Eye effect)'); }
     else { icon = '🙂'; statusText = S.flagMode ? T('标记模式 · 进行中', 'Flag Mode · Active') : T('扫雷进行中', 'Sweeping in progress'); tone = 'idle'; }
   }else if(S.status === 'won'){
     icon = '😎'; statusText = T('任务完成 · 胜利', 'Mission Complete · Victory'); tone = 'ok'; resetTitle = T('再来一局', 'Play Again');
@@ -6090,8 +6198,10 @@ function updateHUD(){
     if(reviveActive()){ hint = T('起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷', 'Revive triggered: full-screen red flash for 2 seconds, then sweeping resumes automatically'); }
     else if(S.boom.armed){ const bi = boomTierInfo(); hint = T('爆破瞄准：点击任意未清理格作为 ' + bi.size + '×' + bi.size + ' 中心 · 右键 / Esc 取消', 'Demolition aim: click any uncleared cell as the center of a ' + bi.size + '×' + bi.size + ' blast · Right-click / Esc to cancel'); }
     else if(S.sweep.armed){ hint = S.sweep.level >= 2 ? T('横扫千军II 瞄准：点击任意一格，横扫其所在行与列 · 右键 / Esc 取消', 'Sweep Strike II aim: click any cell to sweep its entire row and column · Right-click / Esc to cancel') : T('横扫千军I 瞄准：点击任意一格选择整行 · 右键 / Esc 取消', 'Sweep Strike I aim: click any cell to choose its row · Right-click / Esc to cancel'); }
+    else if(S.skyeye && S.skyeye.armed){ hint = T('天眼窥视瞄准：任选任意一格作为 3×3 区域中心 · 右键 / Esc 取消', 'Sky Eye aim: pick any cell as the center of a 3×3 area · Right-click / Esc to cancel'); }
     else if(S.guess.active){ hint = T('无伤预判已锁定：只能点击高亮的 A 或 B · Esc 取消', 'Safe Guess locked: only the highlighted A or B can be clicked · Esc to cancel'); }
     else if(S.immortal.armed){ hint = T('不死之身已发动：点击任意未清理格 · 踩雷将原地复活 · 右键 / Esc 取消', 'Immortal Body active: click any uncleared cell · A mine triggers an in-place rebirth · Right-click / Esc to cancel'); }
+    else if(S.skyeye && S.skyeye.active){ hint = T('天眼窥视生效中：雷位正在闪烁提示，3 秒后自动恢复原样（不改变棋盘）', 'Sky Eye active: mines are flashing their positions and restore automatically after 3 seconds (board unchanged)'); }
     else if(S.flagMode){ hint = T('标记模式：左键插旗 / 取消旗 · 按 F 返回挖掘模式', 'Flag Mode: left-click to place/remove flags · Press F to return to digging'); }
     else if(S.zoom > 1.001){ hint = T('已放大 ' + Math.round(S.zoom * 100) + '% · 双指拖动 / 左侧与底部滑块平移棋盘', 'Zoomed to ' + Math.round(S.zoom * 100) + '% · Drag with two fingers or use the left/bottom rails to pan'); }
     else if(window.matchMedia && window.matchMedia('(pointer: coarse)').matches){ hint = T('点按揭开 · 长按插旗 · 双指缩放 / 移动棋盘', 'Tap to reveal · Long-press to flag · Pinch to zoom / pan the board'); }
@@ -6140,7 +6250,7 @@ function updateConfigUI(force){
 function updateSkillUI(){
   const rvEligible = reviveSkillEligible();
   if(el.reviveCard) el.reviveCard.classList.toggle('hidden', !rvEligible);
-  if(el.skillPanelTag) el.skillPanelTag.textContent = (LANG === 'en' ? 'SKILL MODE · ' : 'SKILL MODE · ') + (rvEligible ? 5 : 4);
+  if(el.skillPanelTag) el.skillPanelTag.textContent = 'SKILL MODE · ' + (rvEligible ? 6 : 5);
   if(S.mode !== 'skill'){
     el.skillPanel.classList.add('hidden');
     el.guidePanel.classList.remove('hidden');
@@ -6374,7 +6484,57 @@ function updateSkillUI(){
   el.sweepCard.classList.toggle('is-ready', !!(swReady && !sw.armed));
   el.sweepCard.classList.toggle('is-armed', !!(playing && sw.armed));
 
-  // 起死回生（困难 / 地狱 + 极端 XXL 专属被动）
+  // 天眼窥视（每使用 3 次雷区爆破III 激活 1 次）
+  const se = S.skyeye;
+  const seNeed = 3;
+  const seReady = !!(se && se.charge >= 1);
+  const seActive = !!(se && se.active);
+  const seProgress = se ? Math.min(seNeed, se.progress) : 0;
+  let seTagText, seDescText, seProgText, seBarPct, seFootText;
+  if(seActive){
+    seTagText = T('生效中 · 3 秒后恢复', 'Active · Restores in 3s');
+    seDescText = T('天眼扫描进行中：雷位正在闪烁提示位置，3 秒后自动恢复原样；扫描不会揭开格子或改变旗帜。', 'Sky Eye scan in progress: mines are flashing their positions and restore after 3 seconds; scanning never reveals cells or changes flags.');
+    seProgText = T('生效中', 'Active');
+    seBarPct = 100;
+    seFootText = T('雷位闪烁提示中 · 3 秒后自动恢复原样', 'Mine positions flashing · Restores automatically in 3 seconds');
+  }else if(seReady){
+    seTagText = T('已激活 · 可扫描', 'Charged · Ready');
+    seDescText = T('每使用 3 次雷区爆破III 激活 1 次。点击后任选棋盘上任意 3×3 区域，区域内雷位闪烁提示 3 秒后恢复原样。', 'Every 3 Demolition III uses grants 1 use. Activate, then pick any 3×3 area: mines inside flash for 3 seconds and then restore.');
+    seProgText = T('已激活', 'Charged');
+    seBarPct = 100;
+    seFootText = T('已激活 1 次 · 点击后任选 3×3 区域', '1 use ready · Click, then pick a 3×3 area');
+  }else{
+    seTagText = T('未激活 · 需 3 次雷区爆破III', 'Not Charged · 3 Demolition III uses needed');
+    seDescText = T('每使用 3 次雷区爆破III 激活 1 次。发动后任选棋盘上任意 3×3 区域，区域内雷位闪烁提示 3 秒后恢复原样。', 'Every 3 Demolition III uses grants 1 use. Activate, then pick any 3×3 area on the board: mines inside flash for 3 seconds and then restore.');
+    seProgText = seProgress + ' / ' + seNeed;
+    seBarPct = seProgress / seNeed * 100;
+    if(S.status === 'ready') seFootText = T('等待开局后使用雷区爆破III 充能', 'Start a round, then use Demolition III to charge');
+    else if(ended) seFootText = T('对局结束', 'Round over');
+    else if(S.boom.tier < 3) seFootText = T('需先升级至雷区爆破III', 'Upgrade to Demolition III first');
+    else seFootText = T('再使用 ' + Math.max(0, seNeed - seProgress) + ' 次雷区爆破III 激活', 'Use Demolition III ' + Math.max(0, seNeed - seProgress) + ' more time(s) to activate');
+  }
+  el.skyEyeName.textContent = T('天眼窥视', 'Sky Eye');
+  el.skyEyeTag.textContent = seTagText;
+  el.skyEyeDesc.textContent = seDescText;
+  el.skyEyeMeterLabel.textContent = T('雷区爆破III 使用进度', 'Demolition III Uses');
+  el.skyEyeProgressText.textContent = seProgText;
+  el.skyEyeBar.style.width = seBarPct.toFixed(1) + '%';
+  el.skyEyeFoot.textContent = seFootText;
+  let seText = T('未激活', 'Not Charged'), seDisabled = true, seClass = 'skill-btn';
+  if(seActive){ seText = T('扫描生效中', 'Scanning…'); }
+  else if(se && se.armed){ seText = T('取消瞄准', 'Cancel Aim'); seDisabled = false; seClass += ' armed'; }
+  else if(S.status === 'ready'){ seText = T('等待开局', 'Waiting for first click'); }
+  else if(ended){ seText = T('对局结束', 'Round Over'); }
+  else if(seReady){ seText = T('发动天眼窥视', 'Activate Sky Eye'); seDisabled = false; seClass += ' ready'; }
+  el.skyEyeBtn.textContent = seText;
+  el.skyEyeBtn.disabled = seDisabled;
+  el.skyEyeBtn.className = seClass;
+  el.skyEyeCard.classList.toggle('is-locked', !(seReady || seActive));
+  el.skyEyeCard.classList.toggle('is-ready', !!(playing && seReady && !se.armed && !seActive));
+  el.skyEyeCard.classList.toggle('is-armed', !!(playing && se && se.armed));
+  el.skyEyeCard.classList.toggle('is-scanning', !!seActive);
+
+  // 起死回生（困难 / 地狱 + 极限 XL / 极端 XXL 专属被动）
   if(rvEligible){
     const rv = S.revive;
     const rvIsActive = !!rv.active;
@@ -6780,7 +6940,7 @@ function afterBoardChange(opts){
     S.candidate = null;
     S.hasDeduction = false;
     if(S.status !== 'playing'){
-      SkillRegistry.dispatch('guess', 'cancel', {}, SkillContext); SkillRegistry.dispatch('boom', 'cancel', {}, SkillContext); SkillRegistry.dispatch('sweep', 'cancel', {}, SkillContext); SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext); S.previewCenter = null;
+      SkillRegistry.dispatch('guess', 'cancel', {}, SkillContext); SkillRegistry.dispatch('boom', 'cancel', {}, SkillContext); SkillRegistry.dispatch('sweep', 'cancel', {}, SkillContext); SkillRegistry.dispatch('skyeye', 'cancel', {}, SkillContext); SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext); S.previewCenter = null;
     }
   }
 
@@ -6818,21 +6978,23 @@ function onPickSize(key){
   S.size = key;
   AudioFX.click();
   const z = SIZES[key];
-  const reviveTipZh = (key === 'xxl' && S.mode === 'skill') ? ' · 已启用「起死回生」' : '';
-  const reviveTipEn = (key === 'xxl' && S.mode === 'skill') ? ' · Revive enabled' : '';
+  const reviveSize = key === 'xl' || key === 'xxl';
+  const reviveTipZh = (reviveSize && S.mode === 'skill') ? ' · 已启用「起死回生」' : '';
+  const reviveTipEn = (reviveSize && S.mode === 'skill') ? ' · Revive enabled' : '';
   const sizeZh = z.label + ' ' + z.code + (z.rows ? ' · ' + z.cols + '×' + z.rows : '') + reviveTipZh;
   const sizeEn = (key === 'xxl' ? z.labelEn + ' XXL' : z.labelEn + ' ' + z.code) + (z.rows ? ' · ' + z.cols + '×' + z.rows : '') + reviveTipEn;
   startNewGame('', { toast: BI('棋盘尺寸：' + sizeZh, 'Board size: ' + sizeEn) });
-  if(key === 'xxl' && S.mode === 'skill') revealReviveCardSoon();
+  if(reviveSize && S.mode === 'skill') revealReviveCardSoon();
 }
 function onPickMode(mode){
   if(mode === S.mode) return;
   if(mode === 'skill'){
     S.mode = 'skill';
     if(SKILL_DIFFS.has(S.difficulty)){
+      const rvOn = S.size === 'xl' || S.size === 'xxl';
       AudioFX.click();
-      startNewGame('', { toast: BI('技能模式已开启：雷区爆破I（可升至 II / III） + 横扫千军 + 无伤猜测 + 不死之身' + (S.size === 'xxl' ? ' + 起死回生' : ''), 'Skill Mode on: Demolition I (upgradable to II / III) + Sweep Strike + Safe Guess + Immortal Body' + (S.size === 'xxl' ? ' + Revive' : '')) });
-      if(S.size === 'xxl') revealReviveCardSoon();
+      startNewGame('', { toast: BI('技能模式已开启：雷区爆破I（可升至 II / III） + 横扫千军 + 无伤猜测 + 不死之身' + (rvOn ? ' + 起死回生' : ''), 'Skill Mode on: Demolition I (upgradable to II / III) + Sweep Strike + Safe Guess + Immortal Body' + (rvOn ? ' + Revive' : '')) });
+      if(rvOn) revealReviveCardSoon();
     }else{
       S.difficulty = 'hard';
       AudioFX.click();
@@ -7084,11 +7246,13 @@ function bindEvents(){
     if(!cellEl || !el.board.contains(cellEl)) return;
     const idx = Number(cellEl.dataset.i);
     if(SkillRegistry.dispatch('sweep', 'hover', { idx }, SkillContext)) return;
+    if(SkillRegistry.dispatch('skyeye', 'hover', { idx }, SkillContext)) return;
     SkillRegistry.dispatch('boom', 'hover', { idx }, SkillContext);
   });
   el.board.addEventListener('pointerleave', () => {
     SkillRegistry.dispatch('boom', 'clearPreview', {}, SkillContext);
     SkillRegistry.dispatch('sweep', 'clearHover', {}, SkillContext);
+    SkillRegistry.dispatch('skyeye', 'clearHover', {}, SkillContext);
   });
 
   // HUD & 工具栏
@@ -7130,15 +7294,17 @@ function bindEvents(){
   el.goSkillBtn.addEventListener('click', () => {
     S.mode = 'skill';
     if(!SKILL_DIFFS.has(S.difficulty)) S.difficulty = 'hard';
+    const rvOn = S.size === 'xl' || S.size === 'xxl';
     AudioFX.click();
-    startNewGame('', { toast: BI('已开启技能模式 · ' + DIFFS[S.difficulty].labelZh + '难度' + (S.size === 'xxl' ? ' · 已启用「起死回生」' : ''), 'Skill Mode on · ' + DIFFS[S.difficulty].labelEn + ' difficulty' + (S.size === 'xxl' ? ' · Revive enabled' : '')) });
-    if(S.size === 'xxl') revealReviveCardSoon();
+    startNewGame('', { toast: BI('已开启技能模式 · ' + DIFFS[S.difficulty].labelZh + '难度' + (rvOn ? ' · 已启用「起死回生」' : ''), 'Skill Mode on · ' + DIFFS[S.difficulty].labelEn + ' difficulty' + (rvOn ? ' · Revive enabled' : '')) });
+    if(rvOn) revealReviveCardSoon();
   });
 
   // 技能按钮
   el.boomBtn.addEventListener('click', () => SkillRegistry.dispatch('boom', 'toggle', {}, SkillContext));
   if(el.boomUpgradeBtn) el.boomUpgradeBtn.addEventListener('click', () => SkillRegistry.dispatch('boom', 'upgrade', {}, SkillContext));
   if(el.sweepBtn) el.sweepBtn.addEventListener('click', () => SkillRegistry.dispatch('sweep', 'toggle', {}, SkillContext));
+  if(el.skyEyeBtn) el.skyEyeBtn.addEventListener('click', () => SkillRegistry.dispatch('skyeye', 'toggle', {}, SkillContext));
   el.guessBtn.addEventListener('click', () => SkillRegistry.dispatch('guess', 'toggle', {}, SkillContext));
   if(el.immortalBtn) el.immortalBtn.addEventListener('click', () => SkillRegistry.dispatch('immortal', 'toggle', {}, SkillContext));
 
@@ -7557,6 +7723,7 @@ function createBoomSkill(ctx) {
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true; ctx.state.previewCenter = null;
     const info = tierInfo();
     ctx.addLog(ctx.bi('「雷区爆破' + info.label + '」进入瞄准：选择 ' + info.size + '×' + info.size + ' 中心格（Esc 取消）', '“Demolition ' + info.label + '” aiming: choose a ' + info.size + '×' + info.size + ' center cell (Esc to cancel)'), 'skill');
@@ -7643,6 +7810,7 @@ function createBoomSkill(ctx) {
     }
     if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'blast-shake', 560);
     ctx.audio.boom(minesHit);
+    ctx.registry.notify('onBoomExecuted', { tier: state.tier, center, cells, minesHit, safeNew, flagsCleared }, ctx);
     ctx.afterBoardChange({ boomFx:{ area:cells, center:center } });
   }
 
@@ -7795,6 +7963,7 @@ function createSweepSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true; state.hoverIdx = null;
     const lv = state.level;
     ctx.addLog(ctx.bi('「横扫千军' + (lv >= 2 ? 'II' : 'I') + '」进入瞄准：' + (lv >= 2 ? '任选一格，横扫其所在行与列' : '任选一行，点击该行任意格') + '（Esc 取消）', '“Sweep Strike ' + (lv >= 2 ? 'II' : 'I') + '” aiming: ' + (lv >= 2 ? 'pick any cell to sweep its row and column' : 'pick any row by clicking any cell in it') + ' (Esc to cancel)'), 'skill');
@@ -8007,6 +8176,7 @@ function createGuessSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.active = true;
     ctx.addLog(ctx.bi('「无伤猜测」锁定：A ' + ctx.rcLabel(ctx.state.candidate.a) + ' / B ' + ctx.rcLabel(ctx.state.candidate.b) + '，任选一格', '“Safe Guess” locked: A ' + ctx.rcLabel(ctx.state.candidate.a) + ' / B ' + ctx.rcLabel(ctx.state.candidate.b) + ' — pick either cell'), 'skill');
     ctx.audio.arm();
@@ -8198,6 +8368,7 @@ function createImmortalSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true;
     const left = Math.max(0, state.maxUses - state.usedCount);
     ctx.addLog(ctx.bi('「不死之身」已发动：本局剩余 ' + left + ' 次机会 · 点击任意未清理格，踩雷将原地重生', '“Immortal Body” activated: ' + enUses(left) + ' left this round · Click any uncleared cell; a mine triggers an in-place rebirth'), 'skill');
@@ -8298,14 +8469,14 @@ function createImmortalSkill(ctx) {
   };
 }
 /* ---- frontend/skills/revive.js ---- */
-// 技能：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
+// 技能：起死回生（困难 / 地狱 + 极限 XL / 极端 XXL 专属被动）
 // 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
 // 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
 function createReviveSkill(ctx) {
   const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
 
   function eligible() {
-    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && ctx.state.size === 'xxl';
+    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && (ctx.state.size === 'xl' || ctx.state.size === 'xxl');
   }
 
   function creditCorrectFlag(idx) {
@@ -8407,8 +8578,338 @@ function createReviveSkill(ctx) {
     }
   };
 }
+/* ---- frontend/skills/skyeye.js ---- */
+// 技能：天眼窥视（技能模式专属 · 雷区爆破III 联动）
+// 独立技能模块：每使用 3 次雷区爆破III 获得 1 次；任选棋盘任意 3×3 区域，雷位闪烁 3 秒后恢复原样。
+// 只读取雷位并做临时视觉提示，不改变棋盘格状态、不触发踩雷或结算。
+function createSkyEyeSkill(ctx) {
+  const NEED = 3;
+  const RADIUS = 1;
+  const FLASH_MS = 3000;
+  const state = {
+    progress: 0,
+    charge: 0,
+    armed: false,
+    active: false,
+    hoverIdx: null,
+    previewEls: [],
+    flashCells: [],
+    flashSet: new Set(),
+    timerId: 0,
+    scanTimerId: 0,
+    scanEl: null,
+    flashAnims: [],
+    totalUses: 0,
+    expiresAt: 0
+  };
+
+  function eligible() {
+    return ctx.state.mode === 'skill';
+  }
+
+  function inRound() {
+    return eligible() && ctx.state.status === 'playing';
+  }
+
+  function area(center) {
+    const rows = ctx.state.rows, cols = ctx.state.cols;
+    const out = [];
+    if(center == null || center < 0 || center >= rows * cols) return out;
+    const cr = Math.floor(center / cols), cc = center % cols;
+    for(let r = Math.max(0, cr - RADIUS); r <= Math.min(rows - 1, cr + RADIUS); r++){
+      for(let c = Math.max(0, cc - RADIUS); c <= Math.min(cols - 1, cc + RADIUS); c++){
+        out.push(r * cols + c);
+      }
+    }
+    return out;
+  }
+
+  function clearPreviewClasses() {
+    if(state.previewEls && state.previewEls.length){
+      for(const i of state.previewEls){
+        const node = ctx.state.els[i];
+        if(node) node.classList.remove('skyeye-preview', 'skyeye-center');
+      }
+    }
+    state.previewEls = [];
+  }
+
+  function applyPreview() {
+    clearPreviewClasses();
+    if(!state.armed || ctx.state.status !== 'playing' || state.hoverIdx == null) return;
+    const cells = area(state.hoverIdx);
+    if(!cells.length) return;
+    for(const j of cells){
+      const node = ctx.state.els[j];
+      if(!node) continue;
+      node.classList.add('skyeye-preview');
+    }
+    const centerNode = ctx.state.els[state.hoverIdx];
+    if(centerNode) centerNode.classList.add('skyeye-center');
+    state.previewEls = cells;
+  }
+
+  function hover(idx) {
+    if(!state.armed) return false;
+    if(typeof idx !== 'number' || idx < 0 || idx >= ctx.state.rows * ctx.state.cols) return false;
+    if(state.hoverIdx === idx) return true;
+    state.hoverIdx = idx;
+    applyPreview();
+    return true;
+  }
+
+  function clearHover() {
+    if(state.hoverIdx == null) return false;
+    state.hoverIdx = null;
+    applyPreview();
+    return true;
+  }
+
+  function clearFlashDom() {
+    if(state.timerId){ clearTimeout(state.timerId); state.timerId = 0; }
+    if(state.scanTimerId){ clearTimeout(state.scanTimerId); state.scanTimerId = 0; }
+    if(state.scanEl && state.scanEl.parentNode) state.scanEl.parentNode.removeChild(state.scanEl);
+    state.scanEl = null;
+    for(const anim of state.flashAnims){ try{ anim.cancel(); }catch(err){} }
+    state.flashAnims = [];
+    state.flashCells = [];
+    state.flashSet = new Set();
+    state.expiresAt = 0;
+  }
+
+  function finishFlash(quiet) {
+    const wasActive = state.active;
+    clearFlashDom();
+    state.active = false;
+    if(!wasActive) return;
+    if(!quiet){
+      ctx.addLog(ctx.bi('「天眼窥视」效果结束：闪烁区域已恢复原样', '“Sky Eye” effect ended: the flashing area is restored'), 'info');
+    }
+    ctx.syncAll();
+  }
+
+  function unlockFromBoom() {
+    if(state.charge >= 1) return; // 已就绪时继续使用雷区爆破III 不叠层
+    state.progress += 1;
+    if(state.progress < NEED){
+      ctx.addLog(ctx.bi('「天眼窥视」充能 ' + state.progress + '/' + NEED + '：再使用 ' + (NEED - state.progress) + ' 次雷区爆破III 即可激活', '“Sky Eye” charge ' + state.progress + '/' + NEED + ': use Demolition III ' + (NEED - state.progress) + ' more time(s) to activate'), 'skill');
+      return;
+    }
+    state.progress = NEED;
+    state.charge = 1;
+    ctx.addLog(ctx.bi('「天眼窥视」已激活：点击技能后任选任意 3×3 区域，雷位将闪烁提示 3 秒', '“Sky Eye” activated: click the skill, then pick any 3×3 area; mines flash for 3 seconds'), 'skill');
+    ctx.showToast(ctx.bi('天眼窥视已就绪！任选 3×3 区域扫描地雷位置', 'Sky Eye ready! Pick any 3×3 area to scan for mines'), 'skyeye', 3000);
+    ctx.audio.charge();
+    ctx.fx.sparkCard(ctx.dom.skyEyeCard, ['158,247,255', '196,181,253', '255,143,224']);
+    if(ctx.dom.skyEyeCard) ctx.restartClass(ctx.dom.skyEyeCard, 'unlock-flash', 820);
+  }
+
+  function toggle() {
+    if(!inRound() || reviveActive()) return;
+    if(state.armed){
+      state.armed = false;
+      state.hoverIdx = null;
+      clearPreviewClasses();
+      ctx.audio.click();
+      ctx.syncAll();
+      return;
+    }
+    if(state.charge < 1) return;
+    if(ctx.state.flagMode){
+      ctx.showToast(ctx.bi('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200);
+      ctx.audio.deny(); return;
+    }
+    ctx.registry.dispatch('boom', 'cancel', {}, ctx);
+    ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    ctx.registry.dispatch('guess', 'cancel', {}, ctx);
+    ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    state.armed = true;
+    state.hoverIdx = null;
+    clearPreviewClasses();
+    ctx.addLog(ctx.bi('「天眼窥视」进入瞄准：任选棋盘上任意一格作为 3×3 区域中心（Esc 取消）', '“Sky Eye” aiming: pick any cell on the board as the center of a 3×3 area (Esc to cancel)'), 'skill');
+    ctx.audio.arm();
+    ctx.syncAll();
+  }
+
+  function spawnScanOverlay(cells) {
+    if(typeof document === 'undefined' || !document.body || !cells.length) return;
+    let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+    for(const i of cells){
+      const node = ctx.state.els[i];
+      if(!node) continue;
+      const r = node.getBoundingClientRect();
+      if(!r.width || !r.height) continue;
+      minL = Math.min(minL, r.left); minT = Math.min(minT, r.top);
+      maxR = Math.max(maxR, r.right); maxB = Math.max(maxB, r.bottom);
+    }
+    if(!Number.isFinite(minL) || !Number.isFinite(minT)) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'skyeye-scan';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.style.left = (minL - 4) + 'px';
+    overlay.style.top = (minT - 4) + 'px';
+    overlay.style.width = (maxR - minL + 8) + 'px';
+    overlay.style.height = (maxB - minT + 8) + 'px';
+    const line = document.createElement('span');
+    line.className = 'skyeye-scan-line';
+    overlay.appendChild(line);
+    document.body.appendChild(overlay);
+    state.scanEl = overlay;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(typeof overlay.animate === 'function' && !reduced){
+      overlay.animate([
+        { opacity: 0, transform: 'scale(.92)' },
+        { opacity: 1, transform: 'scale(1)', offset: .16 },
+        { opacity: 1, transform: 'scale(1)', offset: .68 },
+        { opacity: 0, transform: 'scale(1.035)' }
+      ], { duration: 1200, easing: 'ease-out' });
+      if(typeof line.animate === 'function'){
+        line.animate([
+          { transform: 'translateY(0)', opacity: .15 },
+          { transform: 'translateY(' + Math.max(0, maxB - minT) + 'px)', opacity: 1 }
+        ], { duration: 480, iterations: 2, easing: 'ease-in-out' });
+      }
+    }
+    state.scanTimerId = setTimeout(() => {
+      state.scanTimerId = 0;
+      if(state.scanEl === overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      if(state.scanEl === overlay) state.scanEl = null;
+    }, 1280);
+  }
+
+  function startFlashAnims() {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced || typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') return;
+    state.flashCells.forEach((idx, order) => {
+      const node = ctx.state.els[idx];
+      if(!node || typeof node.animate !== 'function') return;
+      const anim = node.animate([
+        { filter: 'brightness(1)', boxShadow: 'inset 0 0 0 2px rgba(214,251,255,.7), 0 0 15px rgba(124,247,255,.55)' },
+        { filter: 'brightness(1.55)', boxShadow: 'inset 0 0 0 2px rgba(255,234,255,.98), 0 0 28px rgba(255,86,160,.95), 0 0 38px rgba(124,247,255,.7)' }
+      ], {
+        duration: 390,
+        delay: Math.min(order, 8) * 35,
+        iterations: 7,
+        direction: 'alternate',
+        easing: 'ease-in-out',
+        fill: 'both'
+      });
+      state.flashAnims.push(anim);
+    });
+  }
+
+  function execute(center) {
+    if(!inRound() || !state.armed || state.charge < 1) return;
+    const cells = area(center);
+    if(!cells.length) return;
+    const mines = cells.filter((i) => ctx.state.cells[i] && ctx.state.cells[i].mine);
+    clearFlashDom();
+    state.armed = false;
+    state.hoverIdx = null;
+    clearPreviewClasses();
+    state.charge = 0;
+    state.progress = 0;
+    state.totalUses += 1;
+    state.active = true;
+    state.flashCells = mines.slice();
+    state.flashSet = new Set(mines);
+    state.expiresAt = Date.now() + FLASH_MS;
+    ctx.syncAll();
+    startFlashAnims();
+    spawnScanOverlay(cells);
+
+    const centerNode = ctx.state.els[center];
+    const point = centerNode ? ctx.fx.nodeCenter(centerNode) : null;
+    if(point) ctx.fx.floatText(point.x, point.y - 16, ctx.bi('天眼窥视', 'Sky Eye'), '#aef8ff', 22);
+    ctx.flashScreen('rgba(124,247,255,.22)');
+    if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'sweep-shake', 520);
+    ctx.fx.sparkCard(ctx.dom.skyEyeCard, ['158,247,255', '196,181,253', '255,143,224']);
+    ctx.audio.tone(760, .12, 'sine', .045);
+    ctx.audio.tone(1140, .2, 'triangle', .035);
+
+    if(mines.length){
+      ctx.addLog(ctx.bi('「天眼窥视」扫描 ' + ctx.rcLabel(center) + ' 周围 3×3：发现 ' + mines.length + ' 枚雷位，闪烁提示 3 秒后恢复原样', '“Sky Eye” scanned the 3×3 area around ' + ctx.rcLabel(center) + ': ' + mines.length + ' mine(s) found; flashes for 3 seconds, then restores'), 'skill');
+      ctx.showToast(ctx.bi('天眼窥视：发现 ' + mines.length + ' 枚雷位，3 秒后恢复原样', 'Sky Eye: ' + mines.length + ' mine(s) found — restores in 3 seconds'), 'skyeye', 3000);
+    }else{
+      ctx.addLog(ctx.bi('「天眼窥视」扫描 ' + ctx.rcLabel(center) + ' 周围 3×3：未发现地雷，3 秒后恢复原样', '“Sky Eye” scanned the 3×3 area around ' + ctx.rcLabel(center) + ': no mines found; restores in 3 seconds'), 'skill');
+      ctx.showToast(ctx.bi('天眼窥视：区域内未发现地雷', 'Sky Eye: no mines found in this area'), 'skyeye', 2600);
+    }
+    state.timerId = setTimeout(() => {
+      state.timerId = 0;
+      finishFlash(false);
+    }, FLASH_MS);
+  }
+
+  return {
+    id: 'skyeye',
+    meta: { labelZh: '天眼窥视', labelEn: 'Sky Eye', order: 25, modes: ['skill'], difficulties: ['hard', 'hell'], need: NEED },
+    getState: () => state,
+    getViewState: () => ({
+      visible: ctx.state.mode === 'skill',
+      armed: !!state.armed,
+      active: !!state.active,
+      ready: !!(inRound() && state.charge >= 1),
+      charge: state.charge,
+      progress: state.progress,
+      need: NEED,
+      flashCount: state.flashCells.length,
+      totalUses: state.totalUses
+    }),
+    isTargeting: () => !!state.armed,
+    actions: {
+      toggle: () => toggle(),
+      activate: () => toggle(),
+      cancel: () => {
+        if(!state.armed) return false;
+        state.armed = false;
+        state.hoverIdx = null;
+        clearPreviewClasses();
+        return true;
+      },
+      target: (payload) => {
+        if(!state.armed) return false;
+        execute(payload.idx);
+      },
+      area: (payload) => area(payload.center),
+      applyPreview: () => applyPreview(),
+      hover: (payload) => hover(payload.idx),
+      clearHover: () => clearHover(),
+      clearTransient: () => {
+        clearPreviewClasses();
+        state.armed = false;
+        state.hoverIdx = null;
+        clearFlashDom();
+        state.active = false;
+      }
+    },
+    hooks: {
+      onBoomExecuted: (payload) => {
+        if(!payload || payload.tier !== 3) return;
+        if(!eligible()) return;
+        unlockFromBoom();
+      },
+      onRoundEnd: () => {
+        state.armed = false;
+        state.hoverIdx = null;
+        clearPreviewClasses();
+        clearFlashDom();
+        state.active = false;
+      }
+    },
+    reset: () => {
+      clearPreviewClasses();
+      clearFlashDom();
+      state.active = false;
+      state.armed = false;
+      state.hoverIdx = null;
+      state.progress = 0;
+      state.charge = 0;
+      state.totalUses = 0;
+    }
+  };
+}
 /* ---- frontend/skills/bootstrap.js ---- */
-// 技能注册中心启动：构造唯一实例，注册五个技能（基础阶段均为旧技能适配器）。
+// 技能注册中心启动：构造唯一实例，按注册顺序注册六个技能。
 // 此块内联在 index.html 主 IIFE 内、init() 调用之前；不新增任何 window 全局变量。
 const SkillRegistry = createSkillRegistry({
   name: 'neon-minesweeper-skills',
@@ -8448,6 +8949,8 @@ S.immortal = SkillRegistry.getState('immortal', SkillContext);
 SkillRegistry.register(createReviveSkill(SkillContext));
 // 已迁移技能：兼容旧读取路径 S.revive（与技能自有状态为同一对象，不保留第二份数据）。
 S.revive = SkillRegistry.getState('revive', SkillContext);
+SkillRegistry.register(createSkyEyeSkill(SkillContext));
+S.skyeye = SkillRegistry.getState('skyeye', SkillContext);
 /* <skills-module:end> */
 
 init();

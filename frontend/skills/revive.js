@@ -1,11 +1,11 @@
-// 技能：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
+// 技能：起死回生（困难 / 地狱 + 极限 XL / 极端 XXL 专属被动）
 // 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
 // 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
 function createReviveSkill(ctx) {
   const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
 
   function eligible() {
-    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && ctx.state.size === 'xxl';
+    return ctx.state.mode === 'skill' && SKILL_DIFFS.has(ctx.state.difficulty) && (ctx.state.size === 'xl' || ctx.state.size === 'xxl');
   }
 
   function creditCorrectFlag(idx) {

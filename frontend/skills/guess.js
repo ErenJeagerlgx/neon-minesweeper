@@ -79,6 +79,7 @@ function createGuessSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.active = true;
     ctx.addLog(ctx.bi('「无伤猜测」锁定：A ' + ctx.rcLabel(ctx.state.candidate.a) + ' / B ' + ctx.rcLabel(ctx.state.candidate.b) + '，任选一格', '“Safe Guess” locked: A ' + ctx.rcLabel(ctx.state.candidate.a) + ' / B ' + ctx.rcLabel(ctx.state.candidate.b) + ' — pick either cell'), 'skill');
     ctx.audio.arm();

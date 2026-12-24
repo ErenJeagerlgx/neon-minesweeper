@@ -108,6 +108,7 @@ function createBoomSkill(ctx) {
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true; ctx.state.previewCenter = null;
     const info = tierInfo();
     ctx.addLog(ctx.bi('「雷区爆破' + info.label + '」进入瞄准：选择 ' + info.size + '×' + info.size + ' 中心格（Esc 取消）', '“Demolition ' + info.label + '” aiming: choose a ' + info.size + '×' + info.size + ' center cell (Esc to cancel)'), 'skill');
@@ -194,6 +195,7 @@ function createBoomSkill(ctx) {
     }
     if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'blast-shake', 560);
     ctx.audio.boom(minesHit);
+    ctx.registry.notify('onBoomExecuted', { tier: state.tier, center, cells, minesHit, safeNew, flagsCleared }, ctx);
     ctx.afterBoardChange({ boomFx:{ area:cells, center:center } });
   }
 

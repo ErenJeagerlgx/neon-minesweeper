@@ -1,0 +1,264 @@
+{
+  "kind": "revive-xl",
+  "startedAt": "2026-12-24T13:56:04.635Z",
+  "finishedAt": "2026-12-24T13:56:09.618Z",
+  "git": {
+    "branch": "feature/skyeye-revive-xl",
+    "commit": "bc61c41378c896a5c0b76c18fe45e18b569bca90"
+  },
+  "distSha256": "1b5f44668222646d788ca08924217c6c7b1d252544cfa131bcf15d70bac1b7b9",
+  "checks": [
+    {
+      "name": "Worker 校验允许技能模式困难/地狱 XL 的 reviveUsed，仍拒绝小棋盘伪造",
+      "pass": true,
+      "detail": {
+        "xl": {
+          "boomTier": "I",
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 0,
+          "immortalSaves": 0,
+          "reviveUsed": 1
+        },
+        "hellXl": {
+          "boomTier": "III",
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 0,
+          "immortalSaves": 0,
+          "reviveUsed": 2
+        },
+        "xxl": {
+          "boomTier": "I",
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 0,
+          "immortalSaves": 0,
+          "reviveUsed": 1
+        }
+      }
+    },
+    {
+      "name": "资格矩阵：仅技能模式困难/地狱 + 极限 XL / 极端 XXL 启用起死回生",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "极限 XL 起死回生规则、指南与开局日志文案齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "极限 XL 上正确标出 50 个雷位获得 1 次起死回生，且界面不泄露进度/次数",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "技能顺序①：天眼瞄准中点雷只扫描，不揭开雷格也不消耗起死回生",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "技能顺序②：随后点同一雷格触发起死回生，不判负且雷格保持未揭开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "XL 上起死回生 2 秒后完成，恢复正常扫雷且不消耗剩余次数",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "既有极端 XXL 起死回生资格与日志保持原样",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "details": {
+    "matrix": [
+      {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xl",
+        "expect": true,
+        "tag": "SKILL MODE · 6",
+        "eligible": true,
+        "reviveVisible": true,
+        "panelTag": "SKILL MODE · 6",
+        "rows": 28,
+        "cols": 28,
+        "mines": 137
+      },
+      {
+        "mode": "skill",
+        "difficulty": "hell",
+        "size": "xl",
+        "expect": true,
+        "tag": "SKILL MODE · 6",
+        "eligible": true,
+        "reviveVisible": true,
+        "panelTag": "SKILL MODE · 6",
+        "rows": 34,
+        "cols": 34,
+        "mines": 216
+      },
+      {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "expect": true,
+        "tag": "SKILL MODE · 6",
+        "eligible": true,
+        "reviveVisible": true,
+        "panelTag": "SKILL MODE · 6",
+        "rows": 50,
+        "cols": 100,
+        "mines": 875
+      },
+      {
+        "mode": "skill",
+        "difficulty": "hell",
+        "size": "xxl",
+        "expect": true,
+        "tag": "SKILL MODE · 6",
+        "eligible": true,
+        "reviveVisible": true,
+        "panelTag": "SKILL MODE · 6",
+        "rows": 50,
+        "cols": 100,
+        "mines": 955
+      },
+      {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "l",
+        "expect": false,
+        "tag": "SKILL MODE · 5",
+        "eligible": false,
+        "reviveVisible": false,
+        "panelTag": "SKILL MODE · 5",
+        "rows": 24,
+        "cols": 24,
+        "mines": 101
+      },
+      {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "m",
+        "expect": false,
+        "tag": "SKILL MODE · 5",
+        "eligible": false,
+        "reviveVisible": false,
+        "panelTag": "SKILL MODE · 5",
+        "rows": 20,
+        "cols": 20,
+        "mines": 70
+      },
+      {
+        "mode": "normal",
+        "difficulty": "hard",
+        "size": "xl",
+        "expect": false,
+        "tag": "SKILL MODE · 5",
+        "eligible": false,
+        "reviveVisible": false,
+        "panelTag": "SKILL MODE · 5",
+        "rows": 28,
+        "cols": 28,
+        "mines": 137
+      },
+      {
+        "mode": "skill",
+        "difficulty": "easy",
+        "size": "xl",
+        "expect": false,
+        "tag": "SKILL MODE · 5",
+        "eligible": false,
+        "reviveVisible": false,
+        "panelTag": "SKILL MODE · 5",
+        "rows": 13,
+        "cols": 13,
+        "mines": 20
+      }
+    ],
+    "rules": {
+      "zhOk": true,
+      "enOk": true,
+      "logs": [
+        "rules",
+        "极限 XL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）"
+      ]
+    },
+    "charged": {
+      "flagged": 50,
+      "charges": 1,
+      "flagProgress": 0,
+      "correctFlags": 50,
+      "cardClass": "skill-card",
+      "cardText": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+      "tagText": "被动 · 可叠加",
+      "footText": "正确标旗自动积蓄 · 进度与次数隐藏",
+      "hasMeter": false,
+      "buttonText": "被动待命",
+      "toastsAfter": 0
+    },
+    "order1": {
+      "armed": true,
+      "idx": 6,
+      "skyActive": true,
+      "skyFlash": 1,
+      "reviveActive": false,
+      "reviveCharges": 1,
+      "reviveUsed": 0,
+      "mineRevealed": false,
+      "status": "playing"
+    },
+    "order2": {
+      "reviveActive": true,
+      "reviveCharges": 0,
+      "reviveUsed": 1,
+      "reviveSaves": 1,
+      "mineRevealed": false,
+      "mineFlagged": false,
+      "status": "playing",
+      "logs": [
+        "「起死回生」被动触发：(1,7) 是雷 · 全屏红闪 2 秒后复活",
+        "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数"
+      ],
+      "reviveClass": "skill-card is-reviving",
+      "reviveFxRun": true
+    },
+    "afterRevive": {
+      "reviveActive": false,
+      "status": "playing",
+      "mineRevealed": false,
+      "reviveClass": "skill-card",
+      "logs": [
+        "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+        "「起死回生」完成复活，恢复正常扫雷"
+      ]
+    },
+    "xxl": {
+      "eligible": true,
+      "logs": [
+        "xxl",
+        "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）"
+      ],
+      "rows": 50,
+      "cols": 100
+    }
+  },
+  "pageErrors": []
+}

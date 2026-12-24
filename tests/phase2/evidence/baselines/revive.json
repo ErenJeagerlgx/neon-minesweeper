@@ -104,7 +104,7 @@
       "ui": {
         "panelHidden": true,
         "guideHidden": false,
-        "panelTag": "SKILL MODE · 4",
+        "panelTag": "SKILL MODE · 5",
         "cards": {
           "boom": {
             "hidden": false,
@@ -256,7 +256,7 @@
         "mode": "skill",
         "difficulty": "hard",
         "size": "xl",
-        "eligible": false
+        "eligible": true
       },
       {
         "mode": "normal",
@@ -268,7 +268,7 @@
         "mode": "skill",
         "difficulty": "hell",
         "size": "xl",
-        "eligible": false
+        "eligible": true
       },
       {
         "mode": "normal",
@@ -398,7 +398,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -701,7 +701,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -1004,7 +1004,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -1321,7 +1321,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -1635,7 +1635,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -1972,7 +1972,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -2321,7 +2321,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -2641,7 +2641,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -3065,7 +3065,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -3489,7 +3489,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -3958,7 +3958,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -4432,7 +4432,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -4691,7 +4691,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,
@@ -4919,7 +4919,7 @@
       "ui": {
         "panelHidden": false,
         "guideHidden": true,
-        "panelTag": "SKILL MODE · 5",
+        "panelTag": "SKILL MODE · 6",
         "cards": {
           "boom": {
             "hidden": false,

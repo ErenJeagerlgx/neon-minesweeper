@@ -16,6 +16,7 @@ export const SKILL_MODULE_FILES = [
   'frontend/skills/guess.js',
   'frontend/skills/immortal.js',
   'frontend/skills/revive.js',
+  'frontend/skills/skyeye.js',
   'frontend/skills/bootstrap.js'
 ];
 
@@ -32,7 +33,7 @@ function readModule(file) {
   return body.replace(/\n+$/, '');
 }
 
-/** 生成内联块（去掉 ESM export，保留源码其余内容；顺序即注册顺序：boom→sweep→guess→immortal→revive）。 */
+/** 生成内联块（去掉 ESM export，保留源码其余内容；顺序即注册顺序：boom→sweep→guess→immortal→revive→skyeye）。 */
 export function buildSkillsInlineBlock() {
   const parts = [
     SKILLS_START,

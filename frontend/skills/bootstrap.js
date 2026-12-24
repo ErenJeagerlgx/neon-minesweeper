@@ -1,4 +1,4 @@
-// 技能注册中心启动：构造唯一实例，注册五个技能（基础阶段均为旧技能适配器）。
+// 技能注册中心启动：构造唯一实例，按注册顺序注册六个技能。
 // 此块内联在 index.html 主 IIFE 内、init() 调用之前；不新增任何 window 全局变量。
 const SkillRegistry = createSkillRegistry({
   name: 'neon-minesweeper-skills',
@@ -38,3 +38,5 @@ S.immortal = SkillRegistry.getState('immortal', SkillContext);
 SkillRegistry.register(createReviveSkill(SkillContext));
 // 已迁移技能：兼容旧读取路径 S.revive（与技能自有状态为同一对象，不保留第二份数据）。
 S.revive = SkillRegistry.getState('revive', SkillContext);
+SkillRegistry.register(createSkyEyeSkill(SkillContext));
+S.skyeye = SkillRegistry.getState('skyeye', SkillContext);

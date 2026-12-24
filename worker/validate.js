@@ -61,7 +61,8 @@ export function sanitizeSkills(raw, mode, difficulty, size, totalMines) {
     out[field] = value;
   }
   if (out.boomMines > totalMines || out.sweepMines > totalMines || out.guessMines > totalMines) return undefined;
-  if (size !== 'xxl' && out.reviveUsed > 0) return undefined;
+  // 起死回生仅限技能模式困难/地狱 + 极限 XL / 极端 XXL；同一字段契约不变，兼容历史记录。
+  if (size !== 'xl' && size !== 'xxl' && out.reviveUsed > 0) return undefined;
   return JSON.stringify(out);
 }
 

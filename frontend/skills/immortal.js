@@ -93,6 +93,7 @@ function createImmortalSkill(ctx) {
     ctx.registry.dispatch('boom', 'cancel', {}, ctx);
     ctx.registry.dispatch('guess', 'cancel', {}, ctx);
     ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    ctx.registry.dispatch('skyeye', 'cancel', {}, ctx);
     state.armed = true;
     const left = Math.max(0, state.maxUses - state.usedCount);
     ctx.addLog(ctx.bi('「不死之身」已发动：本局剩余 ' + left + ' 次机会 · 点击任意未清理格，踩雷将原地重生', '“Immortal Body” activated: ' + enUses(left) + ' left this round · Click any uncleared cell; a mine triggers an in-place rebirth'), 'skill');

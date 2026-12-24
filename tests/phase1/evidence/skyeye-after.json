@@ -1,0 +1,9424 @@
+{
+  "ok": true,
+  "kind": "phase1-frontend-regression",
+  "label": "skyeye-after",
+  "ranAt": "2026-12-24T13:56:31.617Z",
+  "distBytes": 488037,
+  "distSha256": "1b5f44668222646d788ca08924217c6c7b1d252544cfa131bcf15d70bac1b7b9",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "categories": {
+    "automated": true,
+    "simulation": "MockAudioContext probe",
+    "static": false,
+    "realRun": false
+  },
+  "init": {
+    "readySamplesMs": [
+      457.44,
+      458.83,
+      331.37
+    ],
+    "readyMedianMs": 457.44,
+    "state": {
+      "mode": "normal",
+      "difficulty": "easy",
+      "size": "m",
+      "n": 9,
+      "rows": 9,
+      "cols": 9,
+      "totalCells": 81,
+      "totalMines": 10,
+      "status": "ready",
+      "soundOn": true,
+      "flagMode": false,
+      "zoom": 1
+    },
+    "domCells": 81,
+    "soundLabel": "音效设置",
+    "soundAria": "false",
+    "soundPanelHidden": true,
+    "sidebarSoundCard": false,
+    "neonKeys": [
+      "FX",
+      "ImmortalAura",
+      "afterBoardChange",
+      "analyzeGuess",
+      "analyzeGuessCached",
+      "boomArea",
+      "boomCanUpgrade",
+      "boomTierInfo",
+      "clearBoardAnimations",
+      "cloud",
+      "cloudCloseAccountModal",
+      "cloudCloseRecordsModal",
+      "cloudCollectLocalBests",
+      "cloudEnsureTurnstile",
+      "cloudLogout",
+      "cloudManualSync",
+      "cloudOpenAccountModal",
+      "cloudOpenRecordsModal",
+      "cloudReadGuestHistory",
+      "cloudSubmitLogin",
+      "cloudSubmitRegister",
+      "computeBoardNumbers",
+      "detectClosedRectangleOpening",
+      "executeBoom",
+      "executeSweep",
+      "finishRevive",
+      "fitBoard",
+      "formatTime",
+      "freezeTimer",
+      "fxCount",
+      "grantImmortalByRect",
+      "handleLeftClick",
+      "isNoGuessSolvable",
+      "lang",
+      "onBoomButton",
+      "onBoomUpgrade",
+      "onGuessButton",
+      "onImmortalButton",
+      "onSweepButton",
+      "placeMines",
+      "randomMineLayout",
+      "recordFinishedGame",
+      "registerCorrectFlag",
+      "reviveSkillEligible",
+      "setLanguage",
+      "setZoom",
+      "startNewGame",
+      "startTimer",
+      "state",
+      "sweepArea",
+      "syncAll",
+      "syncPanRails",
+      "toggleFlag",
+      "translate",
+      "tryPassiveRevive",
+      "trySolidBlockLayout",
+      "zoomStep"
+    ],
+    "globalAudioFX": "undefined",
+    "globalCreateAudioFX": "undefined",
+    "navigation": {
+      "domContentLoadedMs": 257,
+      "loadMs": 263,
+      "durationMs": 263
+    }
+  },
+  "screenSettings": {
+    "initial": {
+      "label": "音效设置",
+      "aria": "false",
+      "panelHidden": true,
+      "sidebarCard": false,
+      "panelInTopbar": true
+    },
+    "opened": {
+      "hidden": false,
+      "aria": "true",
+      "display": "block",
+      "label": "音效设置",
+      "btn": {
+        "x": 1256,
+        "y": 17,
+        "right": 1356,
+        "bottom": 54
+      },
+      "panel": {
+        "x": 1026,
+        "y": 64,
+        "w": 330,
+        "h": 186,
+        "right": 1356,
+        "bottom": 250
+      },
+      "contexts": 0,
+      "events": 0,
+      "values": [
+        "100",
+        "100",
+        "55"
+      ],
+      "vals": [
+        "100%",
+        "100%",
+        "55%"
+      ],
+      "title": "声音控制器"
+    },
+    "closed": {
+      "hidden": true,
+      "aria": "false",
+      "display": "none"
+    },
+    "changed": {
+      "values": [
+        "40",
+        "60",
+        "35"
+      ],
+      "vals": [
+        "40%",
+        "60%",
+        "35%"
+      ],
+      "ls": {
+        "master": 40,
+        "sfx": 60,
+        "music": 35
+      },
+      "musicPlaying": true,
+      "contexts": 1
+    },
+    "restored": {
+      "soundOn": true,
+      "values": [
+        "40",
+        "60",
+        "35"
+      ],
+      "vals": [
+        "40%",
+        "60%",
+        "35%"
+      ],
+      "contexts": 0
+    },
+    "en": {
+      "label": "Sound Settings",
+      "aria": "Sound Settings",
+      "expanded": "true",
+      "title": "Sound Mixer",
+      "labels": [
+        "Master Volume",
+        "SFX Volume",
+        "Music Volume"
+      ],
+      "sliderAria": [
+        "Master Volume",
+        "SFX Volume",
+        "Music Volume"
+      ],
+      "panelHidden": false
+    }
+  },
+  "audioSignatures": {
+    "click()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 520,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 660,
+        "t": 0.045
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.022,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.045
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.075
+      }
+    ],
+    "flag(true)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 820,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 980,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.055
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.085
+      }
+    ],
+    "flag(false)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 440,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 340,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.055
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.085
+      }
+    ],
+    "reveal(3)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 640,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.15
+      }
+    ],
+    "reveal(4)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 440,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 587,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.19
+      }
+    ],
+    "reveal(12)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.132
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.2
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.12
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.23
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.172
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.16
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.27
+      }
+    ],
+    "arm()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 520,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 760,
+        "t": 0.07
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.016,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.07
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.1
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 880,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 1320,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.022,
+        "t": 0.072
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.06
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.19
+      }
+    ],
+    "boom(0)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 24255,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 24255,
+        "sampleRate": 44100,
+        "hash": "456284d4"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 330,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 150,
+        "t": 0.55
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.25,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 95,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 36,
+        "t": 0.55
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.18,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.58
+      }
+    ],
+    "boom(3)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 24255,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 24255,
+        "sampleRate": 44100,
+        "hash": "d69c4303"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 330,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 150,
+        "t": 0.55
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.25,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 95,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 36,
+        "t": 0.55
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.18,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.58
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 1500,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "exp",
+        "v": 420,
+        "t": 0.18
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.03,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.18
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.21
+      }
+    ],
+    "defuse()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 1175,
+        "t": 0.09
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.09
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.12
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 1175,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 1568,
+        "t": 0.26
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.26
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.29
+      }
+    ],
+    "guessSafe()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.14
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.17
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 880,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.067
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.195
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.055
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.225
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 1175,
+        "t": 0.11
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.11
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.122
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.25
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.11
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.28
+      }
+    ],
+    "immortalArm()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 196,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 262,
+        "t": 0.24
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.07,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 523,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.34
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.37
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 784,
+        "t": 0.48
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.022,
+        "t": 0.172
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.48
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.16
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.51
+      }
+    ],
+    "rebirth()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 30869,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 30869,
+        "sampleRate": 44100,
+        "hash": "19174580"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 1144,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 520,
+        "t": 0.7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.15,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.7
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 98,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 49,
+        "t": 1.05
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.11,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.05
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 1.08
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 261.6,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.5
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.53
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0.15
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.15
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.162
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.57
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.15
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.6
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 523.3,
+        "t": 0.22
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.22
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.232
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.64
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0.22
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.67
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 13
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 14
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "set",
+        "v": 659.3,
+        "t": 0.29
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.29
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.302
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.71
+      },
+      {
+        "k": "connect",
+        "from": 13,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 14,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 13,
+        "t": 0.29
+      },
+      {
+        "k": "stop",
+        "id": 13,
+        "t": 0.74
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 15
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 16
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.36
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.36
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.372
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.78
+      },
+      {
+        "k": "connect",
+        "from": 15,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 16,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 15,
+        "t": 0.36
+      },
+      {
+        "k": "stop",
+        "id": 15,
+        "t": 0.81
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 17
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 18
+      },
+      {
+        "k": "param",
+        "id": 17,
+        "param": "freq",
+        "op": "set",
+        "v": 1046.5,
+        "t": 0.43
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.43
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.442
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.85
+      },
+      {
+        "k": "connect",
+        "from": 17,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 18,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 17,
+        "t": 0.43
+      },
+      {
+        "k": "stop",
+        "id": 17,
+        "t": 0.88
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 19
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 20
+      },
+      {
+        "k": "param",
+        "id": 19,
+        "param": "freq",
+        "op": "set",
+        "v": 1318.5,
+        "t": 0.5
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.5
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.512
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.92
+      },
+      {
+        "k": "connect",
+        "from": 19,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 20,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 19,
+        "t": 0.5
+      },
+      {
+        "k": "stop",
+        "id": 19,
+        "t": 0.95
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 21
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 22
+      },
+      {
+        "k": "param",
+        "id": 21,
+        "param": "freq",
+        "op": "set",
+        "v": 1568,
+        "t": 0.62
+      },
+      {
+        "k": "param",
+        "id": 21,
+        "param": "freq",
+        "op": "exp",
+        "v": 2093,
+        "t": 1.17
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.62
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.03,
+        "t": 0.632
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.17
+      },
+      {
+        "k": "connect",
+        "from": 21,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 22,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 21,
+        "t": 0.62
+      },
+      {
+        "k": "stop",
+        "id": 21,
+        "t": 1.2
+      }
+    ],
+    "reviveCharge()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.18
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.21
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 523.3,
+        "t": 0.07
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.07
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.082
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.25
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.07
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.28
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 659.3,
+        "t": 0.14
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.14
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.152
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.32
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.14
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.35
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 880,
+        "t": 0.21
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.21
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.222
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.39
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.21
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.42
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1046.5,
+        "t": 0.3
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "exp",
+        "v": 1318.5,
+        "t": 0.68
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.3
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.312
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.68
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.3
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.71
+      }
+    ],
+    "revive()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 16758,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 16758,
+        "sampleRate": 44100,
+        "hash": "ce1a0bdb"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 1936,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 880,
+        "t": 0.38
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.2,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.38
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 82,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 44,
+        "t": 0.28
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.16,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.28
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.31
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 82,
+        "t": 0.38
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "exp",
+        "v": 44,
+        "t": 0.66
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.38
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.15,
+        "t": 0.392
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.66
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.38
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.69
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 82,
+        "t": 1
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "exp",
+        "v": 42,
+        "t": 1.3
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.17,
+        "t": 1.012
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.3
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 1
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 1.33
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 82,
+        "t": 1.38
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "exp",
+        "v": 42,
+        "t": 1.68
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1.38
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.16,
+        "t": 1.392
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.68
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 1.38
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 1.71
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 13
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 14
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "set",
+        "v": 196,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "exp",
+        "v": 98,
+        "t": 0.68
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.034,
+        "t": 0.072
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.68
+      },
+      {
+        "k": "connect",
+        "from": 13,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 14,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 13,
+        "t": 0.06
+      },
+      {
+        "k": "stop",
+        "id": 13,
+        "t": 0.71
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 15
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 16
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "set",
+        "v": 147,
+        "t": 0.22
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "exp",
+        "v": 73.4,
+        "t": 0.92
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.22
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.232
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.92
+      },
+      {
+        "k": "connect",
+        "from": 15,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 16,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 15,
+        "t": 0.22
+      },
+      {
+        "k": "stop",
+        "id": 15,
+        "t": 0.95
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 17
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 18
+      },
+      {
+        "k": "param",
+        "id": 17,
+        "param": "freq",
+        "op": "set",
+        "v": 196,
+        "t": 0.74
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.74
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.752
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.24
+      },
+      {
+        "k": "connect",
+        "from": 17,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 18,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 17,
+        "t": 0.74
+      },
+      {
+        "k": "stop",
+        "id": 17,
+        "t": 1.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 19
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 20
+      },
+      {
+        "k": "param",
+        "id": 19,
+        "param": "freq",
+        "op": "set",
+        "v": 293.7,
+        "t": 0.84
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.84
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.852
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.34
+      },
+      {
+        "k": "connect",
+        "from": 19,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 20,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 19,
+        "t": 0.84
+      },
+      {
+        "k": "stop",
+        "id": 19,
+        "t": 1.37
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 21
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 22
+      },
+      {
+        "k": "param",
+        "id": 21,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0.94
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.94
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.952
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.44
+      },
+      {
+        "k": "connect",
+        "from": 21,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 22,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 21,
+        "t": 0.94
+      },
+      {
+        "k": "stop",
+        "id": 21,
+        "t": 1.47
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 23
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 24
+      },
+      {
+        "k": "param",
+        "id": 23,
+        "param": "freq",
+        "op": "set",
+        "v": 587.3,
+        "t": 1.04
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1.04
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 1.052
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.54
+      },
+      {
+        "k": "connect",
+        "from": 23,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 24,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 23,
+        "t": 1.04
+      },
+      {
+        "k": "stop",
+        "id": 23,
+        "t": 1.57
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 25
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 26
+      },
+      {
+        "k": "param",
+        "id": 25,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 1.14
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1.14
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 1.152
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.64
+      },
+      {
+        "k": "connect",
+        "from": 25,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 26,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 25,
+        "t": 1.14
+      },
+      {
+        "k": "stop",
+        "id": 25,
+        "t": 1.67
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 27
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 28
+      },
+      {
+        "k": "param",
+        "id": 27,
+        "param": "freq",
+        "op": "set",
+        "v": 1174.7,
+        "t": 1.24
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1.24
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 1.252
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 1.74
+      },
+      {
+        "k": "connect",
+        "from": 27,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 28,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 27,
+        "t": 1.24
+      },
+      {
+        "k": "stop",
+        "id": 27,
+        "t": 1.77
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 29
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 30
+      },
+      {
+        "k": "param",
+        "id": 29,
+        "param": "freq",
+        "op": "set",
+        "v": 1568,
+        "t": 1.42
+      },
+      {
+        "k": "param",
+        "id": 29,
+        "param": "freq",
+        "op": "exp",
+        "v": 2093,
+        "t": 2.02
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 1.42
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 1.432
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 2.02
+      },
+      {
+        "k": "connect",
+        "from": 29,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 30,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 29,
+        "t": 1.42
+      },
+      {
+        "k": "stop",
+        "id": 29,
+        "t": 2.05
+      }
+    ],
+    "charge()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.077
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.225
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.065
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.255
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.142
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.29
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.13
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.32
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.207
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.355
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.195
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.385
+      }
+    ],
+    "sweep(1)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 1180,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 260,
+        "t": 0.24
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 660,
+        "t": 0.025
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 990,
+        "t": 0.325
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.025
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.037
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.325
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.025
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.355
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 5,
+        "channels": 1,
+        "len": 13230,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 6
+      },
+      {
+        "k": "bufferAttach",
+        "id": 6,
+        "fromBuffer": 5,
+        "len": 13230,
+        "sampleRate": 44100,
+        "hash": "dc58e82a"
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": 6
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 7
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 4180,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 1900,
+        "t": 0.31
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.12,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.31
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 6,
+        "t": 0.01
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1320,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "exp",
+        "v": 520,
+        "t": 0.26
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.26
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.29
+      }
+    ],
+    "sweep(2)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 1480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 260,
+        "t": 0.24
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 660,
+        "t": 0.025
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 990,
+        "t": 0.325
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.025
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.037
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.325
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.025
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.355
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 5,
+        "channels": 1,
+        "len": 19404,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 6
+      },
+      {
+        "k": "bufferAttach",
+        "id": 6,
+        "fromBuffer": 5,
+        "len": 19404,
+        "sampleRate": 44100,
+        "hash": "56e20cef"
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": 6
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 7
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 4180,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 1900,
+        "t": 0.45
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.12,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.45
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 6,
+        "t": 0.01
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1760,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "exp",
+        "v": 440,
+        "t": 0.38
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.024,
+        "t": 0.072
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.38
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.06
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.41
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 220,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "exp",
+        "v": 110,
+        "t": 0.44
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.035,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.44
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.47
+      }
+    ],
+    "win()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.26
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.29
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.085
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.085
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.097
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.345
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.085
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.375
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.17
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.17
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.182
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.43
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.17
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.46
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.255
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.255
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.267
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.515
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.255
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.545
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1319,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.352
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.6
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.34
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.63
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 1568,
+        "t": 0.425
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.425
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.437
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.685
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0.425
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.715
+      }
+    ],
+    "lose()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 26460,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 26460,
+        "sampleRate": 44100,
+        "hash": "3e8be339"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 275,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 125,
+        "t": 0.6
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.28,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.6
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 170,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 42,
+        "t": 0.65
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.06,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.65
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.68
+      }
+    ],
+    "deny()": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 190,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 120,
+        "t": 0.1
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.1
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.13
+      }
+    ],
+    "tone(440,0.1,\"square\",0.05,880,0.02)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 440,
+        "t": 0.02
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 880,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.02
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.05,
+        "t": 0.032
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0.02
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.15
+      }
+    ],
+    "noise(0.2,0.1,300,0.01)": [
+      {
+        "k": "createContext"
+      },
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 8820,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 8820,
+        "sampleRate": 44100,
+        "hash": "d110a13e"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 660,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 300,
+        "t": 0.21
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.1,
+        "t": 0.01
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.21
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0.01
+      }
+    ]
+  },
+  "volumeProfile": {
+    "click()": {
+      "maxGain": 0.022,
+      "eventCount": 12
+    },
+    "flag(true)": {
+      "maxGain": 0.026,
+      "eventCount": 12
+    },
+    "reveal(3)": {
+      "maxGain": 0.02,
+      "eventCount": 21
+    },
+    "reveal(12)": {
+      "maxGain": 0.02,
+      "eventCount": 51
+    },
+    "arm()": {
+      "maxGain": 0.022,
+      "eventCount": 23
+    },
+    "boom(0)": {
+      "maxGain": 0.25,
+      "eventCount": 26
+    },
+    "boom(3)": {
+      "maxGain": 0.25,
+      "eventCount": 37
+    },
+    "defuse()": {
+      "maxGain": 0.032,
+      "eventCount": 23
+    },
+    "guessSafe()": {
+      "maxGain": 0.026,
+      "eventCount": 31
+    },
+    "immortalArm()": {
+      "maxGain": 0.07,
+      "eventCount": 34
+    },
+    "rebirth()": {
+      "maxGain": 0.15,
+      "eventCount": 107
+    },
+    "reviveCharge()": {
+      "maxGain": 0.028,
+      "eventCount": 52
+    },
+    "revive()": {
+      "maxGain": 0.2,
+      "eventCount": 152
+    },
+    "charge()": {
+      "maxGain": 0.028,
+      "eventCount": 41
+    },
+    "sweep(1)": {
+      "maxGain": 0.12,
+      "eventCount": 48
+    },
+    "sweep(2)": {
+      "maxGain": 0.12,
+      "eventCount": 59
+    },
+    "win()": {
+      "maxGain": 0.032,
+      "eventCount": 61
+    },
+    "lose()": {
+      "maxGain": 0.28,
+      "eventCount": 26
+    },
+    "deny()": {
+      "maxGain": 0.02,
+      "eventCount": 12
+    }
+  },
+  "gameplay": {
+    "base": {
+      "rows": 8,
+      "cols": 8,
+      "mines": 7,
+      "cells": 64
+    },
+    "first": {
+      "status": "playing",
+      "minesPlaced": true,
+      "revealed": 39,
+      "mines": 7,
+      "clockStart": 1798120594771,
+      "probeEvents": 51
+    },
+    "flagOnEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 820,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 980,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.055
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.085
+      }
+    ],
+    "flagOffEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 440,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 340,
+        "t": 0.055
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.026,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.055
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.085
+      }
+    ],
+    "loseEvents": [
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 26460,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 26460,
+        "sampleRate": 44100,
+        "hash": "c69b569a"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 275,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 125,
+        "t": 0.6
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.28,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.6
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 170,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 42,
+        "t": 0.65
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.06,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.65
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.68
+      }
+    ],
+    "winEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 440,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 587,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 640,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.26
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.29
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 13
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 14
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.085
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.085
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.097
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.345
+      },
+      {
+        "k": "connect",
+        "from": 13,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 14,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 13,
+        "t": 0.085
+      },
+      {
+        "k": "stop",
+        "id": 13,
+        "t": 0.375
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 15
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 16
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.17
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.17
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.182
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.43
+      },
+      {
+        "k": "connect",
+        "from": 15,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 16,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 15,
+        "t": 0.17
+      },
+      {
+        "k": "stop",
+        "id": 15,
+        "t": 0.46
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 17
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 18
+      },
+      {
+        "k": "param",
+        "id": 17,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.255
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.255
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.267
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.515
+      },
+      {
+        "k": "connect",
+        "from": 17,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 18,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 17,
+        "t": 0.255
+      },
+      {
+        "k": "stop",
+        "id": 17,
+        "t": 0.545
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 19
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 20
+      },
+      {
+        "k": "param",
+        "id": 19,
+        "param": "freq",
+        "op": "set",
+        "v": 1319,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.352
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.6
+      },
+      {
+        "k": "connect",
+        "from": 19,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 20,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 19,
+        "t": 0.34
+      },
+      {
+        "k": "stop",
+        "id": 19,
+        "t": 0.63
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 21
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 22
+      },
+      {
+        "k": "param",
+        "id": 21,
+        "param": "freq",
+        "op": "set",
+        "v": 1568,
+        "t": 0.425
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.425
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.032,
+        "t": 0.437
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.685
+      },
+      {
+        "k": "connect",
+        "from": 21,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 22,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 21,
+        "t": 0.425
+      },
+      {
+        "k": "stop",
+        "id": 21,
+        "t": 0.715
+      }
+    ],
+    "wonStats": {
+      "clicks": 3,
+      "flags": 0,
+      "boomUsed": 0,
+      "boomMines": 0,
+      "sweepUsed": 0,
+      "sweepMines": 0,
+      "guessUsed": 0,
+      "guessMines": 0,
+      "immortalUsed": 0,
+      "immortalSaves": 0,
+      "reviveUsed": 0,
+      "reviveSaves": 0
+    },
+    "winHistoryDelta": 1
+  },
+  "skills": {
+    "setup": {
+      "panelHidden": false,
+      "reviveHidden": true,
+      "reviveEligible": false,
+      "rows": 17,
+      "cols": 17,
+      "mines": 51
+    },
+    "chargeEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.132
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.2
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.12
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.23
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.172
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0.16
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 13
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 14
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "set",
+        "v": 640,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 13,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 14,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 13,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 13,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 15
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 16
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "set",
+        "v": 480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 15,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 16,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 15,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 15,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 17
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 18
+      },
+      {
+        "k": "param",
+        "id": 17,
+        "param": "freq",
+        "op": "set",
+        "v": 640,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 18,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 17,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 18,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 17,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 17,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 19
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 20
+      },
+      {
+        "k": "param",
+        "id": 19,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 20,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 19,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 20,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 19,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 19,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 21
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 22
+      },
+      {
+        "k": "param",
+        "id": 21,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 22,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 21,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 22,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 21,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 21,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 23
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 24
+      },
+      {
+        "k": "param",
+        "id": 23,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 24,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 23,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 24,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 23,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 23,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 25
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 26
+      },
+      {
+        "k": "param",
+        "id": 25,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.132
+      },
+      {
+        "k": "param",
+        "id": 26,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.2
+      },
+      {
+        "k": "connect",
+        "from": 25,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 26,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 25,
+        "t": 0.12
+      },
+      {
+        "k": "stop",
+        "id": 25,
+        "t": 0.23
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 27
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 28
+      },
+      {
+        "k": "param",
+        "id": 27,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.172
+      },
+      {
+        "k": "param",
+        "id": 28,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 27,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 28,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 27,
+        "t": 0.16
+      },
+      {
+        "k": "stop",
+        "id": 27,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 29
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 30
+      },
+      {
+        "k": "param",
+        "id": 29,
+        "param": "freq",
+        "op": "set",
+        "v": 480,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 30,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "connect",
+        "from": 29,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 30,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 29,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 29,
+        "t": 0.11
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 31
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 32
+      },
+      {
+        "k": "param",
+        "id": 31,
+        "param": "freq",
+        "op": "set",
+        "v": 640,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 32,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 32,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.02,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 32,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.12
+      },
+      {
+        "k": "connect",
+        "from": 31,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 32,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 31,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 31,
+        "t": 0.15
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 33
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 34
+      },
+      {
+        "k": "param",
+        "id": 33,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 34,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 34,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 34,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 33,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 34,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 33,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 33,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 35
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 36
+      },
+      {
+        "k": "param",
+        "id": 35,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 36,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 36,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.077
+      },
+      {
+        "k": "param",
+        "id": 36,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.225
+      },
+      {
+        "k": "connect",
+        "from": 35,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 36,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 35,
+        "t": 0.065
+      },
+      {
+        "k": "stop",
+        "id": 35,
+        "t": 0.255
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 37
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 38
+      },
+      {
+        "k": "param",
+        "id": 37,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 38,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 38,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.142
+      },
+      {
+        "k": "param",
+        "id": 38,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.29
+      },
+      {
+        "k": "connect",
+        "from": 37,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 38,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 37,
+        "t": 0.13
+      },
+      {
+        "k": "stop",
+        "id": 37,
+        "t": 0.32
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 39
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 40
+      },
+      {
+        "k": "param",
+        "id": 39,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 40,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 40,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.207
+      },
+      {
+        "k": "param",
+        "id": 40,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.355
+      },
+      {
+        "k": "connect",
+        "from": 39,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 40,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 39,
+        "t": 0.195
+      },
+      {
+        "k": "stop",
+        "id": 39,
+        "t": 0.385
+      }
+    ],
+    "armEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 520,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 760,
+        "t": 0.07
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.016,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.07
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.1
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 880,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 1320,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.06
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.022,
+        "t": 0.072
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.06
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.19
+      }
+    ],
+    "boomEvents": [
+      {
+        "k": "create",
+        "type": "buffer",
+        "id": 1,
+        "channels": 1,
+        "len": 24255,
+        "sampleRate": 44100
+      },
+      {
+        "k": "create",
+        "type": "bufferSource",
+        "id": 2
+      },
+      {
+        "k": "bufferAttach",
+        "id": 2,
+        "fromBuffer": 1,
+        "len": 24255,
+        "sampleRate": 44100,
+        "hash": "36c4954f"
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": 2
+      },
+      {
+        "k": "create",
+        "type": "filter",
+        "id": 3
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "set",
+        "v": 330,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "filterFreq",
+        "op": "exp",
+        "v": 150,
+        "t": 0.55
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.25,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "?"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 2,
+        "t": 0
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 95,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 36,
+        "t": 0.55
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.18,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.55
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.58
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 7
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 8
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "set",
+        "v": 1500,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 7,
+        "param": "freq",
+        "op": "exp",
+        "v": 420,
+        "t": 0.18
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.04
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.03,
+        "t": 0.052
+      },
+      {
+        "k": "param",
+        "id": 8,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.18
+      },
+      {
+        "k": "connect",
+        "from": 7,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 8,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 7,
+        "t": 0.04
+      },
+      {
+        "k": "stop",
+        "id": 7,
+        "t": 0.21
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 9
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 10
+      },
+      {
+        "k": "param",
+        "id": 9,
+        "param": "freq",
+        "op": "set",
+        "v": 523,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 10,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "connect",
+        "from": 9,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 10,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 9,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 9,
+        "t": 0.19
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 11
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 12
+      },
+      {
+        "k": "param",
+        "id": 11,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.065
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.077
+      },
+      {
+        "k": "param",
+        "id": 12,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.225
+      },
+      {
+        "k": "connect",
+        "from": 11,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 12,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 11,
+        "t": 0.065
+      },
+      {
+        "k": "stop",
+        "id": 11,
+        "t": 0.255
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 13
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 14
+      },
+      {
+        "k": "param",
+        "id": 13,
+        "param": "freq",
+        "op": "set",
+        "v": 784,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.13
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.142
+      },
+      {
+        "k": "param",
+        "id": 14,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.29
+      },
+      {
+        "k": "connect",
+        "from": 13,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 14,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 13,
+        "t": 0.13
+      },
+      {
+        "k": "stop",
+        "id": 13,
+        "t": 0.32
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 15
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 16
+      },
+      {
+        "k": "param",
+        "id": 15,
+        "param": "freq",
+        "op": "set",
+        "v": 1047,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.195
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.207
+      },
+      {
+        "k": "param",
+        "id": 16,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.355
+      },
+      {
+        "k": "connect",
+        "from": 15,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 16,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 15,
+        "t": 0.195
+      },
+      {
+        "k": "stop",
+        "id": 15,
+        "t": 0.385
+      }
+    ],
+    "immortalArmEvents": [
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 1
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 2
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "set",
+        "v": 196,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 1,
+        "param": "freq",
+        "op": "exp",
+        "v": 262,
+        "t": 0.24
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.07,
+        "t": 0.012
+      },
+      {
+        "k": "param",
+        "id": 2,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.24
+      },
+      {
+        "k": "connect",
+        "from": 1,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 2,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 1,
+        "t": 0
+      },
+      {
+        "k": "stop",
+        "id": 1,
+        "t": 0.27
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 3
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 4
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "set",
+        "v": 392,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 3,
+        "param": "freq",
+        "op": "exp",
+        "v": 523,
+        "t": 0.34
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.08
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.028,
+        "t": 0.092
+      },
+      {
+        "k": "param",
+        "id": 4,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.34
+      },
+      {
+        "k": "connect",
+        "from": 3,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 4,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 3,
+        "t": 0.08
+      },
+      {
+        "k": "stop",
+        "id": 3,
+        "t": 0.37
+      },
+      {
+        "k": "create",
+        "type": "oscillator",
+        "id": 5
+      },
+      {
+        "k": "create",
+        "type": "gain",
+        "id": 6
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "set",
+        "v": 659,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 5,
+        "param": "freq",
+        "op": "exp",
+        "v": 784,
+        "t": 0.48
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "set",
+        "v": 0.0001,
+        "t": 0.16
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.022,
+        "t": 0.172
+      },
+      {
+        "k": "param",
+        "id": 6,
+        "param": "gain",
+        "op": "exp",
+        "v": 0.0001,
+        "t": 0.48
+      },
+      {
+        "k": "connect",
+        "from": 5,
+        "to": "dest"
+      },
+      {
+        "k": "connect",
+        "from": 6,
+        "to": "dest"
+      },
+      {
+        "k": "start",
+        "id": 5,
+        "t": 0.16
+      },
+      {
+        "k": "stop",
+        "id": 5,
+        "t": 0.51
+      }
+    ],
+    "afterBoomStats": {
+      "clicks": 5,
+      "flags": 0,
+      "boomUsed": 1,
+      "boomMines": 1,
+      "sweepUsed": 0,
+      "sweepMines": 0,
+      "guessUsed": 0,
+      "guessMines": 0,
+      "immortalUsed": 0,
+      "immortalSaves": 0,
+      "reviveUsed": 0,
+      "reviveSaves": 0
+    }
+  },
+  "animation": {
+    "keyframes": 46,
+    "keyframeNamesSorted": [
+      "acctPulse",
+      "blastBoard",
+      "blastPop",
+      "boardShake",
+      "boomPulse",
+      "candPulse",
+      "cardSweep",
+      "confettiFall",
+      "defusePop",
+      "denyShake",
+      "flashPulse",
+      "fxFloat",
+      "immCellPulse",
+      "lpFire",
+      "lpRing",
+      "meterGlow",
+      "modalIn",
+      "orbFloat",
+      "pickPulse",
+      "qrSpin",
+      "rebirthBeam",
+      "rebirthBoard",
+      "rebirthCell",
+      "rebirthCopy",
+      "rebirthDim",
+      "rebirthFlare",
+      "rebirthRing1",
+      "rebirthRing2",
+      "rebirthRing3",
+      "reviveBoard",
+      "reviveCopyPulse",
+      "reviveFlash",
+      "reviveIconBeat",
+      "reviveRaysSpin",
+      "reviveRing",
+      "reviveScan",
+      "sweepBoard",
+      "sweepPop",
+      "sweepUnlock",
+      "tileReveal",
+      "toastIn",
+      "toastOut",
+      "upgradeCard",
+      "upgradePulse",
+      "wingOpenL",
+      "wingOpenR"
+    ],
+    "fxKeys": [
+      "boomAt",
+      "clear",
+      "count",
+      "debugInfo",
+      "floatText",
+      "guessLock",
+      "guessResolve",
+      "init",
+      "isRunning",
+      "nodeCenter",
+      "rebirth",
+      "refreshLanguage",
+      "resize",
+      "reviveAt",
+      "sparkCard",
+      "sweepCross",
+      "sweepRow"
+    ],
+    "countSparkCard": 17,
+    "countBoomAt": 109,
+    "debugInfoKeys": [
+      "beams",
+      "dpr",
+      "height",
+      "loops",
+      "particles",
+      "pooledParts",
+      "rings",
+      "width"
+    ],
+    "debugAfterClear": {
+      "loops": 0,
+      "particles": 0,
+      "rings": 0,
+      "beams": 0,
+      "dpr": 1,
+      "width": 1440,
+      "height": 900,
+      "pooledParts": 154
+    }
+  },
+  "performance": {
+    "initReadySamplesMs": [
+      457.44,
+      458.83,
+      331.37
+    ],
+    "initReadyMedianMs": 457.44,
+    "buildEasyMs": [
+      1.2,
+      1.4,
+      0.9,
+      1,
+      0.8
+    ],
+    "buildXxlMs": [
+      31.9,
+      37.2,
+      40.7
+    ],
+    "buildEasyMedianMs": 1,
+    "buildXxlMedianMs": 37.2,
+    "audioBenchRunsMs": [
+      26.3,
+      20.2,
+      20.3,
+      19.8,
+      19.8
+    ],
+    "audioBenchMedianMs": 20.2
+  },
+  "ipadLandscape": {
+    "layout": {
+      "innerWidth": 1024,
+      "innerHeight": 768,
+      "scrollWidth": 1024,
+      "scrollHeight": 861,
+      "soundBtn": {
+        "x": 900,
+        "y": 15,
+        "w": 100,
+        "h": 40,
+        "right": 1000,
+        "bottom": 55
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 64,
+        "right": 1024,
+        "bottom": 64
+      },
+      "boardScroll": {
+        "x": 75,
+        "y": 292,
+        "w": 525,
+        "h": 427,
+        "right": 600,
+        "bottom": 719
+      },
+      "boardWrap": {
+        "x": 35,
+        "y": 281,
+        "w": 576,
+        "h": 478,
+        "right": 611,
+        "bottom": 759
+      },
+      "skillPanelHidden": true,
+      "cells": 81
+    },
+    "settingsPanel": {
+      "open": {
+        "hidden": false,
+        "aria": "true",
+        "label": "音效设置",
+        "panel": {
+          "x": 670,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 1000,
+          "bottom": 251
+        },
+        "vw": 1024,
+        "vh": 768
+      },
+      "closed": {
+        "hidden": true,
+        "aria": "false"
+      }
+    },
+    "diffAfterTap": "mid",
+    "longPress": {
+      "flagged": true,
+      "status": "ready"
+    },
+    "started": {
+      "minesPlaced": true,
+      "status": "playing",
+      "revealed": 48
+    }
+  },
+  "ipadPortrait": {
+    "layout": {
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1657,
+      "soundBtn": {
+        "x": 644,
+        "y": 15,
+        "w": 100,
+        "h": 40,
+        "right": 744,
+        "bottom": 55
+      },
+      "soundVisible": true,
+      "boardScroll": {
+        "x": 81,
+        "y": 246,
+        "w": 635,
+        "h": 490,
+        "right": 716,
+        "bottom": 736
+      },
+      "difficultyGrid": {
+        "x": 40,
+        "y": 994,
+        "w": 688,
+        "h": 49,
+        "right": 728,
+        "bottom": 1043
+      },
+      "sizeGrid": {
+        "x": 40,
+        "y": 1075,
+        "w": 688,
+        "h": 49,
+        "right": 728,
+        "bottom": 1124
+      },
+      "cells": 81
+    },
+    "settingsPanel": {
+      "open": {
+        "hidden": false,
+        "aria": "true",
+        "label": "音效设置",
+        "panel": {
+          "x": 414,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 744,
+          "bottom": 251
+        },
+        "vw": 768,
+        "vh": 1024
+      },
+      "closed": {
+        "hidden": true,
+        "aria": "false"
+      }
+    }
+  },
+  "pageErrors": [],
+  "tests": [
+    {
+      "name": "01 启动与初始化：桌面 1440×900，云状态就绪，棋盘与音效默认状态正常",
+      "ok": true,
+      "ms": 1813.2,
+      "detail": {
+        "readyMedianMs": 457.44,
+        "domCells": 81
+      }
+    },
+    {
+      "name": "02 音效设置：点击展开/收起声音控制器、三路滑块持久化、打开不创建 WebAudio、双语同步",
+      "ok": true,
+      "ms": 1005.6,
+      "detail": {
+        "openPanel": {
+          "x": 1026,
+          "y": 64,
+          "w": 330,
+          "h": 186,
+          "right": 1356,
+          "bottom": 250
+        },
+        "dragMaster": 40,
+        "enLabel": "Sound Settings"
+      }
+    },
+    {
+      "name": "03 音效签名：24 组调用生成的全部 WebAudio 节点/频率/增益/时序与基线逐事件一致",
+      "ok": true,
+      "ms": 38.6,
+      "detail": {
+        "methods": 23,
+        "totalEvents": 898
+      }
+    },
+    {
+      "name": "04 音量行为：各音效固定 gain 参数保留；关闭音效时全部 24 组调用零事件",
+      "ok": true,
+      "ms": 6.7,
+      "detail": {
+        "methods": 19,
+        "mutedContexts": 0,
+        "mutedEvents": 0
+      }
+    },
+    {
+      "name": "05 核心玩法：8×8 首击安全、插旗/取消、踩雷失败、全安全格翻开胜利与本地记录",
+      "ok": true,
+      "ms": 43.7,
+      "detail": {
+        "firstRevealed": 39,
+        "flagEvents": 11,
+        "loseEvents": 25,
+        "winEvents": 110,
+        "historyDelta": 1
+      }
+    },
+    {
+      "name": "06 技能系统：技能模式面板、雷区爆破充能/瞄准/发动、不死之身瞄准与音效触发",
+      "ok": true,
+      "ms": 115,
+      "detail": {
+        "chargeClicks": 5,
+        "boomUsed": 1,
+        "boomMines": 1,
+        "events": [
+          200,
+          22,
+          76,
+          33
+        ]
+      }
+    },
+    {
+      "name": "07 动画与特效：CSS keyframes、FX 接口、sparkCard=17 / boomAt=109 粒子和光环数量与基线一致",
+      "ok": true,
+      "ms": 8.5,
+      "detail": {
+        "keyframes": 46,
+        "sparkCard": 17,
+        "boomAt": 109
+      }
+    },
+    {
+      "name": "08 性能基准：开局建盘耗时与音效调用微基准（5 次中位数，基线/迁移后对比）",
+      "ok": true,
+      "ms": 223.8,
+      "detail": {
+        "initReadyMedianMs": 457.44,
+        "buildEasyMedianMs": 1,
+        "buildXxlMedianMs": 37.2,
+        "audioBenchMedianMs": 20.2
+      }
+    },
+    {
+      "name": "09 iPad 横屏 1024×768（hasTouch）：无横向溢出、音效/难度触控可用、长按插旗、点按开局",
+      "ok": true,
+      "ms": 2425.5,
+      "detail": {
+        "scrollWidth": 1024,
+        "innerWidth": 1024,
+        "soundBtn": {
+          "x": 900,
+          "y": 15,
+          "w": 100,
+          "h": 40,
+          "right": 1000,
+          "bottom": 55
+        },
+        "settingsPanel": {
+          "x": 670,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 1000,
+          "bottom": 251
+        },
+        "longPressFlagged": true,
+        "startedStatus": "playing"
+      }
+    },
+    {
+      "name": "10 iPad 竖屏 768×1024：无横向溢出、顶栏/音效按钮/棋盘/设置面板可见",
+      "ok": true,
+      "ms": 1383.7,
+      "detail": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "soundBtn": {
+          "x": 644,
+          "y": 15,
+          "w": 100,
+          "h": 40,
+          "right": 744,
+          "bottom": 55
+        },
+        "settingsPanel": {
+          "x": 414,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 744,
+          "bottom": 251
+        }
+      }
+    },
+    {
+      "name": "11 控制台与页面错误：整个测试过程应用代码零 pageerror / 零 console.error",
+      "ok": true,
+      "ms": 0.1,
+      "detail": null
+    }
+  ]
+}

@@ -77,7 +77,7 @@ async function main() {
     }
   });
 
-  await run('02 技能模式：困难/地狱显示技能面板；起死回生仅困难/地狱 + XXL 生效', async () => {
+  await run('02 技能模式：困难/地狱显示技能面板；起死回生仅困难/地狱 + 极限 XL / 极端 XXL 生效', async () => {
     for (const difficulty of ['hard', 'hell']) {
       await page.evaluate((difficulty) => {
         const nm = window.NeonMines, S = nm.state;
@@ -90,23 +90,27 @@ async function main() {
         panelHidden: document.querySelector('#skillPanel').classList.contains('hidden'),
         reviveHiddenM: document.querySelector('#reviveCard').classList.contains('hidden'),
         eligibleM: window.NeonMines.reviveSkillEligible(),
-        boomExists: !!document.querySelector('#boomBtn'), sweepExists: !!document.querySelector('#sweepBtn'), guessExists: !!document.querySelector('#guessBtn'), immortalExists: !!document.querySelector('#immortalBtn')
+        boomExists: !!document.querySelector('#boomBtn'), sweepExists: !!document.querySelector('#sweepBtn'), guessExists: !!document.querySelector('#guessBtn'), immortalExists: !!document.querySelector('#immortalBtn'), skyEyeExists: !!document.querySelector('#skyEyeBtn')
       }));
       assert.equal(st.mode, 'skill'); assert.equal(st.panelHidden, false, `${difficulty} skill panel hidden`); assert.equal(st.reviveHiddenM, true); assert.equal(st.eligibleM, false);
-      assert.ok(st.boomExists && st.sweepExists && st.guessExists && st.immortalExists);
-      await page.evaluate((difficulty) => {
-        const nm = window.NeonMines, S = nm.state;
-        S.mode = 'skill'; S.difficulty = difficulty; S.size = 'xxl';
-        nm.startNewGame('smoke');
-      }, difficulty);
-      await page.waitForTimeout(50);
-      const xxl = await page.evaluate(() => ({
-        eligible: window.NeonMines.reviveSkillEligible(),
-        reviveVisible: !document.querySelector('#reviveCard').classList.contains('hidden'),
-        panelHidden: document.querySelector('#skillPanel').classList.contains('hidden'),
-        domCells: document.querySelectorAll('#board .cell').length
-      }));
-      assert.equal(xxl.eligible, true); assert.equal(xxl.reviveVisible, true); assert.equal(xxl.panelHidden, false); assert.equal(xxl.domCells, 5000);
+      assert.ok(st.boomExists && st.sweepExists && st.guessExists && st.immortalExists && st.skyEyeExists);
+      for (const size of ['xl', 'xxl']) {
+        await page.evaluate(({ difficulty, size }) => {
+          const nm = window.NeonMines, S = nm.state;
+          S.mode = 'skill'; S.difficulty = difficulty; S.size = size;
+          nm.startNewGame('smoke');
+        }, { difficulty, size });
+        await page.waitForTimeout(50);
+        const big = await page.evaluate(() => ({
+          eligible: window.NeonMines.reviveSkillEligible(),
+          reviveVisible: !document.querySelector('#reviveCard').classList.contains('hidden'),
+          panelHidden: document.querySelector('#skillPanel').classList.contains('hidden'),
+          domCells: document.querySelectorAll('#board .cell').length
+        }));
+        assert.equal(big.eligible, true); assert.equal(big.reviveVisible, true); assert.equal(big.panelHidden, false);
+        const expectedCells = size === 'xxl' ? 5000 : (difficulty === 'hell' ? 34 * 34 : 28 * 28);
+        assert.equal(big.domCells, expectedCells);
+      }
     }
   });
 
