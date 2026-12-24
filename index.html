@@ -2241,7 +2241,7 @@ const S = {
   boom:{ usedCount:0, chargeClicks:0, armed:false, tier:1, tierUses:0, threshold:5 },
   sweep:{ level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] },
   guess:{ usedCount:0, creditCount:0, active:false, counted:new Set(), cacheKey:'', cachedResult:null },
-  immortal:{ usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false },
+  immortal:null,
   revive:null,
   candidate:null, hasDeduction:false, previewCenter:null, previewEls:[],
   stats:{ clicks:0, flags:0, boomUsed:0, boomMines:0, sweepUsed:0, sweepMines:0, guessUsed:0, guessMines:0, immortalUsed:0, immortalSaves:0, reviveUsed:0, reviveSaves:0 },
@@ -2299,16 +2299,8 @@ function boomArea(center, radius){
   return arr;
 }
 function guessThreshold(){ return 2 + S.guess.usedCount; }
-function immortalAvailCount(){
-  if(S.mode !== 'skill') return 0;
-  const raw = (S.immortal.freeUse > 0 ? 1 : 0) + (S.immortal.chargeClicks >= IMMORTAL_NEED ? 1 : 0);
-  return Math.min(raw, Math.max(0, S.immortal.maxUses - S.immortal.usedCount));
-}
-function immortalReady(){
-  if(S.mode !== 'skill') return false;
-  if(S.immortal.usedCount >= S.immortal.maxUses) return false;
-  return S.immortal.freeUse > 0 || S.immortal.chargeClicks >= IMMORTAL_NEED;
-}
+function immortalAvailCount(){ return SkillRegistry.dispatch('immortal', 'availCount', {}, SkillContext); }
+function immortalReady(){ return SkillRegistry.dispatch('immortal', 'ready', {}, SkillContext); }
 function reviveSkillEligible(){ return SkillRegistry.dispatch('revive', 'eligible', {}, SkillContext); }
 function reviveActive(){ return SkillRegistry.dispatch('revive', 'isActive', {}, SkillContext); }
 function revealReviveCardSoon(){
@@ -4986,24 +4978,14 @@ function advanceBoomCharge(){
   }
 }
 
-function advanceImmortalCharge(){
-  if(S.mode !== 'skill') return;
-  if(S.immortal.usedCount >= S.immortal.maxUses || S.immortal.chargeClicks >= IMMORTAL_NEED) return;
-  S.immortal.chargeClicks = Math.min(IMMORTAL_NEED, S.immortal.chargeClicks + 1);
-  if(S.immortal.chargeClicks === IMMORTAL_NEED){
-    const second = S.immortal.maxUses > 1;
-    addLog(BI(second ? '连续 20 次安全点击达成 · 「不死之身」第 2 次已就绪' : '连续 20 次安全点击达成 · 「不死之身」已就绪', second ? '20 consecutive safe clicks reached · Immortal Body use 2 ready' : '20 consecutive safe clicks reached · Immortal Body ready'), 'skill');
-    AudioFX.charge();
-    FX.sparkCard(el.immortalCard, ['125,255,176','255,226,122','255,255,255']);
-    showToast(BI(second ? '连续 20 次安全点击达成，「不死之身」第 2 次已就绪' : '连续 20 次安全点击达成，「不死之身」已就绪（本局 1 次）', second ? '20 consecutive safe clicks reached — Immortal Body use 2 is ready' : '20 consecutive safe clicks reached — Immortal Body is ready (1 use this round)'), 'skill', 3600);
-  }
-}
+/* 技能：不死之身已迁移至 frontend/skills/immortal.js；以下为兼容入口 */
+function advanceImmortalCharge(){ return SkillRegistry.dispatch('immortal', 'advanceCharge', {}, SkillContext); }
 
 function breakSafeStreaks(){
   if(S.mode !== 'skill') return;
   let broke = false;
   if(S.boom.chargeClicks < boomThreshold() && S.boom.chargeClicks > 0){ S.boom.chargeClicks = 0; broke = true; }
-  if(S.immortal.usedCount < S.immortal.maxUses && S.immortal.chargeClicks < IMMORTAL_NEED && S.immortal.chargeClicks > 0){ S.immortal.chargeClicks = 0; broke = true; }
+  if(SkillRegistry.dispatch('immortal', 'breakStreak', {}, SkillContext)) broke = true;
   if(broke) addLog(BI('踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数', 'A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted'), 'info');
 }
 
@@ -5013,46 +4995,10 @@ function tryPassiveRevive(idx){ return SkillRegistry.dispatch('revive', 'tryPass
 function finishRevive(){ return SkillRegistry.dispatch('revive', 'finish', {}, SkillContext); }
 
 /* ============================================================
-   开局闭合矩形检测（不死之身加成）
+   不死之身：开局闭合矩形检测（已迁入 frontend/skills/immortal.js）
    ============================================================ */
-function detectClosedRectangleOpening(){
-  const revealed = [];
-  for(let i = 0; i < S.totalCells; i++){ if(S.cells[i].revealed) revealed.push(i); }
-  if(revealed.length < 4) return null;
-  let minR = S.rows, maxR = -1, minC = S.cols, maxC = -1;
-  for(const idx of revealed){
-    const r = Math.floor(idx / S.cols), c = idx % S.cols;
-    if(r < minR) minR = r; if(r > maxR) maxR = r;
-    if(c < minC) minC = c; if(c > maxC) maxC = c;
-  }
-  const h = maxR - minR + 1, w = maxC - minC + 1;
-  if(h < 2 || w < 2) return null;
-  if(h * w < 6) return null;
-  if(h * w !== revealed.length) return null;
-  // 验证包围矩形外圈（含对角）全部是未揭开格或棋盘边界
-  for(let r = minR - 1; r <= maxR + 1; r++){
-    for(let c = minC - 1; c <= maxC + 1; c++){
-      if(r >= minR && r <= maxR && c >= minC && c <= maxC) continue;
-      if(r < 0 || r >= S.rows || c < 0 || c >= S.cols) continue;
-      if(S.cells[r * S.cols + c].revealed) return null;
-    }
-  }
-  return { r:minR, c:minC, h:h, w:w, area:revealed.length };
-}
-
-function grantImmortalByRect(rect){
-  if(S.mode !== 'skill' || S.immortal.usedCount >= S.immortal.maxUses || S.immortal.rectBonus) return;
-  S.immortal.rectBonus = true;
-  S.immortal.maxUses = 2;
-  S.immortal.freeUse = 1;
-  S.immortal.chargeClicks = 0;
-  addLog(BI('开局出现 ' + rect.h + '×' + rect.w + ' 闭合矩形安全区 · 「不死之身」第 1 次已激活（本局共 2 次）', 'Opening revealed a ' + rect.h + '×' + rect.w + ' closed-rectangle safe zone · Immortal Body use 1 activated (2 uses this round)'), 'skill');
-  showToast(BI('检测到闭合矩形开局！「不死之身」第 1 次已激活，第 2 次需连续 20 次安全点击', 'Closed-rectangle opening detected! Immortal Body use 1 activated; use 2 needs 20 consecutive safe clicks.'), 'rebirth', 4200);
-  AudioFX.charge();
-  FX.sparkCard(el.immortalCard, ['125,255,176','255,226,122','255,255,255']);
-  flashScreen('rgba(125,255,176,.34)');
-  updateSkillUI();
-}
+function detectClosedRectangleOpening(){ return SkillRegistry.dispatch('immortal', 'detectRectangle', {}, SkillContext); }
+function grantImmortalByRect(rect){ return SkillRegistry.dispatch('immortal', 'grantByRect', { rect }, SkillContext); }
 
 /* ============================================================
    逻辑求解器：无解二选一检测
@@ -6247,7 +6193,7 @@ function onBoomButton(){
   if(S.boom.chargeClicks < boomThreshold()) return;
   if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
   S.sweep.armed = false; S.sweep.hoverIdx = null;
-  S.guess.active = false; S.immortal.armed = false;
+  S.guess.active = false; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
   S.boom.armed = true; S.previewCenter = null;
   const info = boomTierInfo();
   addLog(BI('「雷区爆破' + info.label + '」进入瞄准：选择 ' + info.size + '×' + info.size + ' 中心格（Esc 取消）', '“Demolition ' + info.label + '” aiming: choose a ' + info.size + '×' + info.size + ' center cell (Esc to cancel)'), 'skill');
@@ -6380,7 +6326,7 @@ function onSweepButton(){
   if(S.status !== 'playing' || S.sweep.level <= 0 || S.sweep.charges <= 0) return;
   if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
   S.boom.armed = false; S.previewCenter = null;
-  S.guess.active = false; S.immortal.armed = false;
+  S.guess.active = false; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
   S.sweep.armed = true; S.sweep.hoverIdx = null;
   const lv = S.sweep.level;
   addLog(BI('「横扫千军' + (lv >= 2 ? 'II' : 'I') + '」进入瞄准：' + (lv >= 2 ? '任选一格，横扫其所在行与列' : '任选一行，点击该行任意格') + '（Esc 取消）', '“Sweep Strike ' + (lv >= 2 ? 'II' : 'I') + '” aiming: ' + (lv >= 2 ? 'pick any cell to sweep its row and column' : 'pick any row by clicking any cell in it') + ' (Esc to cancel)'), 'skill');
@@ -6457,7 +6403,7 @@ function onGuessButton(){
   if(S.status !== 'playing') return;
   if(S.guess.creditCount < guessThreshold() || !S.candidate) return;
   if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
-  S.boom.armed = false; S.previewCenter = null; S.immortal.armed = false;
+  S.boom.armed = false; S.previewCenter = null; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
   S.sweep.armed = false; S.sweep.hoverIdx = null;
   S.guess.active = true;
   addLog(BI('「无伤猜测」锁定：A ' + rcLabel(S.candidate.a) + ' / B ' + rcLabel(S.candidate.b) + '，任选一格', '“Safe Guess” locked: A ' + rcLabel(S.candidate.a) + ' / B ' + rcLabel(S.candidate.b) + ' — pick either cell'), 'skill');
@@ -6513,70 +6459,10 @@ function handleGuessPick(idx){
 }
 
 /* ============================================================
-   技能 3：不死之身（普通开局 1 次；闭合矩形开局 2 次）
+   技能：不死之身已迁移至 frontend/skills/immortal.js；以下为兼容入口
    ============================================================ */
-function onImmortalButton(){
-  if(S.mode !== 'skill' || reviveActive()) return;
-  if(S.immortal.armed){
-    S.immortal.armed = false;
-    addLog(BI('已取消「不死之身」守护（次数保留）', '“Immortal Body” guard cancelled (uses kept)'), 'info');
-    AudioFX.click(); syncAll();
-    return;
-  }
-  if(S.status !== 'playing' || !immortalReady()) return;
-  if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
-  S.boom.armed = false; S.previewCenter = null; S.guess.active = false;
-  S.sweep.armed = false; S.sweep.hoverIdx = null;
-  S.immortal.armed = true;
-  const left = Math.max(0, S.immortal.maxUses - S.immortal.usedCount);
-  addLog(BI('「不死之身」已发动：本局剩余 ' + left + ' 次机会 · 点击任意未清理格，踩雷将原地重生', '“Immortal Body” activated: ' + enUses(left) + ' left this round · Click any uncleared cell; a mine triggers an in-place rebirth'), 'skill');
-  showToast(BI('不死之身守护中：放心点选一格，踩雷也能原地复活', 'Immortal Body is guarding: pick any cell — even a mine revives you in place'), 'rebirth', 3000);
-  AudioFX.immortalArm();
-  FX.sparkCard(el.immortalCard, ['125,255,176','255,226,122','255,255,255']);
-  syncAll();
-}
-
-function handleImmortalPick(idx){
-  if(!S.immortal.armed || S.status !== 'playing' || !immortalReady()) return;
-  const c = S.cells[idx];
-  if(!c) return;
-  if(c.revealed){
-    showToast(BI('该格已清理，请选择未清理的格子发动「不死之身」', 'That cell is already cleared. Pick an uncleared cell to activate “Immortal Body”.'), 'warn', 2100);
-    pulseCell(idx); AudioFX.deny();
-    return;
-  }
-  if(c.flagged) c.flagged = false;
-
-  S.immortal.armed = false;
-  if(S.immortal.freeUse > 0){ S.immortal.freeUse -= 1; }
-  else { S.immortal.chargeClicks = 0; }
-  S.immortal.usedCount += 1;
-  S.stats.immortalUsed += 1;
-  const left = Math.max(0, S.immortal.maxUses - S.immortal.usedCount);
-  const leftTxtZh = left > 0 ? ('剩余 ' + left + ' 次机会') : '本局次数已用尽';
-  const leftTxtEn = left > 0 ? (left + ' ' + (left === 1 ? 'use' : 'uses') + ' left') : 'No uses left this round';
-
-  if(c.mine){
-    c.revealed = true; c.knownMine = true; c.bySkill = true; c.rebirth = true;
-    S.stats.immortalSaves += 1;
-    addLog(BI('不死之身触发：' + rcLabel(idx) + ' 是雷 · 原地重生，继续扫雷（' + leftTxtZh + '）', 'Immortal Body triggered: ' + rcLabel(idx) + ' is a mine · in-place rebirth, sweeping continues (' + leftTxtEn + ')'), 'skill');
-    showToast(BI('不死之身触发！此位置是雷，已无伤重生 · ' + (left > 0 ? '剩余 ' + left + ' 次机会，继续扫雷' : '继续扫雷'), 'Immortal Body triggered! That cell was a mine — reborn harmlessly · ' + (left > 0 ? left + ' ' + (left === 1 ? 'use' : 'uses') + ' left, keep sweeping' : 'Keep sweeping')), 'rebirth', 4200);
-    const rPoint = S.els[idx] ? FX.nodeCenter(S.els[idx]) : null;
-    FX.rebirth(rPoint ? rPoint.x : window.innerWidth / 2, rPoint ? rPoint.y : window.innerHeight / 2);
-    if(rPoint) flashScreen('rgba(125,255,176,.5)', rPoint.x / Math.max(1, window.innerWidth) * 100, rPoint.y / Math.max(1, window.innerHeight) * 100);
-    AudioFX.rebirth();
-    if(el.board) restartClass(el.board, 'rebirth-shake', 700);
-    breakSafeStreaks();
-    afterBoardChange({ rebirthIdx: idx });
-  }else{
-    const opened = revealFrom(idx);
-    addLog(BI('不死之身未触发雷：' + rcLabel(idx) + ' 是安全格，正常翻开 ' + opened.length + ' 格（' + leftTxtZh + '）', 'Immortal Body hit no mine: ' + rcLabel(idx) + ' is safe, opened ' + opened.length + ' cells (' + leftTxtEn + ')'), 'skill');
-    showToast(BI('安全格，一切如常 · ' + (left > 0 ? '「不死之身」剩余 ' + left + ' 次机会' : '「不死之身」本局已用尽'), 'Safe cell, nothing unusual · ' + (left > 0 ? '“Immortal Body” has ' + left + ' ' + (left === 1 ? 'use' : 'uses') + ' left' : '“Immortal Body” is spent this round')), 'success', 2800);
-    FX.guessResolve(S.els[idx], false);
-    AudioFX.reveal(opened.length);
-    afterBoardChange({ animateOpen: opened, advanceBoom: true });
-  }
-}
+function onImmortalButton(){ return SkillRegistry.dispatch('immortal', 'toggle', {}, SkillContext); }
+function handleImmortalPick(idx){ return SkillRegistry.dispatch('immortal', 'target', { idx }, SkillContext); }
 
 /* ============================================================
    交互处理
@@ -7601,44 +7487,199 @@ function createGuessSkill() {
   });
 }
 /* ---- frontend/skills/immortal.js ---- */
-// 技能：不死之身 —— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
-function createImmortalSkill() {
-  return createLegacySkillAdapter({
-    id: 'immortal',
-    meta: { labelZh: '不死之身', labelEn: 'Immortal Body', order: 40 },
-    getState: () => S.immortal,
-    getViewState: () => ({
-      armed: !!(S.immortal && S.immortal.armed),
-      ready: !!(S.immortal && S.mode === 'skill' && S.status === 'playing' && immortalReady()),
-      usedCount: S.immortal ? S.immortal.usedCount : 0,
-      maxUses: S.immortal ? S.immortal.maxUses : 1,
-      visible: S.mode === 'skill'
-    }),
-    isTargeting: () => !!(S.immortal && S.immortal.armed),
-    actions: {
-      toggle: () => onImmortalButton(),
-      activate: () => onImmortalButton(),
-      target: (payload) => handleImmortalPick(payload.idx),
-      cancel: () => {
-        if(!S.immortal.armed) return false;
-        S.immortal.armed = false;
-        return true;
+// 技能：不死之身（普通开局 1 次；闭合矩形开局 2 次）
+// 独立技能模块：自有状态、20 次安全点击充能、闭合矩形开局检测与奖励、守护瞄准、踩雷原地重生全部在本文件内完成。
+function createImmortalSkill(ctx) {
+  const state = { usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false };
+
+  function ready() {
+    if(ctx.state.mode !== 'skill') return false;
+    if(state.usedCount >= state.maxUses) return false;
+    return state.freeUse > 0 || state.chargeClicks >= IMMORTAL_NEED;
+  }
+
+  function availCount() {
+    if(ctx.state.mode !== 'skill') return 0;
+    const raw = (state.freeUse > 0 ? 1 : 0) + (state.chargeClicks >= IMMORTAL_NEED ? 1 : 0);
+    return Math.min(raw, Math.max(0, state.maxUses - state.usedCount));
+  }
+
+  function advanceCharge() {
+    if(ctx.state.mode !== 'skill') return;
+    if(state.usedCount >= state.maxUses || state.chargeClicks >= IMMORTAL_NEED) return;
+    state.chargeClicks = Math.min(IMMORTAL_NEED, state.chargeClicks + 1);
+    if(state.chargeClicks === IMMORTAL_NEED){
+      const second = state.maxUses > 1;
+      ctx.addLog(ctx.bi(second ? '连续 20 次安全点击达成 · 「不死之身」第 2 次已就绪' : '连续 20 次安全点击达成 · 「不死之身」已就绪', second ? '20 consecutive safe clicks reached · Immortal Body use 2 ready' : '20 consecutive safe clicks reached · Immortal Body ready'), 'skill');
+      ctx.audio.charge();
+      ctx.fx.sparkCard(ctx.dom.immortalCard, ['125,255,176','255,226,122','255,255,255']);
+      ctx.showToast(ctx.bi(second ? '连续 20 次安全点击达成，「不死之身」第 2 次已就绪' : '连续 20 次安全点击达成，「不死之身」已就绪（本局 1 次）', second ? '20 consecutive safe clicks reached — Immortal Body use 2 is ready' : '20 consecutive safe clicks reached — Immortal Body is ready (1 use this round)'), 'skill', 3600);
+    }
+  }
+
+  function breakStreak() {
+    if(state.usedCount < state.maxUses && state.chargeClicks < IMMORTAL_NEED && state.chargeClicks > 0){
+      state.chargeClicks = 0;
+      return true;
+    }
+    return false;
+  }
+
+  function detectClosedRectangleOpening() {
+    const revealed = [];
+    for(let i = 0; i < ctx.state.totalCells; i++){ if(ctx.state.cells[i].revealed) revealed.push(i); }
+    if(revealed.length < 4) return null;
+    let minR = ctx.state.rows, maxR = -1, minC = ctx.state.cols, maxC = -1;
+    for(const idx of revealed){
+      const r = Math.floor(idx / ctx.state.cols), c = idx % ctx.state.cols;
+      if(r < minR) minR = r; if(r > maxR) maxR = r;
+      if(c < minC) minC = c; if(c > maxC) maxC = c;
+    }
+    const h = maxR - minR + 1, w = maxC - minC + 1;
+    if(h < 2 || w < 2) return null;
+    if(h * w < 6) return null;
+    if(h * w !== revealed.length) return null;
+    // 验证包围矩形外圈（含对角）全部是未揭开格或棋盘边界
+    for(let r = minR - 1; r <= maxR + 1; r++){
+      for(let c = minC - 1; c <= maxC + 1; c++){
+        if(r >= minR && r <= maxR && c >= minC && c <= maxC) continue;
+        if(r < 0 || r >= ctx.state.rows || c < 0 || c >= ctx.state.cols) continue;
+        if(ctx.state.cells[r * ctx.state.cols + c].revealed) return null;
       }
+    }
+    return { r:minR, c:minC, h:h, w:w, area:revealed.length };
+  }
+
+  function grantByRect(rect) {
+    if(!rect) return;
+    if(ctx.state.mode !== 'skill' || state.usedCount >= state.maxUses || state.rectBonus) return;
+    state.rectBonus = true;
+    state.maxUses = 2;
+    state.freeUse = 1;
+    state.chargeClicks = 0;
+    ctx.addLog(ctx.bi('开局出现 ' + rect.h + '×' + rect.w + ' 闭合矩形安全区 · 「不死之身」第 1 次已激活（本局共 2 次）', 'Opening revealed a ' + rect.h + '×' + rect.w + ' closed-rectangle safe zone · Immortal Body use 1 activated (2 uses this round)'), 'skill');
+    ctx.showToast(ctx.bi('检测到闭合矩形开局！「不死之身」第 1 次已激活，第 2 次需连续 20 次安全点击', 'Closed-rectangle opening detected! Immortal Body use 1 activated; use 2 needs 20 consecutive safe clicks.'), 'rebirth', 4200);
+    ctx.audio.charge();
+    ctx.fx.sparkCard(ctx.dom.immortalCard, ['125,255,176','255,226,122','255,255,255']);
+    ctx.flashScreen('rgba(125,255,176,.34)');
+    ctx.updateSkillUI();
+  }
+
+  function toggle() {
+    if(ctx.state.mode !== 'skill' || reviveActive()) return;
+    if(state.armed){
+      state.armed = false;
+      ctx.addLog(ctx.bi('已取消「不死之身」守护（次数保留）', '“Immortal Body” guard cancelled (uses kept)'), 'info');
+      ctx.audio.click(); ctx.syncAll();
+      return;
+    }
+    if(ctx.state.status !== 'playing' || !ready()) return;
+    if(ctx.state.flagMode){
+      ctx.showToast(ctx.bi('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200);
+      ctx.audio.deny(); return;
+    }
+    // 通过注册中心取消其他技能的瞄准/锁定，保持同一时刻只有一个技能可行动
+    ctx.registry.dispatch('boom', 'cancel', {}, ctx);
+    ctx.registry.dispatch('guess', 'cancel', {}, ctx);
+    ctx.registry.dispatch('sweep', 'cancel', {}, ctx);
+    state.armed = true;
+    const left = Math.max(0, state.maxUses - state.usedCount);
+    ctx.addLog(ctx.bi('「不死之身」已发动：本局剩余 ' + left + ' 次机会 · 点击任意未清理格，踩雷将原地重生', '“Immortal Body” activated: ' + enUses(left) + ' left this round · Click any uncleared cell; a mine triggers an in-place rebirth'), 'skill');
+    ctx.showToast(ctx.bi('不死之身守护中：放心点选一格，踩雷也能原地复活', 'Immortal Body is guarding: pick any cell — even a mine revives you in place'), 'rebirth', 3000);
+    ctx.audio.immortalArm();
+    ctx.fx.sparkCard(ctx.dom.immortalCard, ['125,255,176','255,226,122','255,255,255']);
+    ctx.syncAll();
+  }
+
+  function pick(idx) {
+    if(!state.armed || ctx.state.status !== 'playing' || !ready()) return;
+    const c = ctx.state.cells[idx];
+    if(!c) return;
+    if(c.revealed){
+      ctx.showToast(ctx.bi('该格已清理，请选择未清理的格子发动「不死之身」', 'That cell is already cleared. Pick an uncleared cell to activate “Immortal Body”.'), 'warn', 2100);
+      ctx.pulseCell(idx); ctx.audio.deny();
+      return;
+    }
+    if(c.flagged) c.flagged = false;
+
+    state.armed = false;
+    if(state.freeUse > 0){ state.freeUse -= 1; }
+    else { state.chargeClicks = 0; }
+    state.usedCount += 1;
+    ctx.state.stats.immortalUsed += 1;
+    const left = Math.max(0, state.maxUses - state.usedCount);
+    const leftTxtZh = left > 0 ? ('剩余 ' + left + ' 次机会') : '本局次数已用尽';
+    const leftTxtEn = left > 0 ? (left + ' ' + (left === 1 ? 'use' : 'uses') + ' left') : 'No uses left this round';
+
+    if(c.mine){
+      c.revealed = true; c.knownMine = true; c.bySkill = true; c.rebirth = true;
+      ctx.state.stats.immortalSaves += 1;
+      ctx.addLog(ctx.bi('不死之身触发：' + ctx.rcLabel(idx) + ' 是雷 · 原地重生，继续扫雷（' + leftTxtZh + '）', 'Immortal Body triggered: ' + ctx.rcLabel(idx) + ' is a mine · in-place rebirth, sweeping continues (' + leftTxtEn + ')'), 'skill');
+      ctx.showToast(ctx.bi('不死之身触发！此位置是雷，已无伤重生 · ' + (left > 0 ? '剩余 ' + left + ' 次机会，继续扫雷' : '继续扫雷'), 'Immortal Body triggered! That cell was a mine — reborn harmlessly · ' + (left > 0 ? left + ' ' + (left === 1 ? 'use' : 'uses') + ' left, keep sweeping' : 'Keep sweeping')), 'rebirth', 4200);
+      const rPoint = ctx.state.els[idx] ? ctx.fx.nodeCenter(ctx.state.els[idx]) : null;
+      ctx.fx.rebirth(rPoint ? rPoint.x : window.innerWidth / 2, rPoint ? rPoint.y : window.innerHeight / 2);
+      if(rPoint) ctx.flashScreen('rgba(125,255,176,.5)', rPoint.x / Math.max(1, window.innerWidth) * 100, rPoint.y / Math.max(1, window.innerHeight) * 100);
+      ctx.audio.rebirth();
+      if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'rebirth-shake', 700);
+      ctx.breakSafeStreaks();
+      ctx.afterBoardChange({ rebirthIdx: idx });
+    }else{
+      const opened = ctx.revealFrom(idx);
+      ctx.addLog(ctx.bi('不死之身未触发雷：' + ctx.rcLabel(idx) + ' 是安全格，正常翻开 ' + opened.length + ' 格（' + leftTxtZh + '）', 'Immortal Body hit no mine: ' + ctx.rcLabel(idx) + ' is safe, opened ' + opened.length + ' cells (' + leftTxtEn + ')'), 'skill');
+      ctx.showToast(ctx.bi('安全格，一切如常 · ' + (left > 0 ? '「不死之身」剩余 ' + left + ' 次机会' : '「不死之身」本局已用尽'), 'Safe cell, nothing unusual · ' + (left > 0 ? '“Immortal Body” has ' + left + ' ' + (left === 1 ? 'use' : 'uses') + ' left' : '“Immortal Body” is spent this round')), 'success', 2800);
+      ctx.fx.guessResolve(ctx.state.els[idx], false);
+      ctx.audio.reveal(opened.length);
+      ctx.afterBoardChange({ animateOpen: opened, advanceBoom: true });
+    }
+  }
+
+  return {
+    id: 'immortal',
+    meta: { labelZh: '不死之身', labelEn: 'Immortal Body', order: 40, modes: ['skill'], difficulties: ['hard', 'hell'] },
+    getState: () => state,
+    getViewState: () => ({
+      armed: !!state.armed,
+      ready: !!(ctx.state.mode === 'skill' && ctx.state.status === 'playing' && ready()),
+      usedCount: state.usedCount,
+      maxUses: state.maxUses,
+      visible: ctx.state.mode === 'skill'
+    }),
+    isTargeting: () => !!state.armed,
+    actions: {
+      toggle: () => toggle(),
+      activate: () => toggle(),
+      target: (payload) => pick(payload.idx),
+      cancel: () => {
+        if(!state.armed) return false;
+        state.armed = false;
+        return true;
+      },
+      ready: () => ready(),
+      availCount: () => availCount(),
+      advanceCharge: () => advanceCharge(),
+      breakStreak: () => breakStreak(),
+      detectRectangle: () => detectClosedRectangleOpening(),
+      grantByRect: (payload) => grantByRect(payload.rect)
     },
     hooks: {
-      onSafeReveal: () => { advanceImmortalCharge(); },
+      onSafeReveal: () => { advanceCharge(); },
       onFirstReveal: (payload) => {
-        if(payload.isOpening && S.mode === 'skill' && S.immortal.usedCount === 0 && !S.immortal.rectBonus){
+        if(payload.isOpening && ctx.state.mode === 'skill' && state.usedCount === 0 && !state.rectBonus){
           const rect = detectClosedRectangleOpening();
-          if(rect) grantImmortalByRect(rect);
+          if(rect) grantByRect(rect);
         }
       },
-      onRoundEnd: () => { S.immortal.armed = false; }
+      onRoundEnd: () => { state.armed = false; }
     },
     reset: () => {
-      S.immortal = { usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false };
+      state.usedCount = 0;
+      state.chargeClicks = 0;
+      state.freeUse = 0;
+      state.maxUses = 1;
+      state.rectBonus = false;
+      state.armed = false;
     }
-  });
+  };
 }
 /* ---- frontend/skills/revive.js ---- */
 // 技能：起死回生（困难 / 地狱 + 极端 XXL 专属被动）
@@ -7774,13 +7815,16 @@ const SkillContext = {
   rcLabel: rcLabel,
   pulseCell: pulseCell,
   flashScreen: flashScreen,
-  restartClass: restartClass
+  restartClass: restartClass,
+  updateSkillUI: updateSkillUI,
+  breakSafeStreaks: breakSafeStreaks
 };
 
 SkillRegistry.register(createBoomSkill(SkillContext));
 SkillRegistry.register(createSweepSkill(SkillContext));
 SkillRegistry.register(createGuessSkill(SkillContext));
 SkillRegistry.register(createImmortalSkill(SkillContext));
+S.immortal = SkillRegistry.getState('immortal', SkillContext);
 SkillRegistry.register(createReviveSkill(SkillContext));
 // 已迁移技能：兼容旧读取路径 S.revive（与技能自有状态为同一对象，不保留第二份数据）。
 S.revive = SkillRegistry.getState('revive', SkillContext);

@@ -21,13 +21,16 @@ const SkillContext = {
   rcLabel: rcLabel,
   pulseCell: pulseCell,
   flashScreen: flashScreen,
-  restartClass: restartClass
+  restartClass: restartClass,
+  updateSkillUI: updateSkillUI,
+  breakSafeStreaks: breakSafeStreaks
 };
 
 SkillRegistry.register(createBoomSkill(SkillContext));
 SkillRegistry.register(createSweepSkill(SkillContext));
 SkillRegistry.register(createGuessSkill(SkillContext));
 SkillRegistry.register(createImmortalSkill(SkillContext));
+S.immortal = SkillRegistry.getState('immortal', SkillContext);
 SkillRegistry.register(createReviveSkill(SkillContext));
 // 已迁移技能：兼容旧读取路径 S.revive（与技能自有状态为同一对象，不保留第二份数据）。
 S.revive = SkillRegistry.getState('revive', SkillContext);
