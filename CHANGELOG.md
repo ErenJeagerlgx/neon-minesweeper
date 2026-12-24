@@ -15,6 +15,22 @@
 ### Planned
 - 按 `docs/模块化架构与迁移路线图.md` 分阶段迁移模块；本轮（GitHub 接入准备）只新增文档与 `.gitignore`，不改动运行时代码。
 
+## [3.6.1] - 2026-12-25
+
+### Added
+- 新增独立界面演出模块 `frontend/afterglow.js`，通过 `scripts/sync-afterglow.mjs` 装配为 `index.html` 内联块；`scripts/build-site.mjs` 与 `scripts/check-syntax.mjs` 自动校验模块同步与标记唯一性。
+- 新增 `docs/phase2/11-界面演出模块与性能优化.md`，记录模块接口、阶段流程、性能与无障碍适配、本地状态记录与回滚方式。
+- 支持 `prefers-reduced-motion` 简化过渡、`inert` 背景隔离与键盘焦点管理；使用 `localStorage` 按游客 / 登录身份记录本地确认状态（仅当前浏览器 / 设备，不跨设备同步）。
+
+### Changed
+- 优化界面流程衔接：演出层采用 Web Animations API 完成遮罩渐暗、光点聚合、内容显现与确认按钮启用；演出期间暂停背景网格、棋盘与技能卡 CSS 动画并清理临时特效，降低大型棋盘场景下的无效动画开销。
+- 确认按钮防重复点击；重新开局、键盘输入、焦点管理与背景音乐恢复均增加清理与容错处理；不改变既有技能数值、规则、动画、音效、按钮布局与中英文文案。
+- 版本号与 `README.md` 标题、当前版本、版本沿革、验收状态、工程结构与文档索引统一更新至 3.6.1。
+
+### Verified
+- 界面演出自动验收 10/10 PASS；黄金回归 6/6 PASS；第一阶段回归 11/11 + 对照 11/11 PASS；天眼窥视专项 19/19 PASS；起死回生 XL 专项 8/8 PASS；`npm run check` 56/56 PASS；`npm run build:site` 与 `npm run build:cn` 构建通过。
+- 未修改数据库结构、云端 API 契约、用户数据、Worker 或其他技能模块；本次未手动执行部署命令；验收脚本与证据仅本地留存，未入库。
+
 ## [3.6.0] - 2026-12-24
 
 ### Added
