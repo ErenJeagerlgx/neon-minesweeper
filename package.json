@@ -1,16 +1,35 @@
 {
   "name": "neon-minesweeper-cloud",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "private": true,
-  "description": "霓虹雷区 NEON MINESWEEPER — 中英双语界面、微信扫码登录与云端战绩（零第三方依赖 Node.js 服务）",
-  "main": "server.js",
+  "description": "霓虹雷区 NEON MINESWEEPER — Cloudflare Pages + Workers + D1 独立账号、云端战绩与反滥用防护",
+  "main": "worker/index.js",
   "scripts": {
-    "start": "node server.js",
-    "check": "node --check server.js && node --check scripts/selfcheck.js",
-    "verify": "node scripts/selfcheck.js"
+    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "dev:api": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "build:site": "node scripts/build-site.mjs",
+    "deploy:worker": "wrangler deploy",
+    "deploy:pages": "node scripts/build-site.mjs && wrangler pages deploy dist --project-name neon-minesweeper --branch main",
+    "db:migrate:local": "wrangler d1 migrations apply neon-minesweeper-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply neon-minesweeper-db --remote",
+    "db:backup": "node scripts/backup-d1.mjs",
+    "db:restore": "node scripts/restore-d1.mjs",
+    "test:cloudflare": "node tests/cloudflare/run-tests.mjs",
+    "test:cf-local": "node tests/cloudflare/run-tests.mjs",
+    "test:cf-remote": "node tests/cloudflare/run-remote-tests.mjs",
+    "test:game-smoke": "node tests/cloudflare/run-game-smoke.mjs",
+    "test:e2e": "node tests/cloudflare/run-e2e.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "verify": "node scripts/selfcheck.js",
+    "start:legacy": "node server.js"
   },
   "engines": {
     "node": ">=22.5.0"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright-core": "^1.56.1",
+    "undici": "^8.13.1",
+    "wrangler": "^4.177.0"
+  }
 }

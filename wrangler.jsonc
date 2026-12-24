@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "neon-minesweeper-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "neon-minesweeper-db",
+      "database_id": "090d6955-2fb0-49f6-a0f0-e5751ff0abf3",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "neon.luangaoxiang.ccwu.cc/api/*",
+      "zone_name": "luangaoxiang.ccwu.cc"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "APP_ORIGIN": "https://neon.luangaoxiang.ccwu.cc",
+    "ALLOWED_ORIGINS": "https://neon.luangaoxiang.ccwu.cc,https://neon-minesweeper.pages.dev",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG_cV8aSlvb824u9",
+    "TURNSTILE_ALLOWED_HOSTNAMES": "neon.luangaoxiang.ccwu.cc,neon-minesweeper.pages.dev",
+    "TURNSTILE_EXPECTED_ACTION": "register",
+    "COOKIE_SAME_SITE": "Lax",
+    "COOKIE_SECURE": "1",
+    "REG_LIMIT_PER_HOUR": "3",
+    "LOGIN_LIMIT_PER_10MIN": "20",
+    "SCORE_SINGLE_PER_MIN": "120",
+    "SCORE_SYNC_PER_MIN": "60",
+    "MERGE_PER_HOUR": "10",
+    "MERGE_IP_PER_HOUR": "30",
+    "STATE_PER_MIN": "240",
+    "ADMIN_PER_MIN": "60",
+    "AUTO_CLOSE_REG_SUCCESS_10M": "30",
+    "AUTO_CLOSE_REG_FAILURES_10M": "100",
+    "AUTO_CLOSE_REG_ATTEMPTS_10M": "150",
+    "AUTO_REOPEN_MINUTES": "15"
+  }
+}

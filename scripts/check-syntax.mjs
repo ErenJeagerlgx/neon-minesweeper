@@ -1,0 +1,71 @@
+// 静态语法检查（npm run check）
+// 仅做静态检查，不代表功能测试通过；功能/安全/公网验收见 tests/cloudflare/*.json 与 docs/自动化测试报告.md。
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const targets = [];
+function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else if (/\.(?:m?js)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+for (const dir of ['worker', 'scripts', 'frontend', 'tests/cloudflare']) targets.push(...walk(path.join(root, dir)));
+for (const file of ['server.js']) if (fs.existsSync(path.join(root, file))) targets.push(path.join(root, file));
+const uniqueTargets = Array.from(new Set(targets)).sort();
+let failed = 0;
+for (const file of uniqueTargets) {
+  const r = spawnSync(process.execPath, ['--check', file], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) {
+    failed++;
+    console.error('SYNTAX FAIL', path.relative(root, file));
+    if (r.stderr || r.stdout) console.error(String(r.stderr || r.stdout).trim());
+  }
+}
+console.log(`[check] node --check: ${uniqueTargets.length - failed}/${uniqueTargets.length} 个 JS/MJS 文件通过`);
+
+function fail(message) { failed++; console.error('[check] FAIL ' + message); }
+function ok(message) { console.log('[check] OK ' + message); }
+
+// JSON 配置
+for (const jsonFile of ['package.json', 'wrangler.jsonc']) {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(path.join(root, jsonFile), 'utf8'));
+    if (jsonFile === 'wrangler.jsonc') {
+      if (!parsed.d1_databases || !parsed.d1_databases.some((d) => d.binding === 'DB')) fail('wrangler.jsonc 缺少 D1 binding DB');
+      else ok('wrangler.jsonc JSON 可解析且包含 D1 binding DB');
+    } else {
+      if (!parsed.scripts || !parsed.scripts['test:cf-local'] || !parsed.scripts['db:backup']) fail('package.json 缺少必要脚本');
+      else ok('package.json JSON 可解析且包含测试/备份脚本');
+    }
+  } catch (err) { fail(`${jsonFile} JSON 解析失败: ${err.message}`); }
+}
+
+// 迁移与前端关键标记
+const migration = fs.readFileSync(path.join(root, 'migrations/0001_init.sql'), 'utf8');
+for (const table of ['users', 'sessions', 'scores', 'bests', 'rate_limits', 'auth_guard', 'turnstile_tokens', 'registration_events', 'metrics_hourly', 'anomaly_events', 'settings']) {
+  if (!new RegExp('CREATE TABLE IF NOT EXISTS\\s+' + table + '\\b', 'i').test(migration)) fail('迁移缺少表 ' + table);
+}
+ok('0001_init.sql 已包含核心表');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+if (!html.includes('NEON ACCOUNT // CLOUD SYNC')) fail('index.html 缺少 Cloudflare 账号 UI');
+else ok('index.html 包含 Cloudflare 账号 UI');
+if (!html.includes('challenges.cloudflare.com/turnstile')) fail('index.html 缺少 Turnstile 加载地址');
+else ok('index.html 引用 Cloudflare Turnstile');
+if (/id=["'](?:wechatQrShell|demoLoginBtn)["']/.test(html)) fail('index.html 仍包含微信扫码或演示登录入口元素');
+else ok('index.html 不含微信扫码/演示登录入口元素');
+if (!/PBKDF2_ITERATIONS\s*=\s*100000/.test(fs.readFileSync(path.join(root, 'worker/config.js'), 'utf8'))) fail('worker/config.js PBKDF2_ITERATIONS 必须为 100000（Workers 生产上限）');
+else ok('PBKDF2_ITERATIONS = 100000（符合 Workers WebCrypto 上限）');
+for (const secretFile of ['.cloudflare-turnstile.json', '.dev.vars']) {
+  if (fs.existsSync(path.join(root, secretFile))) ok(`${secretFile} 存在（本地敏感文件，已被 .gitignore 忽略）`);
+}
+
+if (failed > 0) { console.error(`[check] 静态检查失败：${failed} 项`); process.exit(1); }
+console.log(`[check] 静态检查通过（${uniqueTargets.length} 个 JS 文件 + 配置/迁移/前端标记）。注意：这不是功能测试。`);

@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "ranAt": "2026-12-24T09:35:15.106Z",
+  "base": "https://neon.luangaoxiang.ccwu.cc",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "headless": false,
+  "account": {
+    "username": "pub_20261224a",
+    "freshRegistration": false,
+    "passwordStoredLocally": false
+  },
+  "externalDiagnostics": {
+    "cloudflareInsights": [
+      "requestfailed: https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092 (net::ERR_SSL_PROTOCOL_ERROR)",
+      "console: Failed to load resource: net::ERR_SSL_PROTOCOL_ERROR @ https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+    ]
+  },
+  "tests": [
+    {
+      "name": "01 公网 HTTPS / Pages 静态站点 / 安全响应头",
+      "ok": true,
+      "ms": 924
+    },
+    {
+      "name": "02 公网 Worker /api/health 与匿名 /api/state（D1 + Turnstile 生产配置）",
+      "ok": true,
+      "ms": 1356
+    },
+    {
+      "name": "03 公网安全边界：未登录拒绝读取战绩、跨站 Origin 被拒、管理接口需令牌",
+      "ok": true,
+      "ms": 2560
+    },
+    {
+      "name": "04 真实浏览器初始加载：无微信/演示登录入口，未进入注册前不加载 Turnstile",
+      "ok": true,
+      "ms": 5133
+    },
+    {
+      "name": "05 游客战绩 → 已有账号登录（跳过自动化无法完成的真实 Turnstile 注册） → 合并游客战绩",
+      "ok": true,
+      "ms": 5567
+    },
+    {
+      "name": "06 会话 Cookie 安全属性 + 主动退出后服务端会话失效",
+      "ok": true,
+      "ms": 2438
+    },
+    {
+      "name": "07 登录失败通用提示 → 正确密码登录 → 新增战绩写入云端并更新最佳成绩",
+      "ok": true,
+      "ms": 8211
+    },
+    {
+      "name": "08 全新浏览器上下文登录同一账号：跨浏览器恢复 1 条首局 + 1 条新局与最佳成绩",
+      "ok": true,
+      "ms": 4990
+    },
+    {
+      "name": "09 管理员指标接口（真实远程 D1 数据）",
+      "ok": true,
+      "ms": 1175
+    }
+  ]
+}

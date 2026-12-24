@@ -7,6 +7,12 @@
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.cloudflare-*.json
+.cloudflare-secrets/
+backups/
 *.pem
 *.key
 
@@ -22,6 +28,8 @@ data/
 
 # ---------- 依赖与构建缓存 ----------
 node_modules/
+.wrangler/
+.wrangler-dry/
 dist/
 build/
 .cache/

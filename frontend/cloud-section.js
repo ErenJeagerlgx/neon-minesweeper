@@ -1,0 +1,895 @@
+/* ============================================================
+   独立账号登录（Cloudflare Workers + D1）& 云端战绩同步
+   ============================================================ */
+const CLOUD_LS_GUEST_HISTORY = 'neon-minesweeper-history-v1';
+const CLOUD_LS_LOGIN_PENDING = 'neon-minesweeper-login-pending-v1';
+const CLOUD_LS_GUEST_BEST_BACKUP = 'neon-minesweeper-guest-best-backup-v1';
+const CLOUD_LS_HISTORY_PREFIX = 'neon-minesweeper-history-v1:user:';
+const CLOUD_LS_PENDING_PREFIX = 'neon-minesweeper-pending-v1:user:';
+const CLOUD_LS_CACHE_PREFIX = 'neon-minesweeper-cloud-cache-v1:';
+const CLOUD_TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const CLOUD_USER_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".92"/><path d="M4.5 20c.8-4.2 3.7-6.5 7.5-6.5s6.7 2.3 7.5 6.5" fill="currentColor" opacity=".88"/></svg>';
+const CLOUD_FALLBACK_AVATAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1fd68a"/><stop offset="1" stop-color="#36e7ff"/></linearGradient></defs><rect width="96" height="96" rx="48" fill="#071126"/><circle cx="48" cy="48" r="40" fill="url(#g)" opacity=".26"/><circle cx="48" cy="36" r="15" fill="#dffbff"/><path d="M20 80c3-16 14-25 28-25s25 9 28 25" fill="#dffbff"/></svg>');
+const CLOUD_ALL_CONFIG_KEYS = (() => {
+  const out = [];
+  for (const mode of ['normal', 'skill']) for (const d of DIFF_ORDER) for (const z of SIZE_ORDER) out.push({ mode, difficulty: d, size: z, key: mode + ':' + d + ':' + z });
+  return out;
+})();
+const CLOUD_ERROR_TEXT = {
+  invalid_credentials: ['用户名或密码错误', 'Incorrect username or password'],
+  too_many_attempts: ['尝试次数过多，请稍后再试', 'Too many attempts. Please try again later.'],
+  registration_rate_limited: ['该网络注册次数已达上限，请稍后再试', 'Registration limit reached for this network. Please try again later.'],
+  registration_closed: ['公开注册已暂时关闭，已有账号仍可正常登录', 'Public registration is temporarily closed. Existing accounts can still sign in.'],
+  turnstile_failed: ['人机验证未通过，请重新验证后再试', 'Verification failed. Please verify again.'],
+  turnstile_unavailable: ['人机验证服务暂时不可用，请稍后重试', 'Verification service is temporarily unavailable. Please try again later.'],
+  username_taken: ['该用户名已被使用，请换一个', 'That username is already taken.'],
+  invalid_username: ['用户名需为 3–24 位字母、数字或下划线', 'Username must be 3–24 letters, numbers or underscores.'],
+  invalid_password: ['密码长度需为 8–128 位', 'Password must be 8–128 characters.'],
+  unauthorized: ['请先登录', 'Please sign in first'],
+  invalid_request: ['请求格式错误', 'Invalid request'],
+  invalid_record: ['战绩数据不合法', 'Invalid match record'],
+  payload_too_large: ['请求内容过大', 'Request body is too large'],
+  too_many_records: ['单次同步记录过多', 'Too many records in one sync'],
+  invalid_json: ['请求格式错误', 'Invalid request format'],
+  invalid_json_object: ['请求格式错误', 'Invalid request format'],
+  bad_origin: ['请求来源校验失败，请刷新页面重试', 'Request origin check failed. Refresh the page and try again.'],
+  unsupported_media_type: ['请求格式错误', 'Unsupported request format'],
+  not_found: ['接口不存在', 'Endpoint not found'],
+  internal_error: ['服务器暂时不可用，请稍后重试', 'Server error. Please try again later.'],
+  network_error: ['网络异常，请检查连接后重试', 'Network error. Please check your connection and try again.'],
+  sync_failed: ['同步失败', 'Sync failed'],
+  guest_sync_failed: ['游客战绩合并失败', 'Guest record merge failed'],
+  bad_response: ['服务器返回了无法识别的内容', 'Invalid server response'],
+  'Failed to fetch': ['网络异常，请检查连接后重试', 'Network error. Please check your connection and try again.'],
+  'Load failed': ['网络异常，请检查连接后重试', 'Network error. Please check your connection and try again.'],
+  'NetworkError when attempting to fetch resource.': ['网络异常，请检查连接后重试', 'Network error. Please check your connection and try again.']
+};
+
+const Cloud = {
+  protocolOk: (location.protocol === 'http:' || location.protocol === 'https:'),
+  apiBase: (() => {
+    try {
+      if (typeof window.NEON_API_BASE === 'string') return window.NEON_API_BASE;
+      const meta = document.querySelector('meta[name="neon-api-base"]');
+      return meta ? String(meta.getAttribute('content') || '') : '';
+    } catch (err) { return ''; }
+  })(),
+  available: false,
+  ready: false,
+  user: null,
+  config: {
+    provider: 'cloudflare-workers-d1', storage: 'd1',
+    registrationEnabled: true, registrationClosedReason: '',
+    turnstileSiteKey: '', wechatConfigured: false, demoLogin: false
+  },
+  bests: {},
+  records: [],
+  totals: { games: 0, wins: 0, losses: 0, bestCount: 0 },
+  syncState: 'local',
+  syncError: '',
+  syncing: false,
+  syncPromise: null,
+  dirty: false,
+  initialized: false,
+  authMode: 'login',
+  authBusy: false,
+  authError: '',
+  turnstileWidgetId: null,
+  turnstileToken: '',
+  turnstileLoading: false,
+  turnstileLang: '',
+  turnstileError: '',
+  turnstileScriptPromise: null
+};
+
+function cloudParseJson(key, fallback) {
+  const raw = safeGet(key);
+  if (raw == null || raw === '') return fallback;
+  try { const v = JSON.parse(raw); return v == null ? fallback : v; } catch (err) { return fallback; }
+}
+function cloudReadGuestHistory() {
+  const arr = cloudParseJson(CLOUD_LS_GUEST_HISTORY, []);
+  return Array.isArray(arr) ? arr.filter((r) => r && typeof r === 'object' && r.id) : [];
+}
+function cloudWriteGuestHistory(items) {
+  safeSet(CLOUD_LS_GUEST_HISTORY, JSON.stringify((items || []).slice(0, 120)));
+}
+function cloudPendingKey(uid) { return CLOUD_LS_PENDING_PREFIX + uid; }
+function cloudReadPending(uid) {
+  if (!uid) return [];
+  const arr = cloudParseJson(cloudPendingKey(uid), []);
+  return Array.isArray(arr) ? arr.filter((r) => r && typeof r === 'object' && r.id) : [];
+}
+function cloudWritePending(uid, items) {
+  if (!uid) return;
+  safeSet(cloudPendingKey(uid), JSON.stringify((items || []).slice(0, 300)));
+}
+function cloudCacheKey(uid) { return CLOUD_LS_CACHE_PREFIX + uid; }
+function cloudSaveCache() {
+  if (!Cloud.user) return;
+  try {
+    const cache = {};
+    if (Cloud.user && typeof Cloud.user === 'object') cache.profile = Cloud.user;
+    safeSet(cloudCacheKey(Cloud.user.id), JSON.stringify({
+      profile: Cloud.user, bests: Cloud.bests, records: Cloud.records.slice(0, 120),
+      totals: Cloud.totals, cachedAt: Date.now()
+    }));
+  } catch (err) { /* ignore quota errors */ }
+}
+function cloudCollectLocalBests() {
+  const out = {};
+  for (const item of CLOUD_ALL_CONFIG_KEYS) {
+    const raw = safeGet('neon-minesweeper-best-v1:' + item.key);
+    if (raw != null && raw !== '') {
+      const n = Number(raw);
+      if (Number.isFinite(n) && n >= 0) out[item.key] = Math.round(n);
+    }
+  }
+  return out;
+}
+function cloudApplyBestsSnapshot(bests) {
+  bests = bests && typeof bests === 'object' ? bests : {};
+  for (const item of CLOUD_ALL_CONFIG_KEYS) {
+    const storageKey = 'neon-minesweeper-best-v1:' + item.key;
+    const val = bests[item.key];
+    if (val == null || !Number.isFinite(Number(val)) || Number(val) < 0) { safeRemove(storageKey); }
+    else { safeSet(storageKey, String(Math.round(Number(val)))); }
+  }
+  bestCache.clear();
+  if (el && el.bestTime) updateConfigUI();
+}
+function cloudBackupGuestBests() {
+  const bests = cloudCollectLocalBests();
+  safeSet(CLOUD_LS_GUEST_BEST_BACKUP, JSON.stringify(bests));
+  return bests;
+}
+function cloudReadGuestBackup() {
+  const b = cloudParseJson(CLOUD_LS_GUEST_BEST_BACKUP, {});
+  return (b && typeof b === 'object' && !Array.isArray(b)) ? b : {};
+}
+function cloudPrepareLogin() {
+  cloudBackupGuestBests();
+  safeSet(CLOUD_LS_LOGIN_PENDING, '1');
+}
+function displayNickname(user) {
+  if (!user) return T('玩家', 'Player');
+  return String(user.username || user.nickname || '').trim() || T('玩家', 'Player');
+}
+function cloudErrorText(msg) {
+  const key = String(msg == null ? '' : msg);
+  const pair = CLOUD_ERROR_TEXT[key];
+  if (pair) return LANG === 'en' ? pair[1] : pair[0];
+  if (!key) return LANG === 'en' ? 'Network error' : '网络异常';
+  if (LANG === 'en') return /[\u4e00-\u9fff]/.test(key) ? 'Request failed' : key;
+  return key;
+}
+function cloudApiUrl(path) {
+  const base = String(Cloud.apiBase || '').replace(/\/+$/, '');
+  return base + path;
+}
+async function cloudApi(path, opts) {
+  opts = opts || {};
+  const init = {
+    method: opts.method || 'GET',
+    credentials: 'include',
+    headers: {
+      'Accept': 'application/json',
+      'X-Neon-Requested-With': 'neon-minesweeper'
+    }
+  };
+  if (opts.body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(opts.body);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => { try { controller.abort(); } catch (err) {} }, opts.timeout || 15000);
+  init.signal = controller.signal;
+  try {
+    const res = await fetch(cloudApiUrl(path), init);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    let data = null;
+    if (ct.includes('application/json')) data = await res.json();
+    else {
+      const text = await res.text();
+      try { data = JSON.parse(text); } catch (err) { data = { ok: false, error: 'bad_response' }; }
+    }
+    if (!res.ok || !data || data.ok === false) {
+      const err = new Error((data && (data.error || data.message)) || ('http_' + res.status));
+      err.status = res.status;
+      err.code = data && data.error;
+      err.retryAfter = Number((data && data.retryAfter) || res.headers.get('retry-after') || 0) || 0;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function cloudMakeRecord(result) {
+  let id = '';
+  try { if (window.crypto && typeof window.crypto.randomUUID === 'function') id = window.crypto.randomUUID(); } catch (err) {}
+  if (!id) id = 'r-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  const skills = S.mode === 'skill' ? {
+    boomTier: boomTierInfo().label,
+    boomUsed: S.stats.boomUsed, boomMines: S.stats.boomMines,
+    sweepUsed: S.stats.sweepUsed, sweepMines: S.stats.sweepMines,
+    guessUsed: S.stats.guessUsed, guessMines: S.stats.guessMines,
+    immortalUsed: S.stats.immortalUsed, immortalSaves: S.stats.immortalSaves,
+    reviveUsed: S.stats.reviveUsed
+  } : null;
+  return {
+    id: id,
+    mode: S.mode, difficulty: S.difficulty, size: S.size,
+    result: result, elapsedSec: Math.max(0, Math.round(S.elapsed || 0)),
+    playedAt: new Date().toISOString(),
+    rows: S.rows, cols: S.cols, mines: S.totalMines,
+    skills: skills
+  };
+}
+function recordFinishedGame(result) {
+  if (S.recorded) return null;
+  if (result !== 'won' && result !== 'lost') return null;
+  S.recorded = true;
+  const rec = cloudMakeRecord(result);
+  if (Cloud.user) {
+    Cloud.records.unshift(rec);
+    Cloud.records = cloudMergeRecords(Cloud.records, []).slice(0, 200);
+    Cloud.totals = cloudTotalsWithOptimistic(Cloud.totals, rec);
+    if (result === 'won') {
+      const k = rec.mode + ':' + rec.difficulty + ':' + rec.size;
+      if (Cloud.bests[k] == null || rec.elapsedSec < Cloud.bests[k]) Cloud.bests[k] = rec.elapsedSec;
+      Cloud.totals.bestCount = Object.keys(Cloud.bests).length;
+    }
+    cloudSaveCache();
+    const list = cloudReadPending(Cloud.user.id);
+    list.unshift(rec);
+    cloudWritePending(Cloud.user.id, list);
+    renderCloudUI();
+    cloudScheduleSync();
+  } else {
+    const hist = cloudReadGuestHistory();
+    hist.unshift(rec);
+    cloudWriteGuestHistory(hist);
+    if (safeGet(CLOUD_LS_LOGIN_PENDING) === '1') cloudBackupGuestBests();
+    renderCloudUI();
+  }
+  return rec;
+}
+function cloudTotalsWithOptimistic(base, rec) {
+  const t = Object.assign({ games: 0, wins: 0, losses: 0, bestCount: 0 }, base || {});
+  t.games = Number(t.games || 0) + 1;
+  if (rec.result === 'won') t.wins = Number(t.wins || 0) + 1;
+  else t.losses = Number(t.losses || 0) + 1;
+  return t;
+}
+function cloudMergeRecords(primary, secondary) {
+  const map = new Map();
+  for (const r of (Array.isArray(secondary) ? secondary : [])) {
+    if (r && r.id) map.set(r.id, r);
+  }
+  for (const r of (Array.isArray(primary) ? primary : [])) {
+    if (r && r.id) map.set(r.id, r);
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    const ta = Date.parse(a.playedAt || '') || 0, tb = Date.parse(b.playedAt || '') || 0;
+    return tb - ta;
+  });
+}
+function cloudApplySnapshot(snapshot, opts) {
+  opts = opts || {};
+  if (!snapshot) return;
+  if (snapshot.user) Cloud.user = snapshot.user;
+  if (snapshot.cloud) Cloud.config = Object.assign({}, Cloud.config, snapshot.cloud);
+  const serverRecords = Array.isArray(snapshot.records) ? snapshot.records : [];
+  const keep = Array.isArray(opts.keepPendingRecords) ? opts.keepPendingRecords : [];
+  const serverIds = new Set(serverRecords.map((r) => r.id));
+  const extra = keep.filter((r) => r && r.id && !serverIds.has(r.id));
+  Cloud.bests = Object.assign({}, snapshot.bests || {});
+  Cloud.records = cloudMergeRecords(extra, serverRecords).slice(0, 200);
+  Cloud.totals = Object.assign({ games: 0, wins: 0, losses: 0, bestCount: 0 }, snapshot.totals || {});
+  if (extra.length) {
+    for (const r of extra) {
+      Cloud.totals.games = Number(Cloud.totals.games || 0) + 1;
+      if (r.result === 'won') Cloud.totals.wins = Number(Cloud.totals.wins || 0) + 1;
+      else Cloud.totals.losses = Number(Cloud.totals.losses || 0) + 1;
+    }
+  }
+  Cloud.totals.bestCount = Object.keys(Cloud.bests).length;
+  cloudApplyBestsSnapshot(Cloud.bests);
+  cloudSaveCache();
+  renderCloudUI();
+}
+async function cloudAdoptAuthenticated(state, opts) {
+  opts = opts || {};
+  const fresh = !!opts.fresh;
+  Cloud.user = state.user;
+  Cloud.config = Object.assign({}, Cloud.config, state.cloud || {});
+  let snapshot = state;
+  const guestHistory = cloudReadGuestHistory();
+  const shouldMergeGuest = fresh || guestHistory.length > 0;
+  let mergeFailed = false;
+  if (shouldMergeGuest) {
+    const pending = cloudReadPending(Cloud.user.id);
+    const payloadRecords = cloudMergeRecords(guestHistory.concat(pending), []);
+    if (payloadRecords.length) {
+      Cloud.syncState = 'syncing'; Cloud.syncError = ''; renderCloudUI();
+      try {
+        // 游客合并：服务端只接受合法战绩记录并幂等去重，最佳成绩由服务端计算（客户端 bests 不再上送）
+        const synced = await cloudApi('/api/scores/merge', { method: 'POST', body: { records: payloadRecords }, timeout: 25000 });
+        snapshot = synced;
+        cloudWriteGuestHistory([]);
+        cloudWritePending(Cloud.user.id, []);
+        safeRemove(CLOUD_LS_LOGIN_PENDING);
+      } catch (err) {
+        mergeFailed = true;
+        Cloud.syncState = 'error';
+        Cloud.syncError = (err && (err.code || err.message)) || 'guest_sync_failed';
+        if (payloadRecords.length) cloudWritePending(Cloud.user.id, payloadRecords);
+        if (fresh) safeSet(CLOUD_LS_LOGIN_PENDING, '1');
+      }
+    } else {
+      if (fresh) safeRemove(CLOUD_LS_LOGIN_PENDING);
+    }
+  } else if (fresh) {
+    safeRemove(CLOUD_LS_LOGIN_PENDING);
+  }
+  Cloud.user = snapshot.user || Cloud.user;
+  Cloud.config = Object.assign({}, Cloud.config, snapshot.cloud || {});
+  Cloud.syncState = mergeFailed ? 'error' : 'synced';
+  Cloud.syncError = mergeFailed ? Cloud.syncError : '';
+  cloudApplySnapshot(snapshot);
+  renderCloudUI();
+  if (!mergeFailed) await cloudScheduleSync();
+  else if (cloudReadPending(Cloud.user.id).length) cloudScheduleSync();
+  if (fresh && !mergeFailed) showToast(BI('登录成功，战绩已同步云端', 'Signed in · records synced to the cloud'), 'success', 2600);
+  else if (fresh && mergeFailed) showToast(BI('已登录，本地战绩将在恢复连接后自动同步', 'Signed in. Local records will sync automatically when the connection returns.'), 'warn', 2800);
+}
+async function cloudInit() {
+  if (Cloud.initialized) return Cloud.initPromise || Promise.resolve();
+  Cloud.initialized = true;
+  cloudBindUI();
+  if (!Cloud.protocolOk) {
+    Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local';
+    renderCloudUI();
+    return;
+  }
+  Cloud.initPromise = (async () => {
+    try {
+      const state = await cloudApi('/api/state');
+      Cloud.available = true; Cloud.ready = true;
+      Cloud.config = Object.assign({}, Cloud.config, state.cloud || {});
+      if (state.authenticated && state.user) {
+        const fresh = safeGet(CLOUD_LS_LOGIN_PENDING) === '1';
+        await cloudAdoptAuthenticated(state, { fresh: fresh });
+      } else {
+        safeRemove(CLOUD_LS_LOGIN_PENDING);
+        Cloud.user = null; Cloud.records = []; Cloud.bests = {};
+        Cloud.totals = { games: 0, wins: 0, losses: 0, bestCount: 0 };
+        Cloud.syncState = 'local'; Cloud.syncError = '';
+        renderCloudUI();
+      }
+    } catch (err) {
+      Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local';
+      Cloud.syncError = (err && (err.code || err.message)) || 'cloud_unavailable';
+      renderCloudUI();
+    }
+    if (el.accountModal && !el.accountModal.classList.contains('hidden') && !Cloud.user && Cloud.authMode === 'register') {
+      cloudEnsureTurnstile();
+    }
+  })();
+  return Cloud.initPromise;
+}
+async function cloudScheduleSync() {
+  if (!Cloud.user) return;
+  if (Cloud.syncPromise) { Cloud.dirty = true; return Cloud.syncPromise; }
+  const uid = Cloud.user.id;
+  Cloud.syncPromise = (async () => {
+    let guard = 0;
+    let failed = false;
+    do {
+      Cloud.dirty = false;
+      const pending = cloudReadPending(uid);
+      if (!pending.length) break;
+      const batch = pending.slice(0, 200);
+      Cloud.syncing = true; Cloud.syncState = 'syncing'; Cloud.syncError = ''; renderCloudUI();
+      try {
+        const data = await cloudApi('/api/scores/sync', { method: 'POST', body: { records: batch }, timeout: 20000 });
+        const sent = new Set(batch.map((r) => r.id));
+        const remain = cloudReadPending(uid).filter((r) => !sent.has(r.id));
+        cloudWritePending(uid, remain);
+        Cloud.user = data.user || Cloud.user;
+        Cloud.config = Object.assign({}, Cloud.config, data.cloud || {});
+        Cloud.syncing = false;
+        cloudApplySnapshot(data, { keepPendingRecords: remain });
+      } catch (err) {
+        failed = true;
+        Cloud.syncing = false;
+        Cloud.syncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'error';
+        Cloud.syncError = (err && (err.code || err.message)) || 'sync_failed';
+        renderCloudUI();
+        break;
+      }
+    } while ((Cloud.dirty || cloudReadPending(uid).length > 0) && guard++ < 6);
+    Cloud.syncing = false;
+    if (!failed && Cloud.syncState === 'syncing') Cloud.syncState = 'synced';
+    renderCloudUI();
+  })();
+  try { await Cloud.syncPromise; } finally { Cloud.syncPromise = null; }
+}
+async function cloudManualSync() {
+  if (!Cloud.user) { cloudOpenAccountModal(); return; }
+  if (Cloud.syncState === 'syncing') return;
+  Cloud.syncState = 'syncing'; Cloud.syncError = ''; renderCloudUI();
+  try {
+    await cloudScheduleSync();
+    if (cloudReadPending(Cloud.user.id).length) throw new Error(Cloud.syncError || 'sync_failed');
+    const state = await cloudApi('/api/state');
+    Cloud.syncState = 'synced'; Cloud.syncError = '';
+    cloudApplySnapshot(state);
+    showToast(BI('战绩已同步云端', 'Records synced to the cloud'), 'success', 2000);
+  } catch (err) {
+    Cloud.syncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'error';
+    Cloud.syncError = (err && (err.code || err.message)) || 'sync_failed';
+    renderCloudUI();
+    showToast(BI('同步失败，请稍后重试', 'Sync failed. Please try again later.'), 'danger', 2400);
+  }
+}
+
+/* ---------- 登录 / 注册 / 退出 ---------- */
+function cloudResetTurnstile() {
+  Cloud.turnstileToken = '';
+  Cloud.turnstileError = '';
+  if (Cloud.turnstileWidgetId != null && window.turnstile && typeof window.turnstile.reset === 'function') {
+    try { window.turnstile.reset(Cloud.turnstileWidgetId); } catch (err) {}
+  }
+}
+function cloudLoadTurnstileScript() {
+  if (window.turnstile) return Promise.resolve(true);
+  if (Cloud.turnstileScriptPromise) return Cloud.turnstileScriptPromise;
+  Cloud.turnstileScriptPromise = new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = CLOUD_TURNSTILE_SRC;
+    s.async = true; s.defer = true;
+    s.onload = () => resolve(!!window.turnstile);
+    s.onerror = () => { Cloud.turnstileScriptPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return Cloud.turnstileScriptPromise;
+}
+async function cloudEnsureTurnstile() {
+  if (Cloud.user || Cloud.authMode !== 'register') return;
+  if (!Cloud.available) { renderAccountModal(); return; }
+  if (Cloud.config.registrationEnabled === false) { renderAccountModal(); return; }
+  const sitekey = String(Cloud.config.turnstileSiteKey || '').trim();
+  if (!sitekey) {
+    Cloud.turnstileError = T('服务端未配置人机验证，暂时无法注册', 'Verification is not configured; registration is unavailable.');
+    renderAccountModal();
+    return;
+  }
+  const desiredLang = LANG === 'en' ? 'en' : 'zh-cn';
+  if (Cloud.turnstileWidgetId != null) {
+    if (Cloud.turnstileLang === desiredLang) { renderAccountModal(); return; }
+    if (window.turnstile && typeof window.turnstile.remove === 'function') {
+      try { window.turnstile.remove(Cloud.turnstileWidgetId); } catch (err) {}
+    }
+    Cloud.turnstileWidgetId = null; Cloud.turnstileToken = ''; Cloud.turnstileLang = '';
+  }
+  if (Cloud.turnstileLoading) return;
+  Cloud.turnstileLoading = true; Cloud.turnstileError = ''; renderAccountModal();
+  const loaded = await cloudLoadTurnstileScript();
+  Cloud.turnstileLoading = false;
+  if (!loaded || !window.turnstile) {
+    Cloud.turnstileError = T('人机验证加载失败，请检查网络或刷新页面重试', 'Verification failed to load. Check your connection and refresh.');
+    renderAccountModal();
+    return;
+  }
+  if (Cloud.user || Cloud.authMode !== 'register' || !el.turnstileWidget) { renderAccountModal(); return; }
+  try {
+    if (Cloud.turnstileWidgetId != null && typeof window.turnstile.remove === 'function') {
+      try { window.turnstile.remove(Cloud.turnstileWidgetId); } catch (err) {}
+      Cloud.turnstileWidgetId = null;
+    }
+    el.turnstileWidget.innerHTML = '';
+    Cloud.turnstileWidgetId = window.turnstile.render(el.turnstileWidget, {
+      sitekey: sitekey,
+      action: 'register',
+      theme: 'dark',
+      language: desiredLang,
+      callback: (token) => { Cloud.turnstileToken = String(token || ''); Cloud.turnstileError = ''; if (Cloud.authError === T('请先完成人机验证', 'Please complete the verification first.')) Cloud.authError = ''; renderAccountModal(); },
+      'expired-callback': () => { Cloud.turnstileToken = ''; Cloud.turnstileError = T('人机验证已过期，请重新验证', 'Verification expired. Please verify again.'); renderAccountModal(); },
+      'error-callback': () => { Cloud.turnstileToken = ''; Cloud.turnstileError = T('人机验证出现错误，请重试', 'Verification error. Please try again.'); renderAccountModal(); },
+      'timeout-callback': () => { Cloud.turnstileToken = ''; Cloud.turnstileError = T('人机验证超时，请重试', 'Verification timed out. Please try again.'); renderAccountModal(); }
+    });
+    Cloud.turnstileLang = desiredLang;
+    Cloud.turnstileError = '';
+  } catch (err) {
+    Cloud.turnstileWidgetId = null;
+    Cloud.turnstileError = T('人机验证初始化失败，请刷新页面重试', 'Verification failed to initialize. Please refresh the page.');
+  }
+  renderAccountModal();
+}
+function cloudSetAuthMode(mode) {
+  if (Cloud.authBusy) return;
+  Cloud.authMode = mode === 'register' ? 'register' : 'login';
+  Cloud.authError = '';
+  renderAccountModal();
+  if (Cloud.authMode === 'register') cloudEnsureTurnstile();
+  else if (el.loginUsername) { try { el.loginUsername.focus({ preventScroll: true }); } catch (err) {} }
+}
+async function cloudSubmitLogin(event) {
+  if (event) event.preventDefault();
+  if (Cloud.authBusy) return;
+  if (!Cloud.available) { Cloud.authError = T('账号服务暂时不可用，请稍后重试', 'Account service is temporarily unavailable.'); renderAccountModal(); return; }
+  const username = (el.loginUsername && el.loginUsername.value || '').trim();
+  const password = el.loginPassword && el.loginPassword.value || '';
+  Cloud.authError = '';
+  if (!username || !password) {
+    Cloud.authError = T('请输入用户名和密码', 'Enter your username and password.');
+    renderAccountModal();
+    return;
+  }
+  Cloud.authBusy = true; renderAccountModal();
+  try {
+    const state = await cloudApi('/api/auth/login', { method: 'POST', body: { username: username, password: password }, timeout: 15000 });
+    cloudPrepareLogin();
+    Cloud.authBusy = false; Cloud.authError = '';
+    if (el.loginPassword) el.loginPassword.value = '';
+    await cloudAdoptAuthenticated(state, { fresh: true });
+    cloudCloseAccountModal();
+  } catch (err) {
+    Cloud.authBusy = false;
+    Cloud.authError = cloudErrorText((err && (err.code || err.message)) || 'login_failed');
+    renderAccountModal();
+  }
+}
+async function cloudSubmitRegister(event) {
+  if (event) event.preventDefault();
+  if (Cloud.authBusy) return;
+  if (!Cloud.available) { Cloud.authError = T('账号服务暂时不可用，请稍后重试', 'Account service is temporarily unavailable.'); renderAccountModal(); return; }
+  const username = (el.registerUsername && el.registerUsername.value || '').trim();
+  const password = el.registerPassword && el.registerPassword.value || '';
+  const password2 = el.registerPassword2 && el.registerPassword2.value || '';
+  Cloud.authError = '';
+  if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) {
+    Cloud.authError = T('用户名需为 3–24 位字母、数字或下划线', 'Username must be 3–24 letters, numbers or underscores.');
+    renderAccountModal(); return;
+  }
+  if (password.length < 8 || password.length > 128) {
+    Cloud.authError = T('密码长度需为 8–128 位', 'Password must be 8–128 characters.');
+    renderAccountModal(); return;
+  }
+  if (password !== password2) {
+    Cloud.authError = T('两次输入的密码不一致', 'The two passwords do not match.');
+    renderAccountModal(); return;
+  }
+  if (!Cloud.turnstileToken) {
+    Cloud.authError = T('请先完成人机验证', 'Please complete the verification first.');
+    renderAccountModal(); return;
+  }
+  Cloud.authBusy = true; renderAccountModal();
+  try {
+    const state = await cloudApi('/api/auth/register', {
+      method: 'POST',
+      body: { username: username, password: password, turnstileToken: Cloud.turnstileToken },
+      timeout: 20000
+    });
+    cloudPrepareLogin();
+    Cloud.authBusy = false; Cloud.authError = '';
+    if (el.registerPassword) el.registerPassword.value = '';
+    if (el.registerPassword2) el.registerPassword2.value = '';
+    cloudResetTurnstile();
+    await cloudAdoptAuthenticated(state, { fresh: true });
+    cloudCloseAccountModal();
+  } catch (err) {
+    Cloud.authBusy = false;
+    Cloud.authError = cloudErrorText((err && (err.code || err.message)) || 'register_failed');
+    cloudResetTurnstile();
+    renderAccountModal();
+  }
+}
+async function cloudLogout() {
+  try { await cloudApi('/api/auth/logout', { method: 'POST', body: {}, timeout: 10000 }); }
+  catch (err) { /* 本地仍退出，避免卡在已登录界面 */ }
+  Cloud.user = null; Cloud.records = []; Cloud.bests = {};
+  Cloud.totals = { games: 0, wins: 0, losses: 0, bestCount: 0 };
+  Cloud.syncState = 'local'; Cloud.syncError = ''; Cloud.syncing = false; Cloud.syncPromise = null; Cloud.dirty = false;
+  Cloud.authMode = 'login'; Cloud.authBusy = false; Cloud.authError = '';
+  cloudResetTurnstile();
+  safeRemove(CLOUD_LS_LOGIN_PENDING);
+  const backup = cloudReadGuestBackup();
+  cloudApplyBestsSnapshot(backup);
+  renderCloudUI();
+  showToast(BI('已退出登录，本地记录仍保存在此设备', 'Signed out. Local records are still saved on this device.'), 'info', 2400);
+}
+
+/* ---------- UI 渲染 ---------- */
+function cloudSyncStatus() {
+  if (!Cloud.user) return { cls: '', text: T('本地模式', 'Local Mode') };
+  if (Cloud.syncState === 'syncing') return { cls: 'syncing', text: T('同步中…', 'Syncing…') };
+  if (Cloud.syncState === 'error' || Cloud.syncState === 'offline') return { cls: 'error', text: (Cloud.syncState === 'offline' ? T('离线', 'Offline') : T('同步失败', 'Sync Failed')) };
+  return { cls: '', text: T('已同步', 'Synced') };
+}
+function renderCloudUI() {
+  if (!el || !el.accountBtn) return;
+  const st = cloudSyncStatus();
+  let dataState = 'local';
+  let name = T('登录 / 注册', 'Sign In / Register');
+  let sub = T('云端同步战绩', 'Cloud record sync');
+  if (Cloud.user) {
+    dataState = st.cls === 'syncing' ? 'syncing' : (st.cls === 'error' ? 'error' : 'online');
+    name = displayNickname(Cloud.user);
+    sub = st.text;
+    if (el.accountAvatar) el.accountAvatar.innerHTML = CLOUD_USER_SVG;
+    if (el.accountBadge) el.accountBadge.classList.remove('hidden');
+  } else {
+    if (el.accountAvatar) el.accountAvatar.innerHTML = CLOUD_USER_SVG;
+    if (el.accountBadge) el.accountBadge.classList.add('hidden');
+    if (!Cloud.ready) { name = T('连接云端…', 'Connecting to cloud…'); sub = T('正在检测服务', 'Checking service'); }
+    else if (Cloud.available) {
+      name = T('登录 / 注册', 'Sign In / Register');
+      sub = Cloud.config.registrationEnabled === false ? T('云端同步战绩', 'Cloud record sync') : T('云端同步战绩', 'Cloud record sync');
+    } else {
+      dataState = 'local'; name = T('账号服务不可用', 'Account Service Unavailable'); sub = T('请稍后重试', 'Please try again later');
+    }
+  }
+  el.accountBtn.dataset.state = dataState;
+  el.accountBtn.classList.toggle('online', !!Cloud.user);
+  if (el.accountName) el.accountName.textContent = name;
+  if (el.accountSub) el.accountSub.textContent = sub;
+  el.accountBtn.title = Cloud.user
+    ? T('已登录：' + name + ' · 点击管理账号与云同步', 'Signed in: ' + name + ' · Click to manage account and cloud sync')
+    : T('登录或注册账号 · 云端同步战绩', 'Sign in or register · Cloud record sync');
+  if (el.accountModal && !el.accountModal.classList.contains('hidden')) renderAccountModal();
+  if (el.recordsModal && !el.recordsModal.classList.contains('hidden')) renderRecordsModal();
+}
+function cloudStatsHtml(t, rate) {
+  const labels = LANG === 'en'
+    ? ['Total Games', 'Wins', 'Win Rate', 'Bests']
+    : ['总对局', '胜利', '胜率', '最佳项'];
+  return '<div class="cloud-stat"><span>' + labels[0] + '</span><strong>' + esc(t.games || 0) + '</strong></div>' +
+    '<div class="cloud-stat"><span>' + labels[1] + '</span><strong>' + esc(t.wins || 0) + '</strong></div>' +
+    '<div class="cloud-stat"><span>' + labels[2] + '</span><strong>' + esc(rate) + '%</strong></div>' +
+    '<div class="cloud-stat"><span>' + labels[3] + '</span><strong>' + esc(t.bestCount || 0) + '</strong></div>';
+}
+function renderAccountModal() {
+  if (!el || !el.accountModal) return;
+  const loggedIn = !!Cloud.user;
+  el.authLoggedOut.classList.toggle('hidden', loggedIn);
+  el.authLoggedIn.classList.toggle('hidden', !loggedIn);
+  el.accountTitle.textContent = loggedIn ? T('账号与云同步', 'Account & Cloud Sync') : T('账号登录 / 注册', 'Sign In / Register');
+
+  if (loggedIn) {
+    el.authLead.textContent = T(
+      '已登录独立账号。每局结算后自动上传到 Cloudflare D1 云端，退出后再次登录会恢复最佳成绩与最近对局。',
+      'Signed in with an independent account. Each finished round uploads automatically to Cloudflare D1; signing in again restores your best times and recent matches.'
+    );
+    const st = cloudSyncStatus();
+    el.profileName.textContent = displayNickname(Cloud.user);
+    el.profileMeta.textContent = T('独立账号 · 战绩自动保存到云端', 'Independent account · Records saved to the cloud automatically');
+    el.profileAvatar.src = CLOUD_FALLBACK_AVATAR;
+    el.profileAvatar.alt = T('玩家头像', 'Player avatar');
+    el.syncStatusPill.className = 'sync-pill' + (st.cls ? ' ' + st.cls : '');
+    el.syncStatusPill.textContent = st.text;
+    const t = Cloud.totals || {};
+    const rate = t.games ? Math.round((t.wins || 0) * 100 / t.games) : 0;
+    el.cloudStats.innerHTML = cloudStatsHtml(t, rate);
+    el.cloudSyncNote.className = 'cloud-sync-note' + ((st.cls === 'error') ? ' error' : '');
+    if (st.cls === 'error') {
+      el.cloudSyncNote.textContent = T(
+        '同步暂时失败：' + cloudErrorText(Cloud.syncError || 'sync_failed') + '。记录已保存在本机队列，稍后会自动重试。',
+        'Sync failed temporarily: ' + cloudErrorText(Cloud.syncError || 'sync_failed') + '. Records are saved in the local queue and will retry automatically.'
+      );
+    } else if (st.cls === 'syncing') {
+      el.cloudSyncNote.textContent = T('正在把本机记录同步到云端…', 'Syncing local records to the cloud…');
+    } else {
+      el.cloudSyncNote.textContent = T(
+        '记录已保存至云端 · 最近同步 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+        'Synced to the cloud · Last sync ' + new Date().toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit' })
+      );
+    }
+    el.syncNowBtn.disabled = st.cls === 'syncing';
+    return;
+  }
+
+  el.authLead.textContent = T(
+    '使用独立账号登录，战绩自动保存到 Cloudflare D1 云端；跨设备登录同一账号即可同步。',
+    'Sign in with your account. Records are stored in Cloudflare D1 and sync across devices.'
+  );
+  const registerMode = Cloud.authMode === 'register';
+  el.authTabLogin.textContent = T('登录', 'Sign In');
+  el.authTabRegister.textContent = T('注册', 'Register');
+  el.authTabLogin.classList.toggle('active', !registerMode);
+  el.authTabRegister.classList.toggle('active', registerMode);
+  el.authTabLogin.setAttribute('aria-selected', String(!registerMode));
+  el.authTabRegister.setAttribute('aria-selected', String(registerMode));
+  el.loginForm.classList.toggle('hidden', registerMode);
+  el.registerForm.classList.toggle('hidden', !registerMode);
+
+  const regOpen = Cloud.available && Cloud.config.registrationEnabled !== false;
+  // 登录表单
+  el.loginUsernameLabel.textContent = T('用户名', 'Username');
+  el.loginPasswordLabel.textContent = T('密码', 'Password');
+  el.loginUsername.placeholder = T('3–24 位字母、数字或下划线', '3–24 letters, numbers or underscores');
+  el.loginPassword.placeholder = T('输入密码', 'Enter password');
+  el.loginSubmit.textContent = Cloud.authBusy ? T('正在登录…', 'Signing in…') : T('登录账号', 'Sign In');
+  el.loginSubmit.disabled = !Cloud.available || Cloud.authBusy;
+  el.loginError.textContent = registerMode ? '' : (Cloud.authError || '');
+  el.loginError.classList.toggle('hidden', registerMode || !Cloud.authError);
+
+  // 注册表单
+  el.registerUsernameLabel.textContent = T('用户名', 'Username');
+  el.registerPasswordLabel.textContent = T('密码（至少 8 位）', 'Password (8+ characters)');
+  el.registerPassword2Label.textContent = T('确认密码', 'Confirm password');
+  el.registerUsername.placeholder = T('3–24 位字母、数字或下划线', '3–24 letters, numbers or underscores');
+  el.registerPassword.placeholder = T('至少 8 位，最多 128 位', '8–128 characters');
+  el.registerPassword2.placeholder = T('再次输入密码', 'Re-enter password');
+  el.registerSubmit.textContent = Cloud.authBusy ? T('正在注册…', 'Creating account…') : T('注册并登录', 'Register & Sign In');
+  el.registerClosedNote.classList.toggle('hidden', regOpen);
+  if (!regOpen) {
+    el.registerClosedNote.textContent = !Cloud.available
+      ? T('账号服务暂时不可用，请检查网络后重试。', 'Account service is temporarily unavailable. Check your connection and try again.')
+      : (Cloud.config.registrationEnabled === false
+        ? T('公开注册已暂时关闭；已有账号仍可正常登录与同步战绩。', 'Public registration is temporarily closed. Existing accounts can still sign in and sync.')
+        : '');
+  }
+  if (Cloud.turnstileLoading) {
+    el.turnstileNote.textContent = T('正在加载人机验证…', 'Loading verification…');
+    el.turnstileNote.className = 'auth-field-note';
+  } else if (Cloud.turnstileError) {
+    el.turnstileNote.textContent = Cloud.turnstileError;
+    el.turnstileNote.className = 'auth-field-note err';
+  } else if (!Cloud.config.turnstileSiteKey && Cloud.available) {
+    el.turnstileNote.textContent = T('服务端未配置人机验证，暂时无法注册。', 'Verification is not configured; registration is unavailable.');
+    el.turnstileNote.className = 'auth-field-note err';
+  } else if (Cloud.turnstileToken) {
+    el.turnstileNote.textContent = T('人机验证已通过，可以注册。', 'Verification passed. You can register now.');
+    el.turnstileNote.className = 'auth-field-note ok';
+  } else {
+    el.turnstileNote.textContent = T('注册前请完成人机验证；验证由 Cloudflare Turnstile 提供，仅在注册时加载。', 'Complete verification before registering. Powered by Cloudflare Turnstile and loaded only when registering.');
+    el.turnstileNote.className = 'auth-field-note';
+  }
+  el.registerError.textContent = registerMode ? (Cloud.authError || '') : '';
+  el.registerError.classList.toggle('hidden', !registerMode || !Cloud.authError);
+  el.registerSubmit.disabled = !regOpen || Cloud.authBusy;
+  el.authTabLogin.disabled = Cloud.authBusy;
+  el.authTabRegister.disabled = Cloud.authBusy || !Cloud.available;
+
+  el.authHint.textContent = T(
+    '账号仅用于保存扫雷战绩；本版本仅支持独立用户名 / 密码登录，不提供邮箱验证与密码找回。',
+    'Accounts are only used to save minesweeper records. This version supports username / password sign-in only; email verification and password recovery are not offered.'
+  );
+}
+function cloudFormatDate(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function cloudBestLabel(key) {
+  const [mode, diff, size] = key.split(':');
+  if (!DIFFS[diff] || !SIZES[size]) return '';
+  return T((mode === 'skill' ? '技能' : '普通') + ' · ' + DIFFS[diff].label + ' ' + SIZES[size].code, (mode === 'skill' ? 'Skill' : 'Normal') + ' · ' + DIFFS[diff].label + ' ' + SIZES[size].code);
+}
+function renderRecordsModal() {
+  if (!el || !el.recordsModal) return;
+  const loggedIn = !!Cloud.user;
+  const records = loggedIn ? (Cloud.records || []) : cloudReadGuestHistory();
+  const bests = loggedIn ? (Cloud.bests || {}) : cloudCollectLocalBests();
+  const t = loggedIn ? (Cloud.totals || {}) : (() => {
+    const wins = records.filter((r) => r.result === 'won').length;
+    return { games: records.length, wins: wins, losses: records.length - wins, bestCount: Object.keys(bests).length };
+  })();
+  const rate = t.games ? Math.round((t.wins || 0) * 100 / t.games) : 0;
+  el.recordsTitle.textContent = loggedIn ? T('我的云端战绩', 'My Cloud Records') : T('我的战绩', 'My Records');
+  el.recordsLead.textContent = loggedIn
+    ? T('已登录「' + displayNickname(Cloud.user) + '」 · 服务端共 ' + (t.games || 0) + ' 局记录，退出后重新登录仍会同步。', 'Signed in as “' + displayNickname(Cloud.user) + '” · ' + (t.games || 0) + ' ' + ((t.games || 0) === 1 ? 'game' : 'games') + ' saved on the server; signing in again after signing out syncs them back.')
+    : T('当前为本地模式，最佳成绩与最近对局保存在此浏览器；登录账号后会自动合并并同步到云端。', 'Local Mode: best times and recent matches are stored in this browser. Sign in to merge and sync them to the cloud automatically.');
+  el.recordsSummary.innerHTML = cloudStatsHtml(t, rate);
+
+  const bestItems = [];
+  for (const item of CLOUD_ALL_CONFIG_KEYS) {
+    if (bests[item.key] == null || !Number.isFinite(Number(bests[item.key]))) continue;
+    bestItems.push('<div class="best-item"><span class="bi-name">' + esc(cloudBestLabel(item.key)) + '</span><span class="bi-time">' + esc(formatTime(Number(bests[item.key]))) + '</span></div>');
+  }
+  el.recordsBests.innerHTML = bestItems.length
+    ? bestItems.join('')
+    : '<div class="records-empty" style="grid-column:1/-1">' + T('暂无最佳成绩。完成一局胜利后，成绩会出现在这里。', 'No best times yet. Win a round and your best time will appear here.') + '</div>';
+
+  const rows = records.slice(0, 100);
+  el.recordsList.innerHTML = rows.length ? rows.map((r) => {
+    const d = DIFFS[r.difficulty], z = SIZES[r.size];
+    if (!d || !z) return '';
+    const won = r.result === 'won';
+    const badge = won ? T('胜利', 'Win') : T('踩雷', 'Mine Hit');
+    const title = d.label + ' · ' + z.label + ' ' + z.code + (r.mode === 'skill' ? T(' · 技能模式', ' · Skill Mode') : T(' · 普通模式', ' · Normal Mode'));
+    const metaBits = [];
+    if (r.rows && r.cols) metaBits.push(r.cols + '×' + r.rows);
+    if (r.mines != null) metaBits.push(T(r.mines + ' 雷', r.mines + (r.mines === 1 ? ' mine' : ' mines')));
+    if (r.mode === 'skill' && r.skills) {
+      if (r.skills.boomUsed) metaBits.push(T('爆破 ' + r.skills.boomUsed + ' 次', 'Demolition ×' + r.skills.boomUsed));
+      if (r.skills.sweepUsed) metaBits.push(T('横扫 ' + r.skills.sweepUsed + ' 次', 'Sweep ×' + r.skills.sweepUsed));
+      if (r.skills.guessUsed) metaBits.push(T('无伤 ' + r.skills.guessUsed + ' 次', 'Safe Guess ×' + r.skills.guessUsed));
+      if (r.skills.immortalUsed) metaBits.push(T('不死 ' + r.skills.immortalUsed + ' 次', 'Immortal ×' + r.skills.immortalUsed));
+      if (r.skills.reviveUsed) metaBits.push(T('起死回生 ' + r.skills.reviveUsed + ' 次', 'Revive ×' + r.skills.reviveUsed));
+    }
+    return '<div class="record-item">' +
+      '<span class="record-badge' + (won ? '' : ' lost') + '">' + badge + '</span>' +
+      '<div class="record-main"><div class="record-title">' + esc(title) + '</div><div class="record-meta">' + esc(metaBits.join(' · ') || T('扫雷对局', 'Minesweeper round')) + '</div></div>' +
+      '<div class="record-time">' + esc(formatTime(r.elapsedSec || 0)) + '<span class="record-date">' + esc(cloudFormatDate(r.playedAt)) + '</span></div>' +
+    '</div>';
+  }).join('') : '<div class="records-empty">' + T('还没有对局记录。完成任意一局后，这里会显示结果、用时与配置。', 'No matches yet. Finish a round to see its result, time and setup here.') + '</div>';
+
+  const st = cloudSyncStatus();
+  if (loggedIn) {
+    if (st.cls === 'syncing') el.recordsSyncNote.textContent = T('正在同步到云端…', 'Syncing to the cloud…');
+    else if (st.cls === 'error') el.recordsSyncNote.textContent = T('同步失败：' + cloudErrorText(Cloud.syncError || 'sync_failed') + ' · 本机暂存待重试', 'Sync failed: ' + cloudErrorText(Cloud.syncError || 'sync_failed') + ' · Saved locally and will retry');
+    else el.recordsSyncNote.textContent = T('已同步云端 · 共 ' + (t.games || 0) + ' 局', 'Synced to the cloud · ' + (t.games || 0) + ' ' + ((t.games || 0) === 1 ? 'game' : 'games'));
+    el.recordsSyncBtn.textContent = T('同步云端', 'Sync to Cloud');
+  } else {
+    const guestCount = cloudReadGuestHistory().length;
+    el.recordsSyncNote.textContent = T('本地保存 · ' + guestCount + ' 局记录待同步', 'Saved locally · ' + guestCount + ' ' + (guestCount === 1 ? 'game' : 'games') + ' waiting to sync');
+    el.recordsSyncBtn.textContent = T('登录并同步', 'Sign In & Sync');
+  }
+}
+function cloudOpenAccountModal() {
+  if (!el || !el.accountModal) return;
+  if (!Cloud.user) {
+    Cloud.authMode = 'login';
+    Cloud.authError = '';
+    Cloud.authBusy = false;
+    cloudResetTurnstile();
+  }
+  el.accountModal.classList.remove('hidden');
+  syncBodyLock();
+  renderCloudUI();
+  renderAccountModal();
+  if (Cloud.user) {
+    if (el.accountClose) el.accountClose.focus({ preventScroll: true });
+  } else if (el.loginUsername) {
+    try { el.loginUsername.focus({ preventScroll: true }); } catch (err) {}
+  }
+}
+function cloudCloseAccountModal() {
+  if (!el || !el.accountModal) return;
+  el.accountModal.classList.add('hidden');
+  syncBodyLock();
+}
+function cloudOpenRecordsModal() {
+  if (!el || !el.recordsModal) return;
+  renderRecordsModal();
+  el.recordsModal.classList.remove('hidden');
+  syncBodyLock();
+  if (el.recordsClose) el.recordsClose.focus({ preventScroll: true });
+}
+function cloudCloseRecordsModal() {
+  if (!el || !el.recordsModal) return;
+  el.recordsModal.classList.add('hidden');
+  syncBodyLock();
+}
+function cloudRefreshRecords() {
+  if (!Cloud.user) return;
+  if (Cloud.syncState === 'syncing') return;
+  cloudManualSync();
+}
+function cloudBindUI() {
+  if (el.accountBtn) el.accountBtn.addEventListener('click', () => { AudioFX.click(); cloudOpenAccountModal(); });
+  if (el.recordsBtn) el.recordsBtn.addEventListener('click', () => { AudioFX.click(); cloudOpenRecordsModal(); });
+  if (el.accountClose) el.accountClose.addEventListener('click', cloudCloseAccountModal);
+  if (el.recordsClose) el.recordsClose.addEventListener('click', cloudCloseRecordsModal);
+  if (el.accountModal) el.accountModal.addEventListener('click', (e) => { if (e.target === el.accountModal) cloudCloseAccountModal(); });
+  if (el.recordsModal) el.recordsModal.addEventListener('click', (e) => { if (e.target === el.recordsModal) cloudCloseRecordsModal(); });
+  if (el.authTabLogin) el.authTabLogin.addEventListener('click', () => { AudioFX.click(); cloudSetAuthMode('login'); });
+  if (el.authTabRegister) el.authTabRegister.addEventListener('click', () => { AudioFX.click(); cloudSetAuthMode('register'); });
+  if (el.loginForm) el.loginForm.addEventListener('submit', cloudSubmitLogin);
+  if (el.registerForm) el.registerForm.addEventListener('submit', cloudSubmitRegister);
+  if (el.logoutBtn) el.logoutBtn.addEventListener('click', () => { AudioFX.click(); cloudLogout(); });
+  if (el.syncNowBtn) el.syncNowBtn.addEventListener('click', () => { AudioFX.click(); cloudManualSync(); });
+  if (el.viewRecordsBtn) el.viewRecordsBtn.addEventListener('click', () => { AudioFX.click(); cloudCloseAccountModal(); cloudOpenRecordsModal(); });
+  if (el.recordsSyncBtn) el.recordsSyncBtn.addEventListener('click', () => {
+    AudioFX.click();
+    if (Cloud.user) cloudRefreshRecords();
+    else { cloudCloseRecordsModal(); cloudOpenAccountModal(); }
+  });
+  window.addEventListener('online', () => { if (Cloud.user) cloudScheduleSync(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.user && cloudReadPending(Cloud.user.id).length) cloudScheduleSync(); });
+}

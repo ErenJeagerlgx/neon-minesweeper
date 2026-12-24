@@ -15,6 +15,32 @@
 ### Planned
 - 按 `docs/模块化架构与迁移路线图.md` 分阶段迁移模块；本轮（GitHub 接入准备）只新增文档与 `.gitignore`，不改动运行时代码。
 
+## [3.3.0] - 2026-12-24
+
+### Added
+- Cloudflare 免费架构：Pages 静态前端 + Worker `neon-minesweeper-api` + D1 `neon-minesweeper-db` + Turnstile（managed，服务端 siteverify，一次性 token 防重放）。
+- 独立用户名/密码账号（注册/登录/退出），PBKDF2-HMAC-SHA-256 100000 次迭代 + 16 字节随机盐；会话 Cookie `neon_sid`（HttpOnly/Secure/SameSite=Lax，30 天，服务端只存 hash）；登录/注册轮换会话。
+- 云端战绩：自动上传、离线待上传队列自动补传、游客合并（`INSERT OR IGNORE` 幂等）、跨浏览器恢复、服务端重算最佳成绩（忽略客户端 `bests`）。
+- 安全与运维：注册 IP 限流、登录失败冷却（IP+账号双桶 30s/120s/600s/3600s）、防用户名枚举（统一 401 + dummy PBKDF2）、请求体/Origin/CSRF/Content-Type 校验、分级限流、D1 原子限流表、小时指标/注册事件/异常事件、自动关闭注册（10 分钟阈值 + 15 分钟自动重开）、管理员手动关闭与阈值调整、管理员指标接口。
+- 运维脚本：`scripts/backup-d1.mjs`（SQL + SHA-256 + manifest）、`scripts/restore-d1.mjs`（校验 + 整库替换恢复）、`scripts/check-syntax.mjs`。
+- 测试：本地 API/安全 15 项、E2E 10 项、公网真实环境 9 项、游戏前端烟测 6 项。
+- 文档：`docs/Cloudflare部署教程.md`、`docs/用户账号系统说明.md`、`docs/数据库备份与恢复教程.md`、`docs/自动化测试报告.md`、`docs/安全检查报告.md`、`docs/修改记录.md`、`docs/部署验收报告.md`。
+
+### Changed
+- 前端账号弹窗改为登录/注册双标签，移除微信扫码与演示登录入口；注册标签才按需加载 Turnstile。
+- 域名部署：`https://neon.luangaoxiang.ccwu.cc/`（Pages 自定义域 active，CNAME Proxied）；`/api/*` 由 Worker route 接管。
+- Pages `_headers` 增加 HSTS；CSP 允许 Cloudflare 自动注入的 Web Analytics 域名。
+- devDependencies 显式加入 `undici`；`.gitignore` 增加 `.wrangler/`、`.wrangler-dry/`。
+
+### Fixed
+- 生产 Workers PBKDF2 迭代上限 100000（原 150000 导致真实注册 500 `NotSupportedError`）；`worker/auth.js` 上限同步、dummy 校验改为同迭代动态计算、本地测试断言更新为 `pbkdf2$100000$`。
+- Turnstile callback 不再无条件清空 `Cloud.authError`，避免注册失败提示被新 token 抹掉；`frontend/cloud-section.js` 与注入后的 `index.html` 同步。
+- 真实 Edge 手动完成 Turnstile 注册+登录；远程 D1 真实写入 1 用户/2 战绩/1 最佳；远程自动化验收 9/9 通过（测试 05 复用真实账号并明确标注自动化无法完成真实 Turnstile 注册）；Worker 重新部署后 D1 数据保持。
+
+### Verified (真实边界)
+- 静态检查 21/21 JS/MJS + 配置/迁移/前端标记通过；本地 API 15/15；本地 E2E 10/10；公网远程 9/9；游戏烟测 6/6；远程 D1 备份成功、本地恢复演练与篡改校验通过。
+- 未验证/未执行项：真实微信 OAuth（本次暂停）、Playwright 自动化通过真实 Turnstile、全技能逐项交互穷尽回归、真机 iPad/Safari/Firefox 像素级回归、远程生产库整库恢复、生产环境故意触发限流/自动关闭、30 天自然过期、免费额度压测。详见 `docs/自动化测试报告.md` 第 8 节。
+
 ## [3.2.0] - 2026-12-24
 
 ### Added

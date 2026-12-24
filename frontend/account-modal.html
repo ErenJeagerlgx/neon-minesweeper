@@ -1,0 +1,69 @@
+<!-- ===== 账号登录 / 注册（独立账号，Cloudflare Workers + D1） ===== -->
+<div class="modal-overlay hidden" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="modal account-modal">
+    <button class="modal-close" id="accountClose" type="button" aria-label="关闭账号面板">✕</button>
+    <div class="card-tag">NEON ACCOUNT // CLOUD SYNC</div>
+    <h2 class="modal-title" id="accountTitle">账号登录 / 注册</h2>
+    <p class="auth-lead" id="authLead">使用独立账号登录，战绩自动保存到 Cloudflare D1 云端；跨设备登录同一账号即可同步。</p>
+
+    <div id="authLoggedOut">
+      <div class="auth-tabs" role="tablist" aria-label="账号操作">
+        <button class="auth-tab active" id="authTabLogin" type="button" role="tab" aria-selected="true" aria-controls="loginForm">登录</button>
+        <button class="auth-tab" id="authTabRegister" type="button" role="tab" aria-selected="false" aria-controls="registerForm">注册</button>
+      </div>
+
+      <form class="auth-form" id="loginForm" autocomplete="on" novalidate>
+        <label class="auth-field" for="loginUsername">
+          <span id="loginUsernameLabel">用户名</span>
+          <input class="auth-input" id="loginUsername" name="username" type="text" inputmode="text" autocomplete="username" maxlength="24" placeholder="3–24 位字母、数字或下划线" required>
+        </label>
+        <label class="auth-field" for="loginPassword">
+          <span id="loginPasswordLabel">密码</span>
+          <input class="auth-input" id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="输入密码" required>
+        </label>
+        <div class="auth-error hidden" id="loginError" role="alert"></div>
+        <button class="primary-btn auth-submit" id="loginSubmit" type="submit">登录账号</button>
+      </form>
+
+      <form class="auth-form hidden" id="registerForm" autocomplete="off" novalidate>
+        <label class="auth-field" for="registerUsername">
+          <span id="registerUsernameLabel">用户名</span>
+          <input class="auth-input" id="registerUsername" name="username" type="text" inputmode="text" autocomplete="username" maxlength="24" placeholder="3–24 位字母、数字或下划线" required>
+        </label>
+        <label class="auth-field" for="registerPassword">
+          <span id="registerPasswordLabel">密码（至少 8 位）</span>
+          <input class="auth-input" id="registerPassword" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="至少 8 位，最多 128 位" required>
+        </label>
+        <label class="auth-field" for="registerPassword2">
+          <span id="registerPassword2Label">确认密码</span>
+          <input class="auth-input" id="registerPassword2" name="password2" type="password" autocomplete="new-password" maxlength="128" placeholder="再次输入密码" required>
+        </label>
+        <div class="turnstile-wrap" id="turnstileWidget" aria-label="人机验证"></div>
+        <div class="auth-field-note" id="turnstileNote">注册前请完成人机验证；验证由 Cloudflare Turnstile 提供，仅在注册时加载。</div>
+        <div class="auth-closed-note hidden" id="registerClosedNote"></div>
+        <div class="auth-error hidden" id="registerError" role="alert"></div>
+        <button class="primary-btn auth-submit" id="registerSubmit" type="submit" disabled>注册并登录</button>
+      </form>
+
+      <p class="auth-hint" id="authHint">账号仅用于保存扫雷战绩；本版本仅支持独立用户名 / 密码登录，不提供邮箱验证与密码找回。</p>
+    </div>
+
+    <div id="authLoggedIn" class="hidden">
+      <div class="profile-card">
+        <img class="profile-avatar" id="profileAvatar" alt="玩家头像" referrerpolicy="no-referrer">
+        <div class="profile-info">
+          <div class="profile-name" id="profileName">玩家</div>
+          <div class="profile-meta" id="profileMeta">已登录独立账号 · 战绩自动保存到云端</div>
+        </div>
+        <span class="sync-pill" id="syncStatusPill">已同步</span>
+      </div>
+      <div class="cloud-stats" id="cloudStats"></div>
+      <div class="cloud-sync-note" id="cloudSyncNote">战绩已同步云端</div>
+      <div class="account-actions">
+        <button class="primary-btn" id="syncNowBtn" type="button">立即同步</button>
+        <button class="ghost-btn" id="viewRecordsBtn" type="button">查看全部战绩</button>
+        <button class="ghost-btn danger" id="logoutBtn" type="button">退出登录</button>
+      </div>
+    </div>
+  </div>
+</div>
