@@ -1,0 +1,63 @@
+{
+  "kind": "phase2-skill-golden-comparison",
+  "generatedAt": "2026-12-24T11:31:23.283Z",
+  "baselineDir": "tests\\phase2\\evidence\\baselines",
+  "afterReport": "tests\\phase2\\evidence\\foundation-golden.json",
+  "afterLabel": "foundation-registry",
+  "afterDistSha256": "bd4dec357c2c99f229feb6d97d2878dfbe739a598cbcf57418667ea994285101",
+  "afterGit": {
+    "branch": "feature/skill-registry",
+    "commit": "e8309e0d5dd0a45455dc4231ae0b75a2e7bd6e2e"
+  },
+  "allPassed": true,
+  "checks": [
+    {
+      "skill": "boom",
+      "pass": true,
+      "stepCount": 23,
+      "baselineStepCount": 23,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "sweep",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "guess",
+      "pass": true,
+      "stepCount": 15,
+      "baselineStepCount": 15,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "immortal",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "revive",
+      "pass": true,
+      "stepCount": 16,
+      "baselineStepCount": 16,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "critical-order",
+      "pass": true,
+      "stepCount": 6,
+      "baselineStepCount": 6,
+      "firstDiff": null,
+      "pageErrors": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// 技能注册中心启动：构造唯一实例，注册五个技能（基础阶段均为旧技能适配器）。
+// 此块内联在 index.html 主 IIFE 内、init() 调用之前；不新增任何 window 全局变量。
+const SkillRegistry = createSkillRegistry({
+  name: 'neon-minesweeper-skills',
+  version: '1.0.0'
+});
+
+const SkillContext = {
+  get state(){ return S; },
+  get dom(){ return el; },
+  get audio(){ return AudioFX; },
+  get fx(){ return FX; },
+  get registry(){ return SkillRegistry; },
+  bi: BI,
+  t: T,
+  addLog: addLog,
+  showToast: showToast,
+  syncAll: syncAll,
+  afterBoardChange: afterBoardChange,
+  revealFrom: revealFrom,
+  rcLabel: rcLabel,
+  pulseCell: pulseCell,
+  flashScreen: flashScreen,
+  restartClass: restartClass
+};
+
+SkillRegistry.register(createBoomSkill(SkillContext));
+SkillRegistry.register(createSweepSkill(SkillContext));
+SkillRegistry.register(createGuessSkill(SkillContext));
+SkillRegistry.register(createImmortalSkill(SkillContext));
+SkillRegistry.register(createReviveSkill(SkillContext));

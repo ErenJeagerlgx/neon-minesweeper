@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spliceAudioFXIntoHtml, computeAudioFXModuleInfo } from './audiofx-module.mjs';
+import { spliceSkillsIntoHtml, computeSkillsModuleInfo } from './skills-module.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -17,6 +18,8 @@ let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 // 以 frontend/audiofx.js 为唯一事实来源装配 AudioFX 内联块（即使 index.html 暂未同步，dist 也始终使用最新模块源）。
 html = spliceAudioFXIntoHtml(html);
 const audioInfo = computeAudioFXModuleInfo();
+html = spliceSkillsIntoHtml(html);
+const skillsInfo = computeSkillsModuleInfo();
 const apiBase = String(process.env.NEON_API_BASE || '').trim().replace(/\/+$/, '');
 if (apiBase) {
   const meta = `<meta name="neon-api-base" content="${apiBase.replace(/"/g, '&quot;')}">`;
@@ -24,6 +27,7 @@ if (apiBase) {
   else html = html.replace('<head>', '<head>\n' + meta);
 }
 if (!html.includes('/* <audiofx-module:start> */') || !html.includes('/* <audiofx-module:end> */')) throw new Error('[build-site] AudioFX 内联标记缺失');
+if (!html.includes('/* <skills-module:start> */') || !html.includes('/* <skills-module:end> */')) throw new Error('[build-site] skills 内联标记缺失');
 fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
 const distHash = crypto.createHash('sha256').update(html, 'utf8').digest('hex');
 
@@ -58,4 +62,4 @@ const headers = `/*
   Cache-Control: no-cache
 `;
 fs.writeFileSync(path.join(dist, '_headers'), headers, 'utf8');
-console.log('[build-site] dist/index.html bytes=' + Buffer.byteLength(html) + ' apiBase=' + (apiBase || '(same-origin)') + ' audiofx=' + audioInfo.moduleLines + '行/' + audioInfo.moduleBytes + 'B sha256=' + distHash.slice(0, 12));
+console.log('[build-site] dist/index.html bytes=' + Buffer.byteLength(html) + ' apiBase=' + (apiBase || '(same-origin)') + ' audiofx=' + audioInfo.moduleLines + '行/' + audioInfo.moduleBytes + 'B skills=' + skillsInfo.moduleFiles + '文件/' + skillsInfo.moduleLines + '行/' + skillsInfo.moduleBytes + 'B sha256=' + distHash.slice(0, 12));

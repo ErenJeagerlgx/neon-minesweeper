@@ -2340,7 +2340,7 @@ function sweepArea(center, level){
   }
   return arr;
 }
-function anySkillArmed(){ return !!(S.boom.armed || S.sweep.armed || S.guess.active || S.immortal.armed); }
+function anySkillArmed(){ return SkillRegistry.anyTargeting(SkillContext); }
 function rcLabel(idx){
   const r = Math.floor(idx / S.cols) + 1;
   const c = (idx % S.cols) + 1;
@@ -4243,11 +4243,7 @@ function startNewGame(reason, opts){
   S.elapsed = 0; S.clockStart = 0;
   S.flagMode = false;
   S.zoom = 1;
-  S.boom = { usedCount:0, chargeClicks:0, armed:false, tier:1, tierUses:0, threshold:5 };
-  S.sweep = { level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] };
-  S.guess = { usedCount:0, creditCount:0, active:false, counted:new Set(), cacheKey:'', cachedResult:null };
-  S.immortal = { usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false };
-  S.revive = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+  SkillRegistry.resetAll(SkillContext);
   S.candidate = null; S.hasDeduction = false; S.previewCenter = null; S.previewEls = [];
   S.uiConfigKey = '';
   S.stats = { clicks:0, flags:0, boomUsed:0, boomMines:0, sweepUsed:0, sweepMines:0, guessUsed:0, guessMines:0, immortalUsed:0, immortalSaves:0, reviveUsed:0, reviveSaves:0 };
@@ -6233,7 +6229,8 @@ function checkWin(){
   if(countRevealedSafe() < S.totalSafe) return false;
   freezeTimer();
   S.status = 'won';
-  S.boom.armed = false; S.sweep.armed = false; S.sweep.hoverIdx = null; S.guess.active = false; S.immortal.armed = false; S.previewCenter = null;
+  SkillRegistry.notify('onRoundEnd', { result: 'won' }, SkillContext);
+  S.previewCenter = null;
   S.candidate = null;
   const prev = getBest();
   const isNew = prev == null || S.elapsed < prev;
@@ -6660,10 +6657,8 @@ function pulseCell(idx){
 
 function cancelArmed(silent){
   let changed = false;
-  if(S.boom.armed){ S.boom.armed = false; S.previewCenter = null; changed = true; }
-  if(S.sweep.armed){ S.sweep.armed = false; S.sweep.hoverIdx = null; changed = true; }
-  if(S.guess.active){ S.guess.active = false; changed = true; }
-  if(S.immortal.armed){ S.immortal.armed = false; changed = true; }
+  const results = SkillRegistry.dispatchAll('cancel', {}, SkillContext);
+  for(const entry of results){ if(entry.result === true) changed = true; }
   if(changed){
     if(!silent){ showToast(BI('已取消技能瞄准', 'Skill aim cancelled'), 'info', 1500); AudioFX.click(); }
     syncAll();
@@ -6685,7 +6680,7 @@ function toggleFlag(idx){
   c.flagged = !c.flagged;
   S.stats.flags += c.flagged ? 1 : 0;
   AudioFX.flag(c.flagged);
-  if(c.flagged) registerCorrectFlag(idx);
+  SkillRegistry.notify('onFlag', { idx, flagged: !!c.flagged }, SkillContext);
   syncCells();
   updateHUD();
   updateSkillUI();
@@ -6695,10 +6690,8 @@ function handleLeftClick(idx){
   if(idx < 0 || idx >= S.totalCells || !S.cells[idx]) return;
   if(S.revive.active) return;
   if(S.status === 'won' || S.status === 'lost') return;
-  if(S.boom.armed){ handleBoomTarget(idx); return; }
-  if(S.sweep.armed){ handleSweepTarget(idx); return; }
-  if(S.guess.active){ handleGuessPick(idx); return; }
-  if(S.immortal.armed){ handleImmortalPick(idx); return; }
+  const targetSkill = SkillRegistry.resolveTarget(SkillContext);
+  if(targetSkill){ SkillRegistry.dispatch(targetSkill, 'target', { idx }, SkillContext); return; }
   if(S.flagMode){ toggleFlag(idx); return; }
 
   const c = S.cells[idx];
@@ -6715,16 +6708,14 @@ function handleLeftClick(idx){
 
   const cur = S.cells[idx];
   if(cur.mine){
-    if(tryPassiveRevive(idx)) return;
+    const reviveOutcomes = SkillRegistry.notify('onMineHit', { idx }, SkillContext);
+    if(reviveOutcomes.some(entry => !!entry.result)) return;
     lose(idx); return;
   }
   S.stats.clicks += 1;
   const opened = revealFrom(idx);
   if(opened.length >= 14){ addLog(BI('连锁展开 ' + opened.length + ' 格安全区', 'Cascade opened ' + opened.length + ' safe cells'), 'info'); }
-  if(isOpening && S.mode === 'skill' && S.immortal.usedCount === 0 && !S.immortal.rectBonus){
-    const rect = detectClosedRectangleOpening();
-    if(rect) grantImmortalByRect(rect);
-  }
+  SkillRegistry.notify('onFirstReveal', { idx, isOpening }, SkillContext);
   AudioFX.reveal(opened.length);
   afterBoardChange({ animateOpen: opened, advanceBoom: true });
 }
@@ -6735,7 +6726,7 @@ function handleRightClickEvent(e){
   if(boardTouchActive || performance.now() - lastLongPressAt < 1000 || performance.now() - lastBoardTouchAt < 1000) return;
   if(isModalOpen() || reviveActive()) return;
   if(S.status === 'won' || S.status === 'lost') return;
-  if(S.boom.armed || S.sweep.armed || S.guess.active || S.immortal.armed){ cancelArmed(false); return; }
+  if(anySkillArmed()){ cancelArmed(false); return; }
   const cellEl = e.target.closest && e.target.closest('.cell');
   if(!cellEl || !el.board.contains(cellEl)) return;
   toggleFlag(Number(cellEl.dataset.i));
@@ -6748,7 +6739,8 @@ function lose(idx){
   S.boomIndex = idx;
   const c = S.cells[idx];
   c.revealed = true; c.boom = true;
-  S.boom.armed = false; S.sweep.armed = false; S.sweep.hoverIdx = null; S.guess.active = false; S.immortal.armed = false; S.previewCenter = null; S.candidate = null;
+  SkillRegistry.notify('onRoundEnd', { result: 'lost' }, SkillContext);
+  S.previewCenter = null; S.candidate = null;
   addLog(BI('踩雷！位置 ' + rcLabel(idx) + ' · 对局结束', 'Mine hit! Cell ' + rcLabel(idx) + ' · Round over'), 'danger');
   showToast(BI('踩到地雷了！爆点 ' + rcLabel(idx), 'You hit a mine! Blast at ' + rcLabel(idx)), 'danger', 2600);
   flashScreen('rgba(255,70,95,.56)');
@@ -6911,12 +6903,11 @@ function afterBoardChange(opts){
   if(S.previewCenter != null && S.cells[S.previewCenter] && S.cells[S.previewCenter].revealed){ S.previewCenter = null; }
   const won = checkWin();
   if(S.status === 'playing' && opts.advanceBoom){
-    advanceBoomCharge();
-    advanceImmortalCharge();
+    SkillRegistry.notify('onSafeReveal', {}, SkillContext);
   }
 
   if(S.status === 'playing' && S.mode === 'skill'){
-    applyGuessResult(analyzeGuessCached());
+    SkillRegistry.notify('onBoardChanged', {}, SkillContext);
   }else{
     S.candidate = null;
     S.hasDeduction = false;
@@ -6988,7 +6979,7 @@ function onPickMode(mode){
 function onToggleFlagMode(){
   if(isModalOpen() || reviveActive()) return;
   if(S.status === 'won' || S.status === 'lost') return;
-  if(S.boom.armed || S.sweep.armed || S.guess.active || S.immortal.armed){
+  if(anySkillArmed()){
     showToast(BI('请先完成或取消当前技能瞄准，再切换标记模式', 'Finish or cancel the current skill aim before switching Flag Mode.'), 'warn', 2000);
     AudioFX.deny();
     return;
@@ -7289,11 +7280,11 @@ function bindEvents(){
   });
 
   // 技能按钮
-  el.boomBtn.addEventListener('click', onBoomButton);
-  if(el.boomUpgradeBtn) el.boomUpgradeBtn.addEventListener('click', onBoomUpgrade);
-  if(el.sweepBtn) el.sweepBtn.addEventListener('click', onSweepButton);
-  el.guessBtn.addEventListener('click', onGuessButton);
-  if(el.immortalBtn) el.immortalBtn.addEventListener('click', onImmortalButton);
+  el.boomBtn.addEventListener('click', () => SkillRegistry.dispatch('boom', 'toggle', {}, SkillContext));
+  if(el.boomUpgradeBtn) el.boomUpgradeBtn.addEventListener('click', () => SkillRegistry.dispatch('boom', 'upgrade', {}, SkillContext));
+  if(el.sweepBtn) el.sweepBtn.addEventListener('click', () => SkillRegistry.dispatch('sweep', 'toggle', {}, SkillContext));
+  el.guessBtn.addEventListener('click', () => SkillRegistry.dispatch('guess', 'toggle', {}, SkillContext));
+  if(el.immortalBtn) el.immortalBtn.addEventListener('click', () => SkillRegistry.dispatch('immortal', 'toggle', {}, SkillContext));
 
   // 语言切换
   if(el.langSelect){
@@ -7340,7 +7331,7 @@ function bindEvents(){
       if(!el.resultModal.classList.contains('hidden')){
         S.resultDismissed = true; hideResultModal(); syncAll(); return;
       }
-      if(S.boom.armed || S.sweep.armed || S.guess.active || S.immortal.armed){ cancelArmed(false); return; }
+      if(anySkillArmed()){ cancelArmed(false); return; }
     }else if(e.key === 'f' || e.key === 'F'){
       if(isModalOpen()) return;
       e.preventDefault();
@@ -7378,6 +7369,402 @@ function init(){
   startNewGame('', {});
   cloudInit();
 }
+
+/* <skills-module:start> */
+/* AUTO-GENERATED from frontend/skills/*.js by scripts/sync-skills.mjs — 请修改模块源后运行 npm run sync:skills，勿直接改此段。 */
+/* ---- frontend/skills/contracts.js ---- */
+// 技能注册中心 · 接口契约与事件分发（阶段二唯一事实来源，由构建脚本内联进单文件 index.html）
+// 契约版本：1.0.0。此文件不依赖 DOM / 游戏状态，可在测试或未来独立运行环境中复用。
+
+const SKILL_CONTRACT_VERSION = '1.0.0';
+
+/**
+ * 创建一个技能注册中心。
+ * 统一负责：注册校验、按 id 调用动作、生命周期事件分发、目标技能解析、状态重置与视图快照。
+ * 约束：
+ *  - 技能 id 唯一；
+ *  - 每个技能必须提供 id / meta / getState / actions / hooks / getViewState / isTargeting / reset；
+ *  - 动作与钩子必须为函数，缺失会在注册时直接抛出明确错误，避免运行时静默失效。
+ */
+function createSkillRegistry(options = {}) {
+  const registryName = String(options.name || 'neon-skills');
+  const registryVersion = String(options.version || SKILL_CONTRACT_VERSION);
+  const skills = new Map();
+  const registrationOrder = [];
+  const subscribers = new Map();
+
+  const contractError = (message) => new Error('[skill-registry:' + registryName + '] ' + message);
+  const assertId = (id) => {
+    if (typeof id !== 'string' || !id.trim()) throw contractError('技能 id 必须是非空字符串');
+    if (!/^[a-z][a-z0-9_-]*$/i.test(id)) throw contractError('技能 id 格式非法: ' + id);
+    return id;
+  };
+
+  const registry = {
+    name: registryName,
+    version: registryVersion,
+    contractVersion: SKILL_CONTRACT_VERSION,
+
+    /** 注册技能。重复 id、字段缺失、动作/钩子不是函数都会抛错。 */
+    register(skill) {
+      if (!skill || typeof skill !== 'object') throw contractError('register 需要一个技能定义对象');
+      const id = assertId(skill.id);
+      if (skills.has(id)) throw contractError('技能 id 重复注册: ' + id);
+      if (!skill.meta || typeof skill.meta !== 'object') throw contractError(id + ': 缺少 meta');
+      if (typeof skill.meta.labelZh !== 'string' || typeof skill.meta.labelEn !== 'string') {
+        throw contractError(id + ': meta 必须包含 labelZh / labelEn');
+      }
+      if (!Number.isFinite(skill.meta.order)) throw contractError(id + ': meta.order 必须是数字');
+      if (typeof skill.getState !== 'function') throw contractError(id + ': 缺少 getState(ctx)');
+      if (typeof skill.getViewState !== 'function') throw contractError(id + ': 缺少 getViewState(ctx)');
+      if (typeof skill.isTargeting !== 'function') throw contractError(id + ': 缺少 isTargeting(ctx)');
+      if (typeof skill.reset !== 'function') throw contractError(id + ': 缺少 reset(ctx)');
+      if (!skill.actions || typeof skill.actions !== 'object') throw contractError(id + ': 缺少 actions 表');
+      for (const [action, fn] of Object.entries(skill.actions)) {
+        if (typeof fn !== 'function') throw contractError(id + ': action "' + action + '" 不是函数');
+      }
+      if (skill.hooks != null && typeof skill.hooks !== 'object') throw contractError(id + ': hooks 必须是对象');
+      for (const [hook, fn] of Object.entries(skill.hooks || {})) {
+        if (typeof fn !== 'function') throw contractError(id + ': hook "' + hook + '" 不是函数');
+      }
+      skills.set(id, skill);
+      registrationOrder.push(skill);
+      return registry;
+    },
+
+    get(id) { return skills.get(id) || null; },
+    has(id) { return skills.has(id); },
+    listIds() { return registrationOrder.map((s) => s.id); },
+    /** 给 UI 使用的顺序：按 meta.order 升序，与注册顺序解耦。 */
+    list() {
+      return registrationOrder.slice().sort((a, b) => (a.meta.order - b.meta.order) || a.id.localeCompare(b.id));
+    },
+
+    /** 统一动作入口：dispatch(skillId, action, payload, ctx) */
+    dispatch(id, action, payload, ctx) {
+      const skill = skills.get(id);
+      if (!skill) throw contractError('未注册的技能: ' + id);
+      if (typeof action !== 'string' || !action) throw contractError('action 必须是非空字符串');
+      const fn = skill.actions[action];
+      if (typeof fn !== 'function') throw contractError(id + ': 未提供 action "' + action + '"');
+      const result = fn.call(skill, payload == null ? {} : payload, ctx);
+      const listeners = subscribers.get('action');
+      if (listeners) for (const fn2 of listeners.slice()) fn2({ skillId: id, action, payload, result }, ctx);
+      return result;
+    },
+
+    /** 对实现某动作的技能按注册顺序批量调用，返回 [{ skillId, result }]（未实现该动作的技能自动跳过）。 */
+    dispatchAll(action, payload, ctx) {
+      if (typeof action !== 'string' || !action) throw contractError('action 必须是非空字符串');
+      const results = [];
+      for (const skill of registrationOrder) {
+        const fn = skill.actions[action];
+        if (typeof fn !== 'function') continue;
+        results.push({ skillId: skill.id, result: fn.call(skill, payload == null ? {} : payload, ctx) });
+      }
+      return results;
+    },
+
+    /** 生命周期事件分发：依次调用各技能 hooks[event](payload, ctx)，随后通知外部订阅者。 */
+    notify(event, payload, ctx) {
+      if (typeof event !== 'string' || !event) throw contractError('event 必须是非空字符串');
+      const data = payload == null ? {} : payload;
+      const results = [];
+      for (const skill of registrationOrder) {
+        const fn = skill.hooks && skill.hooks[event];
+        if (typeof fn !== 'function') continue;
+        results.push({ skillId: skill.id, result: fn.call(skill, data, ctx) });
+      }
+      const direct = subscribers.get(event);
+      if (direct) for (const fn of direct.slice()) fn(data, ctx);
+      const wildcard = subscribers.get('*');
+      if (wildcard) for (const fn of wildcard.slice()) fn({ event, payload: data }, ctx);
+      return results;
+    },
+
+    /** 订阅事件（仅外部观察/扩展用，不改变技能钩子的执行顺序）；返回取消函数。 */
+    subscribe(event, handler) {
+      if (typeof event !== 'string' || !event) throw contractError('subscribe 事件名非法');
+      if (typeof handler !== 'function') throw contractError('subscribe 处理器必须是函数');
+      if (!subscribers.has(event)) subscribers.set(event, []);
+      const list = subscribers.get(event);
+      list.push(handler);
+      return () => {
+        const i = list.indexOf(handler);
+        if (i >= 0) list.splice(i, 1);
+      };
+    },
+
+    /** 当前是否有技能处于瞄准/锁定态；按注册顺序取第一个，保持既有 boom→sweep→guess→immortal 优先级。 */
+    resolveTarget(ctx) {
+      for (const skill of registrationOrder) {
+        if (skill.isTargeting(ctx)) return skill.id;
+      }
+      return null;
+    },
+    anyTargeting(ctx) { return registry.resolveTarget(ctx) != null; },
+
+    /** 兼容旧对象接口：读取技能自有状态。 */
+    getState(id, ctx) {
+      const skill = skills.get(id);
+      if (!skill) throw contractError('未注册的技能: ' + id);
+      return skill.getState(ctx);
+    },
+
+    /** 新局开始时按注册顺序重置所有技能自有状态。 */
+    resetAll(ctx) {
+      for (const skill of registrationOrder) skill.reset(ctx);
+    },
+
+    /** 统一视图快照（供后续 UI 逐步改为读取快照，避免核心散落技能字段判断）。 */
+    getViewState(ctx) {
+      const out = {};
+      for (const skill of registrationOrder) out[skill.id] = skill.getViewState(ctx);
+      return out;
+    },
+
+    /** 契约/注册信息快照，便于诊断与测试断言。 */
+    snapshotMeta() {
+      return {
+        name: registryName,
+        version: registryVersion,
+        contractVersion: SKILL_CONTRACT_VERSION,
+        skills: registry.list().map((s) => ({
+          id: s.id,
+          meta: Object.assign({}, s.meta),
+          actions: Object.keys(s.actions || {}),
+          hooks: Object.keys(s.hooks || {})
+        }))
+      };
+    }
+  };
+
+  return Object.freeze(registry);
+}
+
+/**
+ * 旧技能适配层：把尚未迁移的技能包装成符合注册中心契约的临时适配器。
+ * 适配器只转发到既有实现，不复制、不改写任何既有规则；每个技能迁移时整文件替换为独立技能模块。
+ */
+function createLegacySkillAdapter(spec) {
+  if (!spec || typeof spec !== 'object') throw new Error('[skill-registry] createLegacySkillAdapter 需要定义对象');
+  return {
+    id: spec.id,
+    meta: Object.assign({
+      contractVersion: SKILL_CONTRACT_VERSION,
+      legacyAdapter: true,
+      modes: ['skill'],
+      difficulties: ['hard', 'hell']
+    }, spec.meta || {}),
+    getState: spec.getState || (() => null),
+    getViewState: spec.getViewState || (() => ({ legacy: true })),
+    actions: Object.assign({}, spec.actions || {}),
+    hooks: Object.assign({}, spec.hooks || {}),
+    isTargeting: spec.isTargeting || (() => false),
+    reset: spec.reset || (() => {})
+  };
+}
+/* ---- frontend/skills/boom.js ---- */
+// 技能：雷区爆破（I / II / III）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
+function createBoomSkill() {
+  return createLegacySkillAdapter({
+    id: 'boom',
+    meta: { labelZh: '雷区爆破', labelEn: 'Demolition', order: 10 },
+    getState: () => S.boom,
+    getViewState: () => ({
+      armed: !!(S.boom && S.boom.armed),
+      ready: !!(S.boom && S.mode === 'skill' && S.status === 'playing' && S.boom.chargeClicks >= boomThreshold()),
+      tier: S.boom ? S.boom.tier : 1,
+      visible: S.mode === 'skill'
+    }),
+    isTargeting: () => !!(S.boom && S.boom.armed),
+    actions: {
+      toggle: () => onBoomButton(),
+      activate: () => onBoomButton(),
+      upgrade: () => onBoomUpgrade(),
+      target: (payload) => handleBoomTarget(payload.idx),
+      cancel: () => {
+        if(!S.boom.armed) return false;
+        S.boom.armed = false;
+        S.previewCenter = null;
+        return true;
+      }
+    },
+    hooks: {
+      onSafeReveal: () => { advanceBoomCharge(); },
+      onRoundEnd: () => { S.boom.armed = false; }
+    },
+    reset: () => {
+      S.boom = { usedCount:0, chargeClicks:0, armed:false, tier:1, tierUses:0, threshold:5 };
+    }
+  });
+}
+/* ---- frontend/skills/sweep.js ---- */
+// 技能：横扫千军（I / II）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
+function createSweepSkill() {
+  return createLegacySkillAdapter({
+    id: 'sweep',
+    meta: { labelZh: '横扫千军', labelEn: 'Sweep Strike', order: 20 },
+    getState: () => S.sweep,
+    getViewState: () => ({
+      armed: !!(S.sweep && S.sweep.armed),
+      level: S.sweep ? S.sweep.level : 0,
+      charges: S.sweep ? S.sweep.charges : 0,
+      ready: !!(S.sweep && S.mode === 'skill' && S.status === 'playing' && S.sweep.level > 0 && S.sweep.charges > 0),
+      visible: S.mode === 'skill'
+    }),
+    isTargeting: () => !!(S.sweep && S.sweep.armed),
+    actions: {
+      toggle: () => onSweepButton(),
+      activate: () => onSweepButton(),
+      target: (payload) => handleSweepTarget(payload.idx),
+      cancel: () => {
+        if(!S.sweep.armed) return false;
+        S.sweep.armed = false;
+        S.sweep.hoverIdx = null;
+        return true;
+      }
+    },
+    hooks: {
+      onRoundEnd: () => { S.sweep.armed = false; S.sweep.hoverIdx = null; }
+    },
+    reset: () => {
+      S.sweep = { level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] };
+    }
+  });
+}
+/* ---- frontend/skills/guess.js ---- */
+// 技能：无伤猜测 —— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
+function createGuessSkill() {
+  return createLegacySkillAdapter({
+    id: 'guess',
+    meta: { labelZh: '无伤猜测', labelEn: 'Safe Guess', order: 30 },
+    getState: () => S.guess,
+    getViewState: () => ({
+      active: !!(S.guess && S.guess.active),
+      ready: !!(S.guess && S.mode === 'skill' && S.status === 'playing' && S.guess.creditCount >= guessThreshold()),
+      usedCount: S.guess ? S.guess.usedCount : 0,
+      visible: S.mode === 'skill'
+    }),
+    isTargeting: () => !!(S.guess && S.guess.active),
+    actions: {
+      toggle: () => onGuessButton(),
+      activate: () => onGuessButton(),
+      target: (payload) => handleGuessPick(payload.idx),
+      cancel: () => {
+        if(!S.guess.active) return false;
+        S.guess.active = false;
+        return true;
+      }
+    },
+    hooks: {
+      onBoardChanged: () => { applyGuessResult(analyzeGuessCached()); },
+      onRoundEnd: () => { S.guess.active = false; }
+    },
+    reset: () => {
+      S.guess = { usedCount:0, creditCount:0, active:false, counted:new Set(), cacheKey:'', cachedResult:null };
+    }
+  });
+}
+/* ---- frontend/skills/immortal.js ---- */
+// 技能：不死之身 —— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
+function createImmortalSkill() {
+  return createLegacySkillAdapter({
+    id: 'immortal',
+    meta: { labelZh: '不死之身', labelEn: 'Immortal Body', order: 40 },
+    getState: () => S.immortal,
+    getViewState: () => ({
+      armed: !!(S.immortal && S.immortal.armed),
+      ready: !!(S.immortal && S.mode === 'skill' && S.status === 'playing' && immortalReady()),
+      usedCount: S.immortal ? S.immortal.usedCount : 0,
+      maxUses: S.immortal ? S.immortal.maxUses : 1,
+      visible: S.mode === 'skill'
+    }),
+    isTargeting: () => !!(S.immortal && S.immortal.armed),
+    actions: {
+      toggle: () => onImmortalButton(),
+      activate: () => onImmortalButton(),
+      target: (payload) => handleImmortalPick(payload.idx),
+      cancel: () => {
+        if(!S.immortal.armed) return false;
+        S.immortal.armed = false;
+        return true;
+      }
+    },
+    hooks: {
+      onSafeReveal: () => { advanceImmortalCharge(); },
+      onFirstReveal: (payload) => {
+        if(payload.isOpening && S.mode === 'skill' && S.immortal.usedCount === 0 && !S.immortal.rectBonus){
+          const rect = detectClosedRectangleOpening();
+          if(rect) grantImmortalByRect(rect);
+        }
+      },
+      onRoundEnd: () => { S.immortal.armed = false; }
+    },
+    reset: () => {
+      S.immortal = { usedCount:0, chargeClicks:0, freeUse:0, maxUses:1, rectBonus:false, armed:false };
+    }
+  });
+}
+/* ---- frontend/skills/revive.js ---- */
+// 技能：起死回生（极端 XXL 被动）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
+function createReviveSkill() {
+  return createLegacySkillAdapter({
+    id: 'revive',
+    meta: { labelZh: '起死回生', labelEn: 'Revive', order: 50 },
+    getState: () => S.revive,
+    getViewState: () => ({
+      active: !!(S.revive && S.revive.active),
+      eligible: reviveSkillEligible(),
+      charges: S.revive ? S.revive.charges : 0,
+      visible: reviveSkillEligible()
+    }),
+    isTargeting: () => false,
+    actions: {},
+    hooks: {
+      onFlag: (payload) => {
+        if(payload.flagged) registerCorrectFlag(payload.idx);
+      },
+      onMineHit: (payload) => tryPassiveRevive(payload.idx)
+    },
+    reset: () => {
+      S.revive = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
+    }
+  });
+}
+/* ---- frontend/skills/bootstrap.js ---- */
+// 技能注册中心启动：构造唯一实例，注册五个技能（基础阶段均为旧技能适配器）。
+// 此块内联在 index.html 主 IIFE 内、init() 调用之前；不新增任何 window 全局变量。
+const SkillRegistry = createSkillRegistry({
+  name: 'neon-minesweeper-skills',
+  version: '1.0.0'
+});
+
+const SkillContext = {
+  get state(){ return S; },
+  get dom(){ return el; },
+  get audio(){ return AudioFX; },
+  get fx(){ return FX; },
+  get registry(){ return SkillRegistry; },
+  bi: BI,
+  t: T,
+  addLog: addLog,
+  showToast: showToast,
+  syncAll: syncAll,
+  afterBoardChange: afterBoardChange,
+  revealFrom: revealFrom,
+  rcLabel: rcLabel,
+  pulseCell: pulseCell,
+  flashScreen: flashScreen,
+  restartClass: restartClass
+};
+
+SkillRegistry.register(createBoomSkill(SkillContext));
+SkillRegistry.register(createSweepSkill(SkillContext));
+SkillRegistry.register(createGuessSkill(SkillContext));
+SkillRegistry.register(createImmortalSkill(SkillContext));
+SkillRegistry.register(createReviveSkill(SkillContext));
+/* <skills-module:end> */
 
 init();
 
