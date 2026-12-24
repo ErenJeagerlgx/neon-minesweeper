@@ -23,7 +23,8 @@ const SkillContext = {
   flashScreen: flashScreen,
   restartClass: restartClass,
   updateSkillUI: updateSkillUI,
-  breakSafeStreaks: breakSafeStreaks
+  breakSafeStreaks: breakSafeStreaks,
+  analyzeGuess: analyzeGuess
 };
 
 SkillRegistry.register(createBoomSkill(SkillContext));
@@ -31,6 +32,7 @@ S.boom = SkillRegistry.getState('boom', SkillContext);
 SkillRegistry.register(createSweepSkill(SkillContext));
 S.sweep = SkillRegistry.getState('sweep', SkillContext);
 SkillRegistry.register(createGuessSkill(SkillContext));
+S.guess = SkillRegistry.getState('guess', SkillContext);
 SkillRegistry.register(createImmortalSkill(SkillContext));
 S.immortal = SkillRegistry.getState('immortal', SkillContext);
 SkillRegistry.register(createReviveSkill(SkillContext));
