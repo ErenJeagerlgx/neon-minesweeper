@@ -1,0 +1,16 @@
+{
+  "name": "neon-minesweeper-cloud",
+  "version": "3.2.0",
+  "private": true,
+  "description": "霓虹雷区 NEON MINESWEEPER — 中英双语界面、微信扫码登录与云端战绩（零第三方依赖 Node.js 服务）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check scripts/selfcheck.js",
+    "verify": "node scripts/selfcheck.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "UNLICENSED"
+}

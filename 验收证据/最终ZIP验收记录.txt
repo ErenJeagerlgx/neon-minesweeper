@@ -1,0 +1,15 @@
+最终 ZIP 验收记录（2026-12-24，3.2.0 中英双语版）
+- ZIP 名: neon-minesweeper-cloud-3.2.0.zip
+- 解压目录: /tmp/neon-delivery-accept-320/neon-minesweeper-cloud
+- 解压后运行 npm run check && npm run verify: 语法检查通过；SELFCHECK 39 PASS, 0 FAIL
+- 解压后运行真实运行验收 test_delivery_accept.js: DELIVERY ACCEPTANCE 30 PASS, 0 FAIL
+- 3.2.0 双语专项 test_i18n.js: RESULT 66/66 passed, 0 FAIL
+- 旧玩法与安全回归：core 31/31、skills 16/16、guess 14/14、conflicts 16/16、immortal 14/14、revive 23/23、matrix 50、ipad 10/10、wechat_cloud 47/47、security_audit 64/64、soak 720 cycles PASS
+- 运行时文件 SHA-256（解压副本与项目源文件一致）:
+c08da2deb5818feec6cbf0b0619488f494c4154afaa04c058f3213c20bb0bacc  index.html
+5097cffc40b7261ead54f65f7532c2053badc36368318a5a02e71b6d1ed0fb33  server.js
+741213603bab62fa953bfed3137b8751b1b2ba89810f9fd6fe79e9a29c3fd2c9  scripts/selfcheck.js
+8914371685e293f86e7f520f42854dc6fbb58fff5673d04eac5ec77b85669914  package.json
+b8639405a64021a25a71bd6f50c4b78d656a155f33224ad25e8299e07ef25c63  .env.example
+- 文件行数: index.html 7,259 行 / 401,675 字节；server.js 910 行 / 42,268 字节
+- 验收后仅补充了文档（README/修复记录/验收报告/优化报告/本记录）与验收证据截图/日志；index.html、server.js、scripts/selfcheck.js、package.json、.env.example 与已验收解压副本逐字节一致（SHA-256 相同）。

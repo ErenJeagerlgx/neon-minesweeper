@@ -1,0 +1,27 @@
+回归与双语验收摘要（2026-12-24，3.2.0 最终版，规范入口 index.html）
+
+一、3.2.0 中英双语专项（tests/test_i18n.js）
+- 结果: RESULT 66/66 passed, exit 0, pageErrors 0, consoleErrors 0
+- 覆盖: 服务端中/英响应与 OAuth 页面、demo 昵称、中文默认→English 切换、localStorage + neon_lang Cookie、HUD/配置/难度/尺寸/guide/log/aria-label、规则弹窗、账号/演示登录、普通与技能模式 win/loss 的 toast/log、技能升级与发动、Revive/Rebirth 覆盖层与浮字英文、英文→中文恢复、实时浮字重绘、战绩弹窗、退出重登恢复 2 局、刷新英文持久化、微信二维码语言切换刷新 state 并完成英文回调、移动端 390×844 与 360×800 无横向溢出且无可见中文
+- 日志: 验收证据/test_i18n.log
+
+二、旧玩法与安全回归（全部在 3.2.0 最终 index.html / server.js 上重跑通过）
+- test_core.js        : CORE TESTS 31 PASS 31 FAIL 0 PAGE ERRORS 0
+- test_skills.js      : SKILL BOOM/SWEEP TESTS 16 PASS 16 FAIL 0 PAGE ERRORS 0
+- test_guess.js       : GUESS TESTS 14 PASS 14 FAIL 0 PAGE ERRORS 0
+- test_conflicts.js   : CONFLICTS & FX TESTS 16 PASS 16 FAIL 0 PAGE ERRORS 0 CTX2 ERR 0
+- test_immortal.js    : IMMORTAL TESTS 14 PASS 14 FAIL 0 PAGE ERRORS 0
+- test_revive.js      : REVIVE TESTS 23 PASS 23 FAIL 0 PAGE ERRORS 0
+- test_matrix.js      : MATRIX TESTS 50 PASS 0 FAIL PAGE ERRORS 0
+- test_ipad.js        : IPAD/TOUCH TESTS 10 PASS 10 FAIL 0 PAGE ERRORS 0
+- test_wechat_cloud.js: WECHAT CLOUD TESTS 47 PASS 0 FAIL
+- test_security_audit.js: SECURITY AUDIT 64 PASS, 0 FAIL
+- test_soak.js        : SOAK TEST PASS 720 CYCLES (30+30min accelerated, virtual 60min); avgCycleMs=117.53, worstCycleMs=697.9, pageErrors=[]
+- npm run check       : exit 0（server.js + scripts/selfcheck.js 语法检查）
+- npm run verify      : SELFCHECK 39 PASS, 0 FAIL
+- 日志: 验收证据/旧回归日志/test_core_320.log、test_ipad_320.log、reg2_*.log；验收证据/selfcheck.log
+
+三、3.1.0 历史证据（仍保留在 验收证据/ 与 旧回归日志/）
+- 3.1.0 基线: 真实运行验收 30/30；旧玩法日志 test_*_final.log；旧截图 accept_01..08。
+
+说明：回归脚本位于开发会话测试目录，属于验收工具，不是项目运行时依赖。全部脚本的 FILE 常量均指向 index.html。

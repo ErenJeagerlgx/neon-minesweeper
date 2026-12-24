@@ -1,0 +1,71 @@
+# ============================================================
+# NEON MINESWEEPER · Git 忽略规则
+# 目标：密钥、运行时数据、依赖、日志、缓存、截图大文件与发布压缩包不进仓库
+# ============================================================
+
+# ---------- 本地环境变量与密钥（绝不提交真实 AppSecret / Token / 密码） ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- 运行时 SQLite 数据（用户数据，不默认入库） ----------
+data/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ---------- 依赖与构建缓存 ----------
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+.tmp/
+.tmp-*/
+.tmp-tool-results/
+
+# ---------- 日志与测试临时产物 ----------
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.tmp-test-*/
+
+# ---------- 发布压缩包与本地备份（版本由 Git tag / GitHub Release 管理，不重复入库） ----------
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.bak
+*.backup
+
+# ---------- 验收截图与二进制证据不入库（需要留档时放 GitHub Release 或手动 git add -f 指定单张） ----------
+验收证据/**/*.png
+验收证据/**/*.jpg
+验收证据/**/*.jpeg
+
+# ---------- 操作系统与编辑器 ----------
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
