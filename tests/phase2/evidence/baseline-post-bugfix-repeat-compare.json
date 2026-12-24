@@ -1,0 +1,63 @@
+{
+  "kind": "phase2-skill-golden-comparison",
+  "generatedAt": "2026-12-24T11:24:01.014Z",
+  "baselineDir": "tests\\phase2\\evidence\\baselines",
+  "afterReport": "tests\\phase2\\evidence\\baseline-post-bugfix-repeat.json",
+  "afterLabel": "baseline-post-bugfix-repeat",
+  "afterDistSha256": "4d75556a6877085ec03b40bb4a827919f1e68af82e22dad89ae28a6835b014c3",
+  "afterGit": {
+    "branch": "feature/skill-registry",
+    "commit": "83c68217416571fcfbf0c05b573b58b691ccf11f"
+  },
+  "allPassed": true,
+  "checks": [
+    {
+      "skill": "boom",
+      "pass": true,
+      "stepCount": 23,
+      "baselineStepCount": 23,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "sweep",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "guess",
+      "pass": true,
+      "stepCount": 15,
+      "baselineStepCount": 15,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "immortal",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "revive",
+      "pass": true,
+      "stepCount": 16,
+      "baselineStepCount": 16,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "critical-order",
+      "pass": true,
+      "stepCount": 6,
+      "baselineStepCount": 6,
+      "firstDiff": null,
+      "pageErrors": []
+    }
+  ]
+}

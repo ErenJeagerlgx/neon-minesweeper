@@ -1,0 +1,2434 @@
+{
+  "kind": "phase2-skill-golden-baseline",
+  "skill": "critical-order",
+  "label": "baseline-post-bugfix",
+  "recordedAt": "2026-12-24T11:23:43.815Z",
+  "distSha256": "4d75556a6877085ec03b40bb4a827919f1e68af82e22dad89ae28a6835b014c3",
+  "distBytes": 411860,
+  "git": {
+    "branch": "feature/skill-registry",
+    "commit": "83c68217416571fcfbf0c05b573b58b691ccf11f"
+  },
+  "steps": {
+    "prepared": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "playing",
+        "minesPlaced": true,
+        "boomIndex": -1,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": {
+          "a": 6,
+          "b": 106,
+          "key": "6-106",
+          "via": "constraint"
+        },
+        "hasDeduction": true,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 2,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "125:0"
+        },
+        "immortal": {
+          "usedCount": 0,
+          "chargeClicks": 20,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": true
+        },
+        "revive": {
+          "charges": 1,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": false
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 0,
+          "immortalSaves": 0,
+          "reviveUsed": 0,
+          "reviveSaves": 0
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 0,
+          "knownMines": 0,
+          "flagged": 49,
+          "bySkill": 0,
+          "rebirth": 0
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 2 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 充能中…",
+            "button": {
+              "text": "充能中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "is-ready",
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 必猜目标 A (1,7) · B (2,7) 下一轮门槛：3 次 · 已发动 0 次 发动无伤猜测",
+            "button": {
+              "text": "发动无伤猜测",
+              "disabled": false,
+              "className": "skill-btn ready",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-armed",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 一局一次 连续 20 次安全点击激活 1 次：点击任意未清理格，安全格无事发生，踩雷则原地重生并继续扫雷。 连续安全点击 20 / 20 充能完成 · 本局可发动 1 次 取消守护",
+            "button": {
+              "text": "取消守护",
+              "disabled": false,
+              "className": "skill-btn armed",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "button": {
+              "text": "被动待命",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "必猜目标 A (1,7) · B (2,7)",
+        "candLineHas": true,
+        "boardClasses": [
+          "board",
+          "immortal-armed"
+        ],
+        "boardHint": "不死之身已发动：点击任意未清理格 · 踩雷将原地复活 · 右键 / Esc 取消",
+        "statusText": "不死之身守护中",
+        "statusTone": "rebirth",
+        "mineCount": "826",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [
+          6,
+          106
+        ],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash",
+          "color": "rgba(125,255,176,.34)",
+          "x": "50%",
+          "y": "45%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay",
+          "rx": "",
+          "ry": ""
+        },
+        "result": {
+          "hidden": true,
+          "title": "雷区肃清",
+          "sub": "",
+          "stats": "",
+          "best": ""
+        }
+      },
+      "probe": {
+        "audio": [
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "charge",
+            "args": []
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "charge",
+            "args": []
+          },
+          {
+            "method": "reveal",
+            "args": [
+              20
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              13
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "reveal",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "charge",
+            "args": []
+          },
+          {
+            "method": "immortalArm",
+            "args": []
+          }
+        ],
+        "fx": [
+          {
+            "method": "sparkCard",
+            "args": [
+              "#guessCard",
+              [
+                "54,231,255",
+                "166,107,255",
+                "255,255,255"
+              ]
+            ]
+          },
+          {
+            "method": "sparkCard",
+            "args": [
+              "#boomCard",
+              [
+                "255,179,71",
+                "255,106,92",
+                "255,230,176"
+              ]
+            ]
+          },
+          {
+            "method": "sparkCard",
+            "args": [
+              "#immortalCard",
+              [
+                "125,255,176",
+                "255,226,122",
+                "255,255,255"
+              ]
+            ]
+          },
+          {
+            "method": "sparkCard",
+            "args": [
+              "#immortalCard",
+              [
+                "125,255,176",
+                "255,226,122",
+                "255,255,255"
+              ]
+            ]
+          }
+        ],
+        "toasts": [
+          {
+            "className": "toast skill",
+            "text": "无伤猜测已就绪：在 A (1,7) / B (2,7) 中任选一格无伤试错"
+          },
+          {
+            "className": "toast skill",
+            "text": "连续安全点击达成，雷区爆破I已就绪（门槛 5 次）"
+          },
+          {
+            "className": "toast skill",
+            "text": "连续 20 次安全点击达成，「不死之身」已就绪（本局 1 次）"
+          },
+          {
+            "className": "toast rebirth",
+            "text": "不死之身守护中：放心点选一格，踩雷也能原地复活"
+          }
+        ],
+        "animations": []
+      }
+    },
+    "immortal_before_revive": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "playing",
+        "minesPlaced": true,
+        "boomIndex": -1,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": {
+          "a": 6,
+          "b": 106,
+          "key": "6-106",
+          "via": "constraint"
+        },
+        "hasDeduction": true,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 0,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "126:1"
+        },
+        "immortal": {
+          "usedCount": 1,
+          "chargeClicks": 0,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": false
+        },
+        "revive": {
+          "charges": 1,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": false
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 1,
+          "immortalSaves": 1,
+          "reviveUsed": 0,
+          "reviveSaves": 0
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          },
+          {
+            "type": "skill",
+            "text": "不死之身触发：(3,92) 是雷 · 原地重生，继续扫雷（本局次数已用尽）",
+            "textEn": "Immortal Body triggered: (3,92) is a mine · in-place rebirth, sweeping continues (No uses left this round)"
+          },
+          {
+            "type": "info",
+            "text": "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+            "textEn": "A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 1,
+          "knownMines": 1,
+          "flagged": 49,
+          "bySkill": 1,
+          "rebirth": 1
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 0 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 充能中…",
+            "button": {
+              "text": "充能中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "is-ready",
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 必猜目标 A (1,7) · B (2,7) 下一轮门槛：3 次 · 已发动 0 次 发动无伤猜测",
+            "button": {
+              "text": "发动无伤猜测",
+              "disabled": false,
+              "className": "skill-btn ready",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-spent",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 已耗尽 连续 20 次安全点击的 1 次机会已用尽。 连续安全点击 已使用 本局已使用 · 不死之身已耗尽 本局已使用",
+            "button": {
+              "text": "本局已使用",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "button": {
+              "text": "被动待命",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "必猜目标 A (1,7) · B (2,7)",
+        "candLineHas": true,
+        "boardClasses": [
+          "board"
+        ],
+        "boardHint": "左键揭开 · 右键插旗 · 数字代表周围 8 格的地雷数",
+        "statusText": "扫雷进行中",
+        "statusTone": "idle",
+        "mineCount": "825",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [
+          6,
+          106
+        ],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash run",
+          "color": "rgba(125,255,176,.5)",
+          "x": "117.81250000000001%",
+          "y": "31.166666666666664%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay",
+          "rx": "",
+          "ry": ""
+        },
+        "result": {
+          "hidden": true,
+          "title": "雷区肃清",
+          "sub": "",
+          "stats": "",
+          "best": ""
+        }
+      },
+      "probe": {
+        "audio": [
+          {
+            "method": "rebirth",
+            "args": []
+          }
+        ],
+        "fx": [
+          {
+            "method": "rebirth",
+            "args": [
+              1696.5,
+              280.5
+            ]
+          }
+        ],
+        "toasts": [
+          {
+            "className": "toast rebirth",
+            "text": "不死之身触发！此位置是雷，已无伤重生 · 继续扫雷"
+          }
+        ],
+        "animations": [
+          {
+            "target": "board",
+            "className": "rebirth-shake"
+          }
+        ]
+      },
+      "cells": {
+        "291": {
+          "mine": true,
+          "num": 0,
+          "revealed": true,
+          "flagged": false,
+          "knownMine": true,
+          "bySkill": true,
+          "boom": false,
+          "rebirth": true,
+          "reviveCounted": false
+        }
+      },
+      "meta": {
+        "mine1": 291
+      }
+    },
+    "revive_after_immortal": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "playing",
+        "minesPlaced": true,
+        "boomIndex": -1,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": {
+          "a": 6,
+          "b": 106,
+          "key": "6-106",
+          "via": "constraint"
+        },
+        "hasDeduction": true,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 0,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "126:1"
+        },
+        "immortal": {
+          "usedCount": 1,
+          "chargeClicks": 0,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": false
+        },
+        "revive": {
+          "charges": 0,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": true
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 1,
+          "immortalSaves": 1,
+          "reviveUsed": 1,
+          "reviveSaves": 1
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          },
+          {
+            "type": "skill",
+            "text": "不死之身触发：(3,92) 是雷 · 原地重生，继续扫雷（本局次数已用尽）",
+            "textEn": "Immortal Body triggered: (3,92) is a mine · in-place rebirth, sweeping continues (No uses left this round)"
+          },
+          {
+            "type": "info",
+            "text": "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+            "textEn": "A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 1,
+          "knownMines": 1,
+          "flagged": 49,
+          "bySkill": 1,
+          "rebirth": 1
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 0 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 充能中…",
+            "button": {
+              "text": "充能中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "is-ready",
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 必猜目标 A (1,7) · B (2,7) 下一轮门槛：3 次 · 已发动 0 次 发动无伤猜测",
+            "button": {
+              "text": "发动无伤猜测",
+              "disabled": false,
+              "className": "skill-btn ready",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-spent",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 已耗尽 连续 20 次安全点击的 1 次机会已用尽。 连续安全点击 已使用 本局已使用 · 不死之身已耗尽 本局已使用",
+            "button": {
+              "text": "本局已使用",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "is-reviving",
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
+            "button": {
+              "text": "复活中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "必猜目标 A (1,7) · B (2,7)",
+        "candLineHas": true,
+        "boardClasses": [
+          "board"
+        ],
+        "boardHint": "起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷",
+        "statusText": "起死回生 · 生命重启中",
+        "statusTone": "revive",
+        "mineCount": "825",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [
+          6,
+          106
+        ],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash run",
+          "color": "rgba(255,30,60,.58)",
+          "x": "120.17361111111111%",
+          "y": "31.166666666666664%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay run",
+          "rx": "1730.5px",
+          "ry": "280.5px"
+        },
+        "result": {
+          "hidden": true,
+          "title": "雷区肃清",
+          "sub": "",
+          "stats": "",
+          "best": ""
+        }
+      },
+      "probe": {
+        "audio": [
+          {
+            "method": "revive",
+            "args": []
+          }
+        ],
+        "fx": [
+          {
+            "method": "reviveAt",
+            "args": [
+              1730.5,
+              280.5
+            ]
+          }
+        ],
+        "toasts": [],
+        "animations": [
+          {
+            "target": "board",
+            "className": "revive-shake"
+          }
+        ]
+      },
+      "cells": {
+        "293": {
+          "mine": true,
+          "num": 0,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "rebirth": false,
+          "reviveCounted": false
+        }
+      },
+      "meta": {
+        "mine2": 293
+      }
+    },
+    "blocked_mine_hit_during_revive": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "playing",
+        "minesPlaced": true,
+        "boomIndex": -1,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": {
+          "a": 6,
+          "b": 106,
+          "key": "6-106",
+          "via": "constraint"
+        },
+        "hasDeduction": true,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 0,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "126:1"
+        },
+        "immortal": {
+          "usedCount": 1,
+          "chargeClicks": 0,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": false
+        },
+        "revive": {
+          "charges": 0,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": true
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 1,
+          "immortalSaves": 1,
+          "reviveUsed": 1,
+          "reviveSaves": 1
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          },
+          {
+            "type": "skill",
+            "text": "不死之身触发：(3,92) 是雷 · 原地重生，继续扫雷（本局次数已用尽）",
+            "textEn": "Immortal Body triggered: (3,92) is a mine · in-place rebirth, sweeping continues (No uses left this round)"
+          },
+          {
+            "type": "info",
+            "text": "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+            "textEn": "A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 1,
+          "knownMines": 1,
+          "flagged": 49,
+          "bySkill": 1,
+          "rebirth": 1
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 0 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 充能中…",
+            "button": {
+              "text": "充能中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "is-ready",
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 必猜目标 A (1,7) · B (2,7) 下一轮门槛：3 次 · 已发动 0 次 发动无伤猜测",
+            "button": {
+              "text": "发动无伤猜测",
+              "disabled": false,
+              "className": "skill-btn ready",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-spent",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 已耗尽 连续 20 次安全点击的 1 次机会已用尽。 连续安全点击 已使用 本局已使用 · 不死之身已耗尽 本局已使用",
+            "button": {
+              "text": "本局已使用",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "is-reviving",
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
+            "button": {
+              "text": "复活中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "必猜目标 A (1,7) · B (2,7)",
+        "candLineHas": true,
+        "boardClasses": [
+          "board"
+        ],
+        "boardHint": "起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷",
+        "statusText": "起死回生 · 生命重启中",
+        "statusTone": "revive",
+        "mineCount": "825",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [
+          6,
+          106
+        ],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash run",
+          "color": "rgba(255,30,60,.58)",
+          "x": "120.17361111111111%",
+          "y": "31.166666666666664%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay run",
+          "rx": "1730.5px",
+          "ry": "280.5px"
+        },
+        "result": {
+          "hidden": true,
+          "title": "雷区肃清",
+          "sub": "",
+          "stats": "",
+          "best": ""
+        }
+      },
+      "probe": {
+        "audio": [],
+        "fx": [],
+        "toasts": [],
+        "animations": []
+      },
+      "cells": {
+        "293": {
+          "mine": true,
+          "num": 0,
+          "revealed": false,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": false,
+          "rebirth": false,
+          "reviveCounted": false
+        }
+      },
+      "meta": {
+        "mineBlocked": 293
+      }
+    },
+    "revive_finished": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "playing",
+        "minesPlaced": true,
+        "boomIndex": -1,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": {
+          "a": 6,
+          "b": 106,
+          "key": "6-106",
+          "via": "constraint"
+        },
+        "hasDeduction": true,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 0,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "126:1"
+        },
+        "immortal": {
+          "usedCount": 1,
+          "chargeClicks": 0,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": false
+        },
+        "revive": {
+          "charges": 0,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": false
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 1,
+          "immortalSaves": 1,
+          "reviveUsed": 1,
+          "reviveSaves": 1
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          },
+          {
+            "type": "skill",
+            "text": "不死之身触发：(3,92) 是雷 · 原地重生，继续扫雷（本局次数已用尽）",
+            "textEn": "Immortal Body triggered: (3,92) is a mine · in-place rebirth, sweeping continues (No uses left this round)"
+          },
+          {
+            "type": "info",
+            "text": "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+            "textEn": "A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」完成复活，恢复正常扫雷",
+            "textEn": "“Revive” completed — sweeping resumes"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 1,
+          "knownMines": 1,
+          "flagged": 49,
+          "bySkill": 1,
+          "rebirth": 1
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 0 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 充能中…",
+            "button": {
+              "text": "充能中…",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "is-ready",
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 必猜目标 A (1,7) · B (2,7) 下一轮门槛：3 次 · 已发动 0 次 发动无伤猜测",
+            "button": {
+              "text": "发动无伤猜测",
+              "disabled": false,
+              "className": "skill-btn ready",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-spent",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 已耗尽 连续 20 次安全点击的 1 次机会已用尽。 连续安全点击 已使用 本局已使用 · 不死之身已耗尽 本局已使用",
+            "button": {
+              "text": "本局已使用",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "button": {
+              "text": "被动待命",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "必猜目标 A (1,7) · B (2,7)",
+        "candLineHas": true,
+        "boardClasses": [
+          "board"
+        ],
+        "boardHint": "左键揭开 · 右键插旗 · 数字代表周围 8 格的地雷数",
+        "statusText": "扫雷进行中",
+        "statusTone": "idle",
+        "mineCount": "825",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [
+          6,
+          106
+        ],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash run",
+          "color": "rgba(255,30,60,.58)",
+          "x": "120.17361111111111%",
+          "y": "31.166666666666664%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay",
+          "rx": "1730.5px",
+          "ry": "280.5px"
+        },
+        "result": {
+          "hidden": true,
+          "title": "雷区肃清",
+          "sub": "",
+          "stats": "",
+          "best": ""
+        }
+      },
+      "probe": {
+        "audio": [],
+        "fx": [],
+        "toasts": [
+          {
+            "className": "toast revive",
+            "text": "起死回生完成！继续扫雷"
+          }
+        ],
+        "animations": []
+      }
+    },
+    "lose_settlement": {
+      "state": {
+        "mode": "skill",
+        "difficulty": "hard",
+        "size": "xxl",
+        "rows": 50,
+        "cols": 100,
+        "totalCells": 5000,
+        "totalMines": 875,
+        "totalSafe": 4125,
+        "status": "lost",
+        "minesPlaced": true,
+        "boomIndex": 293,
+        "flagMode": false,
+        "soundOn": true,
+        "zoom": 1,
+        "candidate": null,
+        "hasDeduction": false,
+        "previewCenter": null,
+        "previewEls": [],
+        "boom": {
+          "usedCount": 0,
+          "chargeClicks": 0,
+          "armed": false,
+          "tier": 1,
+          "tierUses": 0,
+          "threshold": 5
+        },
+        "sweep": {
+          "level": 0,
+          "charges": 0,
+          "armed": false,
+          "unlockedI": false,
+          "unlockedII": false,
+          "usedI": false,
+          "usedII": false,
+          "hoverIdx": null,
+          "previewEls": []
+        },
+        "guess": {
+          "usedCount": 0,
+          "creditCount": 2,
+          "active": false,
+          "counted": [
+            "1700-1701",
+            "6-106"
+          ],
+          "cacheKey": "126:1"
+        },
+        "immortal": {
+          "usedCount": 1,
+          "chargeClicks": 0,
+          "freeUse": 0,
+          "maxUses": 1,
+          "rectBonus": false,
+          "armed": false
+        },
+        "revive": {
+          "charges": 0,
+          "flagProgress": 0,
+          "correctFlags": 50,
+          "credited": [
+            105,
+            120,
+            123,
+            125,
+            13,
+            134,
+            146,
+            148,
+            157,
+            16,
+            160,
+            17,
+            175,
+            193,
+            196,
+            205,
+            217,
+            218,
+            224,
+            227,
+            228,
+            231,
+            233,
+            237,
+            238,
+            248,
+            250,
+            26,
+            264,
+            265,
+            271,
+            275,
+            276,
+            279,
+            289,
+            34,
+            36,
+            37,
+            41,
+            43,
+            52,
+            53,
+            6,
+            65,
+            66,
+            67,
+            70,
+            72,
+            9,
+            97
+          ],
+          "active": false
+        },
+        "stats": {
+          "clicks": 20,
+          "flags": 50,
+          "boomUsed": 0,
+          "boomMines": 0,
+          "sweepUsed": 0,
+          "sweepMines": 0,
+          "guessUsed": 0,
+          "guessMines": 0,
+          "immortalUsed": 1,
+          "immortalSaves": 1,
+          "reviveUsed": 1,
+          "reviveSaves": 1
+        },
+        "logs": [
+          {
+            "type": "info",
+            "text": "golden",
+            "textEn": "golden"
+          },
+          {
+            "type": "skill",
+            "text": "极端 XXL 专属技能「起死回生」已启用：每正确标出 50 个雷位获得 1 次（可叠加）",
+            "textEn": "Extreme XXL exclusive skill “Revive” enabled: each 50 correctly flagged mines grants 1 use (stackable)"
+          },
+          {
+            "type": "info",
+            "text": "首击安全区已生成 · 875 枚地雷就位",
+            "textEn": "First-click safe zone ready · 875 mines placed"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 75 格安全区",
+            "textEn": "Cascade opened 75 safe cells"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (18,1) / B (18,2)（预判 1/2）",
+            "textEn": "Forced 50/50 detected: A (18,1) / B (18,2) (reads 1/2)"
+          },
+          {
+            "type": "warn",
+            "text": "检测到无解二选一：A (1,7) / B (2,7)（预判 2/2）",
+            "textEn": "Forced 50/50 detected: A (1,7) / B (2,7) (reads 2/2)"
+          },
+          {
+            "type": "skill",
+            "text": "「无伤猜测」充能完毕，可锁定 A / B 发动",
+            "textEn": "“Safe Guess” fully charged — lock A / B and activate"
+          },
+          {
+            "type": "skill",
+            "text": "「雷区爆破I」充能完毕！",
+            "textEn": "Demolition I fully charged!"
+          },
+          {
+            "type": "info",
+            "text": "连锁展开 20 格安全区",
+            "textEn": "Cascade opened 20 safe cells"
+          },
+          {
+            "type": "skill",
+            "text": "连续 20 次安全点击达成 · 「不死之身」已就绪",
+            "textEn": "20 consecutive safe clicks reached · Immortal Body ready"
+          },
+          {
+            "type": "skill",
+            "text": "「不死之身」已发动：本局剩余 1 次机会 · 点击任意未清理格，踩雷将原地重生",
+            "textEn": "“Immortal Body” activated: 1 use left this round · Click any uncleared cell; a mine triggers an in-place rebirth"
+          },
+          {
+            "type": "skill",
+            "text": "不死之身触发：(3,92) 是雷 · 原地重生，继续扫雷（本局次数已用尽）",
+            "textEn": "Immortal Body triggered: (3,92) is a mine · in-place rebirth, sweeping continues (No uses left this round)"
+          },
+          {
+            "type": "info",
+            "text": "踩雷中断了未充满的安全连击，爆破 / 不死充能重新计数",
+            "textEn": "A mine broke the unfinished safe-click streak; Demolition / Immortal Body charge restarted"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+          },
+          {
+            "type": "skill",
+            "text": "「起死回生」完成复活，恢复正常扫雷",
+            "textEn": "“Revive” completed — sweeping resumes"
+          },
+          {
+            "type": "danger",
+            "text": "踩雷！位置 (3,94) · 对局结束",
+            "textEn": "Mine hit! Cell (3,94) · Round over"
+          }
+        ],
+        "cells": {
+          "revealedSafe": 125,
+          "revealedMines": 2,
+          "knownMines": 1,
+          "flagged": 49,
+          "bySkill": 1,
+          "rebirth": 1
+        }
+      },
+      "ui": {
+        "panelHidden": false,
+        "guideHidden": true,
+        "panelTag": "SKILL MODE · 5",
+        "cards": {
+          "boom": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "💥 雷区爆破I 主动 · 3×3 连续安全点击 5 次充能。发动后炸开 3×3 区域：地雷显形不判负，安全格显示数字或空白。 连续安全点击 0 / 5 再发动 3 次可升级 II · 下轮门槛 10 次 对局结束",
+            "button": {
+              "text": "对局结束",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": {
+              "hidden": true,
+              "text": "升级 II",
+              "disabled": true,
+              "title": "",
+              "aria": null
+            }
+          },
+          "sweep": {
+            "hidden": false,
+            "classes": [
+              "is-locked",
+              "skill-card"
+            ],
+            "text": "⚔️ 横扫千军 未解锁 · 等 II 升级为雷区爆破II 时解锁一次横扫千军I：任选一行，扫出整行地雷与信息；升级为雷区爆破III 时进阶 II。 解锁进度 未解锁 升级为 雷区爆破II 后解锁 I · 升级 III 后进阶 II 未解锁",
+            "button": {
+              "text": "未解锁",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "guess": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "🛡️ 无伤猜测 预判 · A/B 逻辑无解且只能二选一时自动标出 A / B，每遇到 1 次累积 1 格预判；累计 2 次可发动，在 A / B 中任选一格：踩雷无伤并显形。 无解二选一累积 2 / 2 对局已结束 下一轮门槛：3 次 · 已发动 0 次 对局结束",
+            "button": {
+              "text": "对局结束",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "immortal": {
+            "hidden": false,
+            "classes": [
+              "is-spent",
+              "skill-card"
+            ],
+            "text": "♾️ 不死之身 保命 · 已耗尽 连续 20 次安全点击的 1 次机会已用尽。 连续安全点击 已使用 本局已使用 · 不死之身已耗尽 对局结束",
+            "button": {
+              "text": "对局结束",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "",
+              "aria": null
+            },
+            "upgrade": null
+          },
+          "revive": {
+            "hidden": false,
+            "classes": [
+              "skill-card"
+            ],
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 对局结束",
+            "button": {
+              "text": "对局结束",
+              "disabled": true,
+              "className": "skill-btn",
+              "title": "被动技能：未使用任何技能时误触地雷会自动消耗 1 次并触发复活，无需手动点击",
+              "aria": null
+            },
+            "upgrade": null
+          }
+        },
+        "candLine": "对局已结束",
+        "candLineHas": false,
+        "boardClasses": [
+          "board"
+        ],
+        "boardHint": "触雷位置已标记 · 可「查看棋盘」复盘或再来一局",
+        "statusText": "雷区引爆 · 失败",
+        "statusTone": "bad",
+        "mineCount": "000",
+        "mineNegative": false,
+        "flagToggleActive": false,
+        "clearProgressWidth": "3%",
+        "candidateCells": [],
+        "activePickCells": [],
+        "boomPreviewCells": [],
+        "boomCenterCells": [],
+        "sweepPreviewCells": [],
+        "sweepCenterCells": [],
+        "flash": {
+          "className": "fx-flash run",
+          "color": "rgba(255,70,95,.56)",
+          "x": "50%",
+          "y": "45%"
+        },
+        "reviveFx": {
+          "className": "revive-overlay",
+          "rx": "1730.5px",
+          "ry": "280.5px"
+        },
+        "result": {
+          "hidden": false,
+          "title": "踩到地雷了",
+          "sub": "爆点位于 (3,94)。先看清数字与二选一，再用技能把风险变成筹码。",
+          "stats": "用时<已用时> 难度 / 尺寸 困难 · 极端 XXL 棋盘规模 100×50 · 875 雷 模式 技能模式 雷数核对 已确认雷 2 / 875 · 已标旗 49 · 剩余计数 824 技能发动 & 清理进度 爆破最高 I 级 / 0 次（显形 0 雷） · 横扫 0 次（0 雷） · 无伤 0 次 · 不死 1 次（重生 1 次） · 起死回生 1 次 · 安全格 125 / 4125",
+          "best": "本配置最佳 · 暂无纪录"
+        }
+      },
+      "probe": {
+        "audio": [
+          {
+            "method": "lose",
+            "args": []
+          }
+        ],
+        "fx": [],
+        "toasts": [
+          {
+            "className": "toast danger",
+            "text": "踩到地雷了！爆点 (3,94)"
+          }
+        ],
+        "animations": [
+          {
+            "target": "board",
+            "className": "shake"
+          }
+        ]
+      },
+      "cells": {
+        "293": {
+          "mine": true,
+          "num": 0,
+          "revealed": true,
+          "flagged": false,
+          "knownMine": false,
+          "bySkill": false,
+          "boom": true,
+          "rebirth": false,
+          "reviveCounted": false
+        }
+      },
+      "meta": {
+        "mine3": 293
+      }
+    }
+  },
+  "pageErrors": []
+}

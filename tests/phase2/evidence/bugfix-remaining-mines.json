@@ -1,6 +1,6 @@
 {
   "kind": "phase2-bugfix-remaining-mines-regression",
-  "generatedAt": "2026-12-24T11:17:55.132Z",
+  "generatedAt": "2026-12-24T11:23:26.628Z",
   "distSha256": "4d75556a6877085ec03b40bb4a827919f1e68af82e22dad89ae28a6835b014c3",
   "git": null,
   "cases": {

@@ -274,22 +274,25 @@ const INSTALL_PROBES = () => {
     };
   };
 
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   p2.helpers = {
-    start({ mode = 'skill', difficulty = 'hard', size = 'l', firstIdx = null } = {}) {
+    async start({ mode = 'skill', difficulty = 'hard', size = 'l', firstIdx = null } = {}) {
       const nm = window.NeonMines, S = nm.state;
       S.mode = mode; S.difficulty = difficulty; S.size = size;
       nm.startNewGame('golden');
       if (firstIdx != null) nm.handleLeftClick(firstIdx);
+      await nextFrame(); // 等 startNewGame 调度的 fitBoard() 完成，避免布局未稳定导致坐标漂移
       return { rows: S.rows, cols: S.cols, mines: S.totalMines, status: S.status };
     },
     // 找到一个不会触发「闭合矩形开局」加成、可正常游玩的普通开局
-    startNoRect({ mode = 'skill', difficulty = 'hard', size = 'l', maxTries = 80 } = {}) {
+    async startNoRect({ mode = 'skill', difficulty = 'hard', size = 'l', maxTries = 80 } = {}) {
       const nm = window.NeonMines, S = nm.state;
       for (let idx = 0; idx < maxTries && idx < 5000; idx++) {
         S.mode = mode; S.difficulty = difficulty; S.size = size;
         nm.startNewGame('golden');
         nm.handleLeftClick(idx);
         if (S.status === 'playing' && !S.immortal.rectBonus) {
+          await nextFrame();
           return { firstIdx: idx, rows: S.rows, cols: S.cols, mines: S.totalMines, status: S.status };
         }
       }

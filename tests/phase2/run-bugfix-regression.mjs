@@ -21,9 +21,9 @@ const result = {
 try {
   // 场景 1：20×20、70 雷，插 44 面旗、只剩最后 1 个安全格时获胜。
   // 修复前 HUD 公式 = 70 - 44 - 70 = -44（与用户截图一致），修复后应为 0。
-  const winSetup = await page.evaluate(() => {
+  const winSetup = await page.evaluate(async () => {
     const nm = window.NeonMines, S = nm.state;
-    const info = window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
+    const info = await window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
     let lastSafe = -1, flags = 0, mines = 0;
     for (let i = 0; i < S.totalCells; i++) {
       const c = S.cells[i];
@@ -60,9 +60,9 @@ try {
   result.cases.winWith44Flags = { pass: true, ...winSetup };
 
   // 场景 2：失败结算后同样归零，不再显示剩余未确认雷数。
-  const loseSetup = await page.evaluate(() => {
+  const loseSetup = await page.evaluate(async () => {
     const nm = window.NeonMines, S = nm.state;
-    window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
+    await window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
     let bomb = -1, flags = 0;
     for (let i = 0; i < S.totalCells; i++) {
       const c = S.cells[i];
@@ -90,9 +90,9 @@ try {
   result.cases.loseWithFlags = { pass: true, ...loseSetup };
 
   // 场景 3：对局进行中计数仍按“总雷数 - 已插旗 - 已确认雷”正常变化，不是永远显示 0。
-  const playing = await page.evaluate(() => {
+  const playing = await page.evaluate(async () => {
     const nm = window.NeonMines, S = nm.state;
-    window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
+    await window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'm' });
     let flags = 0;
     for (let i = 0; i < S.totalCells && flags < 3; i++) {
       if (S.cells[i].mine) { S.cells[i].flagged = true; flags++; }
