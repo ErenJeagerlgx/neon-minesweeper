@@ -54,16 +54,20 @@
 
 | 路径 | 说明 |
 |---|---|
-| `index.html` | 完整游戏前端（含已注入的 Cloudflare 账号 UI/同步逻辑）；`scripts/apply-cloud-ui.mjs` 为注入脚本 |
-| `frontend/` | 账号弹窗 HTML/CSS 与 `cloud-section.js`（注入 `index.html` 的源） |
+| `index.html` | 完整游戏前端（单文件；AudioFX 区段由 `frontend/audiofx.js` 同步生成）；`scripts/apply-cloud-ui.mjs` 为账号 UI 注入脚本 |
+| `frontend/` | `audiofx.js`（AudioFX 模块源，唯一事实来源）、账号弹窗 HTML/CSS 与 `cloud-section.js`（注入 `index.html` 的源） |
 | `worker/` | Workers 后端：`index.js`（路由/核心业务）、`auth.js`（PBKDF2/会话）、`guards.js`（限流/冷却/异常）、`turnstile.js`、`validate.js`、`scores.js`、`util.js`、`config.js` |
 | `migrations/0001_init.sql` | D1 初始化迁移（12 张表 + 索引 + 默认设置） |
 | `wrangler.jsonc` | Worker + D1 绑定 + 路由 + 非敏感 vars |
 | `.dev.vars.example` | 本地开发环境变量示例（不含真实密钥） |
-| `scripts/build-site.mjs` | 从 `index.html` 生成 `dist/index.html` 与 `dist/_headers`（CSP/HSTS） |
+| `scripts/build-site.mjs` | 从 `index.html`（并按 `frontend/audiofx.js` 装配 AudioFX 块）生成 `dist/index.html` 与 `dist/_headers`（CSP/HSTS） |
+| `scripts/audiofx-module.mjs` / `sync-audiofx.mjs` | AudioFX 模块源 → 内联块的装配逻辑与同步/校验脚本（`npm run sync:audiofx` / `check:audiofx`） |
 | `scripts/backup-d1.mjs` / `restore-d1.mjs` | D1 备份（SQL+SHA-256+清单）与整库恢复脚本 |
-| `scripts/check-syntax.mjs` | `npm run check` 静态语法/配置检查 |
+| `scripts/check-syntax.mjs` | `npm run check` 静态语法/配置检查 + AudioFX 同步/唯一实例/无全局污染检查 |
 | `tests/cloudflare/` | 本地 API、E2E、公网远程验收、游戏烟测、mock Turnstile 与 JSON 报告 |
+| `tests/phase1/` | 第一阶段 AudioFX 迁移对照回归脚本与证据（基线/迁移后/对比/AB 性能 JSON） |
+| `tests/run-all.mjs` | 统一测试入口 `npm test`：静态检查→构建→phase1→对比→AB 性能→烟测→本地 API→E2E（自动启停本地 8787/8799） |
+| `docs/phase1/` | 第一阶段依赖地图、AudioFX 接口、构建/测试流程、对照测试报告、验收交付清单、下一阶段目标架构（技能注册中心） |
 | `docs/` | Cloudflare 部署教程、用户账号系统说明、数据库备份恢复教程、自动化测试报告、安全检查报告、修改记录、部署验收报告、截图 |
 | `server.js`、`scripts/selfcheck.js` | 3.2.0 旧 Node.js 后端与自检，**保留作历史参考**，不参与 Cloudflare 运行 |
 
@@ -84,9 +88,14 @@ npm run dev
 node tests/cloudflare/mock-turnstile.mjs
 
 # 4) 构建静态站并运行测试（dist 为生成物，不入库）
+npm run sync:audiofx      # 修改 frontend/audiofx.js 后同步 index.html 内联 AudioFX 块
+npm run check             # 静态检查（含 AudioFX 同步/唯一实例/无全局污染）
 npm run build:site
-npm run check
-npm run test:cf-local      # 本地 API/安全 15 项（会重置本地 D1）
+npm run test:phase1       # 第一阶段对照回归 11 项（静态服务 + 模拟 AudioContext 探针，无需 Worker）
+npm run test:phase1:compare  # 与基线证据逐项对比（11 项）
+npm run test:phase1:perf  # 迁移前后 A/B 交替性能对比（5 轮）
+npm test                  # 统一全量本地入口：上述 + 烟测 + 本地 API/安全 + 本地 E2E（自动启停 wrangler/mock）
+npm run test:cf-local      # 本地 API/安全 15 项（会重置本地 D1，可单独运行）
 npm run test:e2e           # 本地浏览器 E2E 10 项（脚本自行启动 8788 静态/代理）
 npm run test:game-smoke    # 游戏前端烟测 6 项（需 8787 运行）
 
@@ -107,6 +116,12 @@ npm run test:cf-remote
 6. [修改记录](docs/修改记录.md) — 3.2.0 → 3.3.0 逐项修改与修复。
 7. [部署验收报告](docs/部署验收报告.md) — 资源 ID、公网状态、真实注册/持久化/跨浏览器验收、费用与仍需本人完成事项。
 8. 旧 3.2.0 参考资料：[API.md](API.md)（3.2.0 旧契约，已归档）· [ARCHITECTURE.md](ARCHITECTURE.md)（3.2.0 旧架构）· [DEVELOPMENT.md](DEVELOPMENT.md)（旧规范）· [CHANGELOG.md](CHANGELOG.md)。
+
+### 第一阶段工程化（`feature/audiofx-module`，待验收）
+
+9. [第一阶段验收交付清单](docs/phase1/05-验收交付清单.md) — 7 项交付总览、修改文件清单、未解决问题与回滚方法
+10. [依赖地图与 AudioFX 评估](docs/phase1/01-依赖地图与AudioFX评估.md) · [AudioFX 模块接口说明](docs/phase1/02-AudioFX模块接口说明.md) · [统一构建与测试流程](docs/phase1/03-构建与测试流程.md) · [迁移前后对照测试报告](docs/phase1/04-迁移前后对照测试报告.md)
+11. [下一阶段目标架构 · 技能注册中心](docs/phase1/06-下一阶段目标架构-技能注册中心.md) — 用户提出的理想结构记录；**第一阶段未实施技能重构**
 
 ## 六、已知限制与注意事项
 
