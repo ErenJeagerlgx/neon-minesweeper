@@ -68,7 +68,7 @@
 1. Playwright 自动化下真实 Turnstile 复选框点击不触发挑战请求（Cloudflare 反自动化），因此公网注册由**真实 Edge 界面手动完成**，随后 `run-remote-tests.mjs` 以 `NEON_REMOTE_USER/NEON_REMOTE_PASS` 复用该已注册账号验证登录、游客合并、跨浏览器恢复与 D1 持久化；脚本测试 05 名称已明确标注“跳过自动化无法完成的真实 Turnstile 注册”。没有为通过 Turnstile 添加任何反检测/绕过参数。
 2. 生产 Workers WebCrypto 对 PBKDF2 的硬上限是 **100000 次迭代**，高于此值会抛 `NotSupportedError`（本地 Node/Miniflare 不复现）。因此 `PBKDF2_ITERATIONS = 100000`，这是本运行环境允许的最大值；若未来需要更强口令哈希，应评估 Workers 原生支持的替代方案或更大算力，而非继续调高到生产不支持的值。
 3. 本轮公网验收使用一个一次性测试账号；密码与 `.cloudflare-turnstile.json` 等密钥均在本地忽略文件中，未写入仓库或公开文档。`.cloudflare-remote-test.json` 不随仓库提交。
-4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.5.2 以 `README.md`、`docs/phase1/`、`docs/phase2/`、`docs/cn-direct/` 与 3.3.0 云端文档为准。
+4. 3.2.0 的历史文档（根目录 `修复记录.md`、`验收报告.md`、`生产部署清单.md`、`API.md`、`ARCHITECTURE.md`、`DEVELOPMENT.md` 等）描述的是旧 Node.js + 本地 SQLite + 微信登录版本，**仅作历史归档**；当前 3.6.0 以 `README.md`、`docs/phase1/`、`docs/phase2/`、`docs/cn-direct/` 与 3.3.0 云端文档为准。
 
 ## 二、功能清单
 
