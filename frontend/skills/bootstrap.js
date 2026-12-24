@@ -28,6 +28,7 @@ const SkillContext = {
 
 SkillRegistry.register(createBoomSkill(SkillContext));
 SkillRegistry.register(createSweepSkill(SkillContext));
+S.sweep = SkillRegistry.getState('sweep', SkillContext);
 SkillRegistry.register(createGuessSkill(SkillContext));
 SkillRegistry.register(createImmortalSkill(SkillContext));
 S.immortal = SkillRegistry.getState('immortal', SkillContext);

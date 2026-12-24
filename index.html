@@ -2239,7 +2239,7 @@ const S = {
   flagMode:false, soundOn:true,
   zoom:1,
   boom:{ usedCount:0, chargeClicks:0, armed:false, tier:1, tierUses:0, threshold:5 },
-  sweep:{ level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] },
+  sweep:null,
   guess:{ usedCount:0, creditCount:0, active:false, counted:new Set(), cacheKey:'', cachedResult:null },
   immortal:null,
   revive:null,
@@ -2317,19 +2317,7 @@ function revealReviveCardSoon(){
     }
   });
 }
-function sweepArea(center, level){
-  const lv = level || S.sweep.level || 1;
-  const r = Math.floor(center / S.cols), c = center % S.cols;
-  const arr = [];
-  for(let cc = 0; cc < S.cols; cc++) arr.push(r * S.cols + cc);
-  if(lv >= 2){
-    for(let rr = 0; rr < S.rows; rr++){
-      const i = rr * S.cols + c;
-      if(arr.indexOf(i) < 0) arr.push(i);
-    }
-  }
-  return arr;
-}
+function sweepArea(center, level){ return SkillRegistry.dispatch('sweep', 'area', { center, level }, SkillContext); }
 function anySkillArmed(){ return SkillRegistry.anyTargeting(SkillContext); }
 function rcLabel(idx){
   const r = Math.floor(idx / S.cols) + 1;
@@ -4259,14 +4247,10 @@ function clearTransientFx(){
   }
   S.previewEls = [];
   S.previewCenter = null;
-  if(S.sweep && S.sweep.previewEls && S.sweep.previewEls.length){
-    for(const i of S.sweep.previewEls){ const node = S.els[i]; if(node) node.classList.remove('sweep-preview','sweep-center'); }
-  }
-  if(S.sweep){ S.sweep.previewEls = []; S.sweep.hoverIdx = null; }
+  SkillRegistry.dispatch('sweep', 'clearTransient', {}, SkillContext);
   if(S.revive && S.revive.timerId){ clearTimeout(S.revive.timerId); S.revive.timerId = 0; }
   if(S.revive){ S.revive.active = false; }
   if(S.boom){ S.boom.armed = false; }
-  if(S.sweep){ S.sweep.armed = false; S.sweep.hoverIdx = null; }
   if(S.guess){ S.guess.active = false; S.guess.cacheKey = ''; S.guess.cachedResult = null; }
   if(S.immortal){ S.immortal.armed = false; }
   if(el.reviveFx){ el.reviveFx.classList.remove('run', 'flash'); }
@@ -5701,27 +5685,7 @@ function applyBoomPreview(){
   S.previewEls = area.slice();
 }
 
-function applySweepPreview(){
-  if(S.sweep && S.sweep.previewEls && S.sweep.previewEls.length){
-    for(const i of S.sweep.previewEls){
-      const node = S.els[i];
-      if(node) node.classList.remove('sweep-preview','sweep-center');
-    }
-  }
-  if(!S.sweep) return;
-  S.sweep.previewEls = [];
-  if(!S.sweep.armed || S.status !== 'playing' || S.sweep.hoverIdx == null || S.sweep.charges <= 0) return;
-  const idx = S.sweep.hoverIdx;
-  if(idx < 0 || idx >= S.totalCells || !S.cells[idx]) return;
-  const area = sweepArea(idx, S.sweep.level);
-  for(const j of area){
-    const node = S.els[j];
-    if(!node) continue;
-    node.classList.add('sweep-preview');
-    if(j === idx) node.classList.add('sweep-center');
-  }
-  S.sweep.previewEls = area.slice();
-}
+function applySweepPreview(){ return SkillRegistry.dispatch('sweep', 'applyPreview', {}, SkillContext); }
 
 function syncAll(){
   const playing = S.status === 'playing';
@@ -6192,7 +6156,7 @@ function onBoomButton(){
   if(S.status !== 'playing') return;
   if(S.boom.chargeClicks < boomThreshold()) return;
   if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
-  S.sweep.armed = false; S.sweep.hoverIdx = null;
+  SkillRegistry.dispatch('sweep', 'cancel', {}, SkillContext);
   S.guess.active = false; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
   S.boom.armed = true; S.previewCenter = null;
   const info = boomTierInfo();
@@ -6201,32 +6165,9 @@ function onBoomButton(){
   syncAll();
 }
 
-/* 横扫千军解锁奖励：升级到雷区爆破II 解锁 I；升级到雷区爆破III 后进阶 II */
-function unlockSweepI(){
-  if(S.mode !== 'skill' || S.sweep.unlockedI) return;
-  S.sweep.unlockedI = true;
-  S.sweep.level = Math.max(1, S.sweep.level);
-  S.sweep.charges = 1;
-  S.sweep.armed = false; S.sweep.hoverIdx = null;
-  addLog(BI('「雷区爆破II」升级奖励：解锁一次「横扫千军I」 · 任选一行横扫整行', 'Demolition II upgrade reward: unlocked one Sweep Strike I · Pick any row to sweep it'), 'skill');
-  showToast(BI('解锁「横扫千军I」！任选一行，扫出整行地雷与信息', 'Sweep Strike I unlocked! Pick any row to sweep all its mines and clues.'), 'sweep', 3600);
-  AudioFX.charge();
-  FX.sparkCard(el.sweepCard, ['124,247,255','167,139,250','255,106,213','255,255,255']);
-  if(el.sweepCard) restartClass(el.sweepCard, 'unlock-flash', 820);
-}
-
-function unlockSweepII(){
-  if(S.mode !== 'skill' || S.sweep.unlockedII) return;
-  S.sweep.unlockedII = true;
-  S.sweep.level = 2;
-  S.sweep.charges = 1;
-  S.sweep.armed = false; S.sweep.hoverIdx = null;
-  addLog(BI('「雷区爆破III」升级奖励：横扫千军进阶 II · 任选一格横扫整行与整列', 'Demolition III upgrade reward: Sweep Strike advanced to II · Pick any cell to sweep its row and column'), 'skill');
-  showToast(BI('横扫千军进阶 II！任选一格，横扫该格所在行与列', 'Sweep Strike advanced to II! Pick any cell to sweep its entire row and column.'), 'sweep', 3800);
-  AudioFX.charge();
-  FX.sparkCard(el.sweepCard, ['124,247,255','167,139,250','255,106,213','255,255,255']);
-  if(el.sweepCard) restartClass(el.sweepCard, 'unlock-flash', 820);
-}
+/* 横扫千军解锁奖励已迁入 frontend/skills/sweep.js；以下为兼容入口 */
+function unlockSweepI(){ return SkillRegistry.dispatch('sweep', 'unlockI', {}, SkillContext); }
+function unlockSweepII(){ return SkillRegistry.dispatch('sweep', 'unlockII', {}, SkillContext); }
 
 function onBoomUpgrade(){
   if(S.mode !== 'skill' || S.status !== 'playing' || reviveActive()) return;
@@ -6313,81 +6254,11 @@ function executeBoom(center){
 }
 
 /* ============================================================
-   技能：横扫千军 I / II
+   技能：横扫千军已迁移至 frontend/skills/sweep.js；以下为兼容入口
    ============================================================ */
-function onSweepButton(){
-  if(S.mode !== 'skill' || reviveActive()) return;
-  if(S.sweep.armed){
-    S.sweep.armed = false; S.sweep.hoverIdx = null;
-    addLog(BI('已取消「横扫千军」瞄准', 'Sweep Strike aim cancelled'), 'info');
-    AudioFX.click(); syncAll();
-    return;
-  }
-  if(S.status !== 'playing' || S.sweep.level <= 0 || S.sweep.charges <= 0) return;
-  if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
-  S.boom.armed = false; S.previewCenter = null;
-  S.guess.active = false; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
-  S.sweep.armed = true; S.sweep.hoverIdx = null;
-  const lv = S.sweep.level;
-  addLog(BI('「横扫千军' + (lv >= 2 ? 'II' : 'I') + '」进入瞄准：' + (lv >= 2 ? '任选一格，横扫其所在行与列' : '任选一行，点击该行任意格') + '（Esc 取消）', '“Sweep Strike ' + (lv >= 2 ? 'II' : 'I') + '” aiming: ' + (lv >= 2 ? 'pick any cell to sweep its row and column' : 'pick any row by clicking any cell in it') + ' (Esc to cancel)'), 'skill');
-  AudioFX.arm();
-  FX.sparkCard(el.sweepCard, ['124,247,255','167,139,250','255,106,213']);
-  syncAll();
-}
-
-function handleSweepTarget(idx){
-  if(!S.sweep.armed || S.status !== 'playing') return;
-  executeSweep(idx);
-}
-
-function executeSweep(center){
-  if(S.status !== 'playing' || !S.sweep.armed || S.mode !== 'skill' || S.sweep.level <= 0 || S.sweep.charges <= 0) return;
-  const level = S.sweep.level;
-  const area = sweepArea(center, level);
-  let minesHit = 0, safeNew = 0, flagsCleared = 0;
-  for(const i of area){
-    const c = S.cells[i];
-    if(!c) continue;
-    if(c.flagged){ c.flagged = false; flagsCleared++; }
-    if(c.revealed) continue;
-    if(c.mine){
-      c.revealed = true; c.knownMine = true; c.bySkill = true;
-      minesHit++;
-    }else{
-      c.revealed = true; c.bySkill = true;
-      safeNew++;
-    }
-  }
-  S.sweep.armed = false;
-  S.sweep.hoverIdx = null;
-  S.sweep.charges = Math.max(0, S.sweep.charges - 1);
-  if(level >= 2) S.sweep.usedII = true; else S.sweep.usedI = true;
-  S.stats.sweepUsed += 1;
-  S.stats.sweepMines += minesHit;
-  const row = Math.floor(center / S.cols) + 1, col = (center % S.cols) + 1;
-  const label = level >= 2 ? 'II' : 'I';
-  const targetTextZh = level >= 2 ? ('第 ' + row + ' 行 + 第 ' + col + ' 列') : ('第 ' + row + ' 行');
-  const targetTextEn = level >= 2 ? ('Row ' + row + ' + Column ' + col) : ('Row ' + row);
-  addLog(BI('横扫千军' + label + '：' + targetTextZh + ' 扫出 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : ''), 'Sweep Strike ' + label + ': ' + targetTextEn + ' swept ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '')), 'skill');
-  showToast(BI('横扫千军' + label + '！' + targetTextZh + ' 扫出 ' + minesHit + ' 枚雷、' + safeNew + ' 安全格', 'Sweep Strike ' + label + '! ' + targetTextEn + ' swept ' + minesHit + ' mines and ' + safeNew + ' safe cells'), 'sweep', 3200);
-  const n = S.cols;
-  const r = Math.floor(center / S.cols), c = center % S.cols;
-  const rowA = S.els[r * n], rowB = S.els[r * n + n - 1];
-  const colA = S.els[c], colB = S.els[(S.rows - 1) * n + c];
-  const cNode = S.els[center];
-  if(rowA && rowB && colA && colB && cNode){
-    const pa = FX.nodeCenter(rowA), pb = FX.nodeCenter(rowB);
-    const pt = FX.nodeCenter(colA), pd = FX.nodeCenter(colB), pc = FX.nodeCenter(cNode);
-    if(level >= 2) FX.sweepCross(pa, pb, pt, pd, pc, 'II');
-    else FX.sweepRow(pa, pb, pc, 'I');
-    flashScreen(level >= 2 ? 'rgba(124,247,255,.42)' : 'rgba(124,247,255,.28)', pc.x / Math.max(1, window.innerWidth) * 100, pc.y / Math.max(1, window.innerHeight) * 100);
-  }else{
-    flashScreen('rgba(124,247,255,.3)');
-  }
-  if(el.board) restartClass(el.board, 'sweep-shake', 540);
-  AudioFX.sweep(level);
-  afterBoardChange({ sweepFx:{ area:area, center:center, mode:level } });
-}
+function onSweepButton(){ return SkillRegistry.dispatch('sweep', 'toggle', {}, SkillContext); }
+function handleSweepTarget(idx){ return SkillRegistry.dispatch('sweep', 'target', { idx }, SkillContext); }
+function executeSweep(center){ return SkillRegistry.dispatch('sweep', 'target', { idx: center }, SkillContext); }
 
 /* ============================================================
    技能 2：无伤猜测
@@ -6404,7 +6275,7 @@ function onGuessButton(){
   if(S.guess.creditCount < guessThreshold() || !S.candidate) return;
   if(S.flagMode){ showToast(BI('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200); AudioFX.deny(); return; }
   S.boom.armed = false; S.previewCenter = null; SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext);
-  S.sweep.armed = false; S.sweep.hoverIdx = null;
+  SkillRegistry.dispatch('sweep', 'cancel', {}, SkillContext);
   S.guess.active = true;
   addLog(BI('「无伤猜测」锁定：A ' + rcLabel(S.candidate.a) + ' / B ' + rcLabel(S.candidate.b) + '，任选一格', '“Safe Guess” locked: A ' + rcLabel(S.candidate.a) + ' / B ' + rcLabel(S.candidate.b) + ' — pick either cell'), 'skill');
   AudioFX.arm();
@@ -6732,7 +6603,7 @@ function afterBoardChange(opts){
     S.candidate = null;
     S.hasDeduction = false;
     if(S.status !== 'playing'){
-      S.guess.active = false; S.boom.armed = false; S.sweep.armed = false; S.sweep.hoverIdx = null; S.immortal.armed = false; S.previewCenter = null;
+      S.guess.active = false; S.boom.armed = false; SkillRegistry.dispatch('sweep', 'cancel', {}, SkillContext); SkillRegistry.dispatch('immortal', 'cancel', {}, SkillContext); S.previewCenter = null;
     }
   }
 
@@ -7035,12 +6906,7 @@ function bindEvents(){
     const cellEl = e.target.closest && e.target.closest('.cell');
     if(!cellEl || !el.board.contains(cellEl)) return;
     const idx = Number(cellEl.dataset.i);
-    if(S.sweep.armed){
-      if(idx === S.sweep.hoverIdx) return;
-      S.sweep.hoverIdx = idx;
-      applySweepPreview();
-      return;
-    }
+    if(SkillRegistry.dispatch('sweep', 'hover', { idx }, SkillContext)) return;
     if(!S.boom.armed) return;
     if(idx === S.previewCenter) return;
     if(S.cells[idx].revealed){
@@ -7052,7 +6918,7 @@ function bindEvents(){
   });
   el.board.addEventListener('pointerleave', () => {
     if(S.previewCenter != null){ S.previewCenter = null; applyBoomPreview(); }
-    if(S.sweep.hoverIdx != null){ S.sweep.hoverIdx = null; applySweepPreview(); }
+    SkillRegistry.dispatch('sweep', 'clearHover', {}, SkillContext);
   });
 
   // HUD & 工具栏
@@ -7420,38 +7286,217 @@ function createBoomSkill() {
   });
 }
 /* ---- frontend/skills/sweep.js ---- */
-// 技能：横扫千军（I / II）—— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
-function createSweepSkill() {
-  return createLegacySkillAdapter({
+// 技能：横扫千军（I 扫整行 / II 扫整行与整列）
+// 独立技能模块：自有状态、解锁奖励、瞄准悬停预览、奖励发放与横扫执行全部在本文件内完成。
+function createSweepSkill(ctx) {
+  const state = { level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] };
+
+  function area(center, level) {
+    const lv = level || state.level || 1;
+    const r = Math.floor(center / ctx.state.cols), c = center % ctx.state.cols;
+    const arr = [];
+    for(let cc = 0; cc < ctx.state.cols; cc++) arr.push(r * ctx.state.cols + cc);
+    if(lv >= 2){
+      for(let rr = 0; rr < ctx.state.rows; rr++){
+        const i = rr * ctx.state.cols + c;
+        if(arr.indexOf(i) < 0) arr.push(i);
+      }
+    }
+    return arr;
+  }
+
+  function applyPreview() {
+    if(state.previewEls && state.previewEls.length){
+      for(const i of state.previewEls){
+        const node = ctx.state.els[i];
+        if(node) node.classList.remove('sweep-preview','sweep-center');
+      }
+    }
+    state.previewEls = [];
+    if(!state.armed || ctx.state.status !== 'playing' || state.hoverIdx == null || state.charges <= 0) return;
+    const idx = state.hoverIdx;
+    if(idx < 0 || idx >= ctx.state.totalCells || !ctx.state.cells[idx]) return;
+    const cells = area(idx, state.level);
+    for(const j of cells){
+      const node = ctx.state.els[j];
+      if(!node) continue;
+      node.classList.add('sweep-preview');
+      if(j === idx) node.classList.add('sweep-center');
+    }
+    state.previewEls = cells.slice();
+  }
+
+  function unlockI() {
+    if(ctx.state.mode !== 'skill' || state.unlockedI) return;
+    state.unlockedI = true;
+    state.level = Math.max(1, state.level);
+    state.charges = 1;
+    state.armed = false; state.hoverIdx = null;
+    ctx.addLog(ctx.bi('「雷区爆破II」升级奖励：解锁一次「横扫千军I」 · 任选一行横扫整行', 'Demolition II upgrade reward: unlocked one Sweep Strike I · Pick any row to sweep it'), 'skill');
+    ctx.showToast(ctx.bi('解锁「横扫千军I」！任选一行，扫出整行地雷与信息', 'Sweep Strike I unlocked! Pick any row to sweep all its mines and clues.'), 'sweep', 3600);
+    ctx.audio.charge();
+    ctx.fx.sparkCard(ctx.dom.sweepCard, ['124,247,255','167,139,250','255,106,213','255,255,255']);
+    if(ctx.dom.sweepCard) ctx.restartClass(ctx.dom.sweepCard, 'unlock-flash', 820);
+  }
+
+  function unlockII() {
+    if(ctx.state.mode !== 'skill' || state.unlockedII) return;
+    state.unlockedII = true;
+    state.level = 2;
+    state.charges = 1;
+    state.armed = false; state.hoverIdx = null;
+    ctx.addLog(ctx.bi('「雷区爆破III」升级奖励：横扫千军进阶 II · 任选一格横扫整行与整列', 'Demolition III upgrade reward: Sweep Strike advanced to II · Pick any cell to sweep its row and column'), 'skill');
+    ctx.showToast(ctx.bi('横扫千军进阶 II！任选一格，横扫该格所在行与列', 'Sweep Strike advanced to II! Pick any cell to sweep its entire row and column.'), 'sweep', 3800);
+    ctx.audio.charge();
+    ctx.fx.sparkCard(ctx.dom.sweepCard, ['124,247,255','167,139,250','255,106,213','255,255,255']);
+    if(ctx.dom.sweepCard) ctx.restartClass(ctx.dom.sweepCard, 'unlock-flash', 820);
+  }
+
+  function toggle() {
+    if(ctx.state.mode !== 'skill' || reviveActive()) return;
+    if(state.armed){
+      state.armed = false; state.hoverIdx = null;
+      ctx.addLog(ctx.bi('已取消「横扫千军」瞄准', 'Sweep Strike aim cancelled'), 'info');
+      ctx.audio.click(); ctx.syncAll();
+      return;
+    }
+    if(ctx.state.status !== 'playing' || state.level <= 0 || state.charges <= 0) return;
+    if(ctx.state.flagMode){
+      ctx.showToast(ctx.bi('标记模式中无法发动技能，请先按 F 或点击「标记模式」退出', 'Can’t use skills in Flag Mode. Press F or click “Flag Mode” to exit first.'), 'warn', 2200);
+      ctx.audio.deny(); return;
+    }
+    ctx.registry.dispatch('boom', 'cancel', {}, ctx);
+    ctx.registry.dispatch('guess', 'cancel', {}, ctx);
+    ctx.registry.dispatch('immortal', 'cancel', {}, ctx);
+    state.armed = true; state.hoverIdx = null;
+    const lv = state.level;
+    ctx.addLog(ctx.bi('「横扫千军' + (lv >= 2 ? 'II' : 'I') + '」进入瞄准：' + (lv >= 2 ? '任选一格，横扫其所在行与列' : '任选一行，点击该行任意格') + '（Esc 取消）', '“Sweep Strike ' + (lv >= 2 ? 'II' : 'I') + '” aiming: ' + (lv >= 2 ? 'pick any cell to sweep its row and column' : 'pick any row by clicking any cell in it') + ' (Esc to cancel)'), 'skill');
+    ctx.audio.arm();
+    ctx.fx.sparkCard(ctx.dom.sweepCard, ['124,247,255','167,139,250','255,106,213']);
+    ctx.syncAll();
+  }
+
+  function execute(center) {
+    if(ctx.state.status !== 'playing' || !state.armed || ctx.state.mode !== 'skill' || state.level <= 0 || state.charges <= 0) return;
+    const level = state.level;
+    const cells = area(center, level);
+    let minesHit = 0, safeNew = 0, flagsCleared = 0;
+    for(const i of cells){
+      const c = ctx.state.cells[i];
+      if(!c) continue;
+      if(c.flagged){ c.flagged = false; flagsCleared++; }
+      if(c.revealed) continue;
+      if(c.mine){
+        c.revealed = true; c.knownMine = true; c.bySkill = true;
+        minesHit++;
+      }else{
+        c.revealed = true; c.bySkill = true;
+        safeNew++;
+      }
+    }
+    state.armed = false;
+    state.hoverIdx = null;
+    state.charges = Math.max(0, state.charges - 1);
+    if(level >= 2) state.usedII = true; else state.usedI = true;
+    ctx.state.stats.sweepUsed += 1;
+    ctx.state.stats.sweepMines += minesHit;
+    const row = Math.floor(center / ctx.state.cols) + 1, col = (center % ctx.state.cols) + 1;
+    const label = level >= 2 ? 'II' : 'I';
+    const targetTextZh = level >= 2 ? ('第 ' + row + ' 行 + 第 ' + col + ' 列') : ('第 ' + row + ' 行');
+    const targetTextEn = level >= 2 ? ('Row ' + row + ' + Column ' + col) : ('Row ' + row);
+    ctx.addLog(ctx.bi('横扫千军' + label + '：' + targetTextZh + ' 扫出 ' + minesHit + ' 枚雷、翻开 ' + safeNew + ' 格' + (flagsCleared ? '、清除 ' + flagsCleared + ' 面旗' : ''), 'Sweep Strike ' + label + ': ' + targetTextEn + ' swept ' + minesHit + ' mines and opened ' + safeNew + ' cells' + (flagsCleared ? ', cleared ' + flagsCleared + ' flags' : '')), 'skill');
+    ctx.showToast(ctx.bi('横扫千军' + label + '！' + targetTextZh + ' 扫出 ' + minesHit + ' 枚雷、' + safeNew + ' 安全格', 'Sweep Strike ' + label + '! ' + targetTextEn + ' swept ' + minesHit + ' mines and ' + safeNew + ' safe cells'), 'sweep', 3200);
+    const n = ctx.state.cols;
+    const r = Math.floor(center / ctx.state.cols), c = center % ctx.state.cols;
+    const rowA = ctx.state.els[r * n], rowB = ctx.state.els[r * n + n - 1];
+    const colA = ctx.state.els[c], colB = ctx.state.els[(ctx.state.rows - 1) * n + c];
+    const cNode = ctx.state.els[center];
+    if(rowA && rowB && colA && colB && cNode){
+      const pa = ctx.fx.nodeCenter(rowA), pb = ctx.fx.nodeCenter(rowB);
+      const pt = ctx.fx.nodeCenter(colA), pd = ctx.fx.nodeCenter(colB), pc = ctx.fx.nodeCenter(cNode);
+      if(level >= 2) ctx.fx.sweepCross(pa, pb, pt, pd, pc, 'II');
+      else ctx.fx.sweepRow(pa, pb, pc, 'I');
+      ctx.flashScreen(level >= 2 ? 'rgba(124,247,255,.42)' : 'rgba(124,247,255,.28)', pc.x / Math.max(1, window.innerWidth) * 100, pc.y / Math.max(1, window.innerHeight) * 100);
+    }else{
+      ctx.flashScreen('rgba(124,247,255,.3)');
+    }
+    if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'sweep-shake', 540);
+    ctx.audio.sweep(level);
+    ctx.afterBoardChange({ sweepFx:{ area:cells, center:center, mode:level } });
+  }
+
+  function pick(idx) {
+    if(!state.armed || ctx.state.status !== 'playing') return;
+    execute(idx);
+  }
+
+  function hover(idx) {
+    if(!state.armed) return false;
+    if(idx === state.hoverIdx) return true;
+    state.hoverIdx = idx;
+    applyPreview();
+    return true;
+  }
+
+  function clearHover() {
+    if(state.hoverIdx == null) return false;
+    state.hoverIdx = null;
+    applyPreview();
+    return true;
+  }
+
+  return {
     id: 'sweep',
-    meta: { labelZh: '横扫千军', labelEn: 'Sweep Strike', order: 20 },
-    getState: () => S.sweep,
+    meta: { labelZh: '横扫千军', labelEn: 'Sweep Strike', order: 20, modes: ['skill'], difficulties: ['hard', 'hell'] },
+    getState: () => state,
     getViewState: () => ({
-      armed: !!(S.sweep && S.sweep.armed),
-      level: S.sweep ? S.sweep.level : 0,
-      charges: S.sweep ? S.sweep.charges : 0,
-      ready: !!(S.sweep && S.mode === 'skill' && S.status === 'playing' && S.sweep.level > 0 && S.sweep.charges > 0),
-      visible: S.mode === 'skill'
+      armed: !!state.armed,
+      level: state.level,
+      charges: state.charges,
+      ready: !!(ctx.state.mode === 'skill' && ctx.state.status === 'playing' && state.level > 0 && state.charges > 0),
+      visible: ctx.state.mode === 'skill'
     }),
-    isTargeting: () => !!(S.sweep && S.sweep.armed),
+    isTargeting: () => !!state.armed,
     actions: {
-      toggle: () => onSweepButton(),
-      activate: () => onSweepButton(),
-      target: (payload) => handleSweepTarget(payload.idx),
+      toggle: () => toggle(),
+      activate: () => toggle(),
+      target: (payload) => pick(payload.idx),
       cancel: () => {
-        if(!S.sweep.armed) return false;
-        S.sweep.armed = false;
-        S.sweep.hoverIdx = null;
+        if(!state.armed) return false;
+        state.armed = false;
+        state.hoverIdx = null;
         return true;
+      },
+      unlockI: () => unlockI(),
+      unlockII: () => unlockII(),
+      area: (payload) => area(payload.center, payload.level),
+      applyPreview: () => applyPreview(),
+      hover: (payload) => hover(payload.idx),
+      clearHover: () => clearHover(),
+      clearTransient: () => {
+        if(state.previewEls && state.previewEls.length){
+          for(const i of state.previewEls){ const node = ctx.state.els[i]; if(node) node.classList.remove('sweep-preview','sweep-center'); }
+        }
+        state.previewEls = [];
+        state.hoverIdx = null;
+        state.armed = false;
       }
     },
     hooks: {
-      onRoundEnd: () => { S.sweep.armed = false; S.sweep.hoverIdx = null; }
+      onRoundEnd: () => { state.armed = false; state.hoverIdx = null; }
     },
     reset: () => {
-      S.sweep = { level:0, charges:0, armed:false, unlockedI:false, unlockedII:false, usedI:false, usedII:false, hoverIdx:null, previewEls:[] };
+      state.level = 0;
+      state.charges = 0;
+      state.armed = false;
+      state.unlockedI = false;
+      state.unlockedII = false;
+      state.usedI = false;
+      state.usedII = false;
+      state.hoverIdx = null;
+      state.previewEls = [];
     }
-  });
+  };
 }
 /* ---- frontend/skills/guess.js ---- */
 // 技能：无伤猜测 —— 基础阶段为旧技能适配器，后续迁移 commit 会替换为独立技能模块。
@@ -7822,6 +7867,7 @@ const SkillContext = {
 
 SkillRegistry.register(createBoomSkill(SkillContext));
 SkillRegistry.register(createSweepSkill(SkillContext));
+S.sweep = SkillRegistry.getState('sweep', SkillContext);
 SkillRegistry.register(createGuessSkill(SkillContext));
 SkillRegistry.register(createImmortalSkill(SkillContext));
 S.immortal = SkillRegistry.getState('immortal', SkillContext);
