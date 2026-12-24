@@ -5867,7 +5867,10 @@ function syncAll(){
 function updateHUD(){
   const flags = countFlags();
   const known = countKnownMines();
-  const remaining = S.totalMines - flags - known;
+  // 结算后所有雷均已盖棺定论，剩余雷数固定为 0；
+  // 胜利时 countKnownMines() 已返回全图雷数，若再减未清除的旗会重复扣减成负数。
+  const roundEnded = S.status === 'won' || S.status === 'lost';
+  const remaining = roundEnded ? 0 : (S.totalMines - flags - known);
   setText(el.mineCount, formatCounter(remaining));
   el.mineCount.classList.toggle('negative', remaining < 0);
   paintTimer();

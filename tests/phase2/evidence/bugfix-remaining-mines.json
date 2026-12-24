@@ -1,0 +1,55 @@
+{
+  "kind": "phase2-bugfix-remaining-mines-regression",
+  "generatedAt": "2026-12-24T11:17:55.132Z",
+  "distSha256": "4d75556a6877085ec03b40bb4a827919f1e68af82e22dad89ae28a6835b014c3",
+  "git": null,
+  "cases": {
+    "winWith44Flags": {
+      "pass": true,
+      "info": {
+        "firstIdx": 0,
+        "rows": 20,
+        "cols": 20,
+        "mines": 70,
+        "status": "playing"
+      },
+      "before": {
+        "mineCount": "026",
+        "negative": false,
+        "totalMines": 70,
+        "flags": 44,
+        "mines": 70,
+        "lastSafe": 399
+      },
+      "after": {
+        "status": "won",
+        "mineCount": "000",
+        "negative": false,
+        "resultHidden": false
+      }
+    },
+    "loseWithFlags": {
+      "pass": true,
+      "bomb": 73,
+      "flags": 10,
+      "before": "060",
+      "after": {
+        "status": "lost",
+        "mineCount": "000",
+        "negative": false,
+        "resultHidden": false
+      }
+    },
+    "playingCounter": {
+      "pass": true,
+      "status": "playing",
+      "totalMines": 70,
+      "flags": 3,
+      "known": 0,
+      "mineCount": "067",
+      "negative": false
+    }
+  },
+  "pageErrors": [],
+  "passed": true
+}
