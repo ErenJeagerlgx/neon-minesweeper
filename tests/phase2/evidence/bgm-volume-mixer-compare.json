@@ -1,0 +1,63 @@
+{
+  "kind": "phase2-skill-golden-comparison",
+  "generatedAt": "2026-12-24T12:04:26.630Z",
+  "baselineDir": "tests\\phase2\\evidence\\baselines",
+  "afterReport": "tests\\phase2\\evidence\\bgm-volume-mixer.json",
+  "afterLabel": "bgm-volume-mixer",
+  "afterDistSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a",
+  "afterGit": {
+    "branch": "feature/bgm-volume-mixer",
+    "commit": "9ac3e4dacf006463ca85c9606602755770fffb24"
+  },
+  "allPassed": true,
+  "checks": [
+    {
+      "skill": "boom",
+      "pass": true,
+      "stepCount": 23,
+      "baselineStepCount": 23,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "sweep",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "guess",
+      "pass": true,
+      "stepCount": 15,
+      "baselineStepCount": 15,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "immortal",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "revive",
+      "pass": true,
+      "stepCount": 16,
+      "baselineStepCount": 16,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "critical-order",
+      "pass": true,
+      "stepCount": 6,
+      "baselineStepCount": 6,
+      "firstDiff": null,
+      "pageErrors": []
+    }
+  ]
+}

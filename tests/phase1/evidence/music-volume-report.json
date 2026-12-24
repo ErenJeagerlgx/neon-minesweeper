@@ -1,0 +1,143 @@
+{
+  "kind": "bgm-volume-tests",
+  "label": "music-volume",
+  "ranAt": "2026-12-24T12:05:27.485Z",
+  "distBytes": 455629,
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "tests": [
+    {
+      "name": "01 声音控制器 UI：三条独立拖动条、默认 100/100/55、初始不创建 AudioContext",
+      "ok": true,
+      "ms": 691,
+      "detail": {
+        "sliders": 3,
+        "defaults": [
+          "100%",
+          "100%",
+          "55%"
+        ],
+        "contexts": 0
+      }
+    },
+    {
+      "name": "02 音量条真实拖动、百分比显示、AudioFX 同步、localStorage 持久化与重载恢复",
+      "ok": true,
+      "ms": 1137.4,
+      "detail": {
+        "draggedMaster": 24,
+        "persisted": {
+          "master": 24,
+          "sfx": 60,
+          "music": 35
+        },
+        "restored": [
+          "24%",
+          "60%",
+          "35%"
+        ]
+      }
+    },
+    {
+      "name": "03 背景音乐：首次棋盘交互后启动、持续调度、重开与打开弹窗不中断",
+      "ok": true,
+      "ms": 1817.7,
+      "detail": {
+        "startedStep": 4,
+        "laterStep": 7,
+        "continuousAfterRestartAndModal": true
+      }
+    },
+    {
+      "name": "04 三路音量独立生效：全局*音效缩放 SFX，全局*音乐控制 BGM 增益，0 音量静音",
+      "ok": true,
+      "ms": 690.4,
+      "detail": {
+        "sfxScaledMaxGain": 0.0065,
+        "sfxZeroEvents": 0,
+        "masterZeroEvents": 0
+      }
+    },
+    {
+      "name": "05 静音开关：关闭暂停 BGM 并阻止 SFX，重新开启恢复 BGM 与音效",
+      "ok": true,
+      "ms": 1366.4,
+      "detail": {
+        "pausedOnMute": true,
+        "resumed": true,
+        "resumedStep": 4
+      }
+    },
+    {
+      "name": "06 多端响应式与双语：桌面 / iPad 横竖屏 / 手机无横向溢出，英文标签同步",
+      "ok": true,
+      "ms": 1879.8,
+      "detail": {
+        "layouts": {
+          "desktop": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "card": {
+              "x": 996,
+              "y": 387,
+              "w": 358,
+              "h": 176,
+              "right": 1354
+            }
+          },
+          "ipadLandscape": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "card": {
+              "x": 646,
+              "y": 388,
+              "w": 358,
+              "h": 176,
+              "right": 1004
+            }
+          },
+          "ipadPortrait": {
+            "scrollWidth": 768,
+            "innerWidth": 768,
+            "card": {
+              "x": 24,
+              "y": 1227,
+              "w": 720,
+              "h": 96,
+              "right": 744
+            }
+          },
+          "mobile": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "card": {
+              "x": 10,
+              "y": 1056,
+              "w": 370,
+              "h": 182,
+              "right": 380
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 真实浏览器 AudioContext 烟测：真实点击启动 BGM，零页面错误",
+      "ok": true,
+      "ms": 1203.5,
+      "detail": {
+        "music": {
+          "requested": true,
+          "playing": true,
+          "step": 4,
+          "context": true,
+          "gain": true
+        },
+        "ctxState": "running",
+        "sampleRate": 48000,
+        "status": "playing"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "ok": true
+}

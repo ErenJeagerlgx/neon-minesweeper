@@ -85,6 +85,7 @@ try {
     } else {
       console.warn('[run-all] 未找到 baseline-7d9f527.json，跳过前后对比');
     }
+    if (!runStep('背景音乐与声音控制器专项（7 项：BGM 调度/三路音量/静音/持久化/多端/双语）', ['tests/phase1/run-music-tests.mjs', '--label', 'music-volume', '--out', 'tests/phase1/evidence/music-volume-report.json'], { timeout: 180000 })) throw new Error('背景音乐与声音控制器专项测试失败');
     if (!runStep('迁移前后 A/B 交替性能对比（启动/建盘/音效，5 轮交替）', ['tests/phase1/run-perf-ab.mjs', '--baseline-ref', '7d9f527', '--after', 'dist/index.html', '--out', 'tests/phase1/evidence/performance-ab.json'], { timeout: 180000 })) throw new Error('A/B 性能对比失败');
   }
   // 4) 本地 Cloudflare Worker / E2E / 游戏烟测
