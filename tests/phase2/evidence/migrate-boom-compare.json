@@ -1,0 +1,63 @@
+{
+  "kind": "phase2-skill-golden-comparison",
+  "generatedAt": "2026-12-24T11:42:46.611Z",
+  "baselineDir": "tests\\phase2\\evidence\\baselines",
+  "afterReport": "tests\\phase2\\evidence\\migrate-boom-golden.json",
+  "afterLabel": "migrate-boom",
+  "afterDistSha256": "4759dae9605b5953a866566e21c3b041e522c431e7732f36c06662ce2c79b3fa",
+  "afterGit": {
+    "branch": "feature/skill-registry",
+    "commit": "3f18c4001c56ed4e32ecc05c91b6ac3d5742f509"
+  },
+  "allPassed": true,
+  "checks": [
+    {
+      "skill": "boom",
+      "pass": true,
+      "stepCount": 23,
+      "baselineStepCount": 23,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "sweep",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "guess",
+      "pass": true,
+      "stepCount": 15,
+      "baselineStepCount": 15,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "immortal",
+      "pass": true,
+      "stepCount": 17,
+      "baselineStepCount": 17,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "revive",
+      "pass": true,
+      "stepCount": 16,
+      "baselineStepCount": 16,
+      "firstDiff": null,
+      "pageErrors": []
+    },
+    {
+      "skill": "critical-order",
+      "pass": true,
+      "stepCount": 6,
+      "baselineStepCount": 6,
+      "firstDiff": null,
+      "pageErrors": []
+    }
+  ]
+}

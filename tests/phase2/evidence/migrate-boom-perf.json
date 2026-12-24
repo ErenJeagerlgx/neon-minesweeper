@@ -1,0 +1,416 @@
+{
+  "ok": true,
+  "generatedAt": "2026-12-24T11:42:58.203Z",
+  "method": "同一 Edge headless 会话，5 轮交替 B→A / A→B 加载；页面侧 performance.now()；WebAudio 为轻量 Mock",
+  "baseline": {
+    "ref": "7d9f527:index.html",
+    "bytes": 411112,
+    "sha256": "aebe83207654b76fe3f7c006737a17406fb47527acd85ddde62d50168ed4c513"
+  },
+  "after": {
+    "path": "dist\\index.html",
+    "bytes": 437172,
+    "sha256": "4759dae9605b5953a866566e21c3b041e522c431e7732f36c06662ce2c79b3fa"
+  },
+  "comparison": {
+    "readyMs": {
+      "baselineMedian": 170.4,
+      "afterMedian": 162.8,
+      "deltaMs": -7.6,
+      "deltaPct": -4.5,
+      "maxAllowedMs": 233,
+      "gate": "<= baseline×1.25+20ms",
+      "pass": true
+    },
+    "easyMedianMs": {
+      "baselineMedian": 0.9,
+      "afterMedian": 1.1,
+      "deltaMs": 0.2,
+      "deltaPct": 22.2,
+      "maxAllowedMs": 3.35,
+      "gate": "<= baseline×1.5+2ms",
+      "pass": true
+    },
+    "xxlMedianMs": {
+      "baselineMedian": 33.1,
+      "afterMedian": 32.8,
+      "deltaMs": -0.3,
+      "deltaPct": -0.9,
+      "maxAllowedMs": 51.03,
+      "gate": "<= baseline×1.3+8ms",
+      "pass": true
+    },
+    "audioMedianMs": {
+      "baselineMedian": 13.2,
+      "afterMedian": 12.8,
+      "deltaMs": -0.4,
+      "deltaPct": -3,
+      "maxAllowedMs": 18.5,
+      "gate": "<= baseline×1.25+2ms",
+      "pass": true
+    }
+  },
+  "medians": {
+    "baseline": {
+      "readyMs": 170.4,
+      "easyMedianMs": 0.9,
+      "xxlMedianMs": 33.1,
+      "audioMedianMs": 13.2
+    },
+    "after": {
+      "readyMs": 162.8,
+      "easyMedianMs": 1.1,
+      "xxlMedianMs": 32.8,
+      "audioMedianMs": 12.8
+    }
+  },
+  "samples": {
+    "baseline": {
+      "readyMs": [
+        288.3,
+        161.2,
+        170.4,
+        160.8,
+        175.2
+      ],
+      "easyMedianMs": [
+        0.9,
+        1,
+        0.9,
+        0.9,
+        1
+      ],
+      "xxlMedianMs": [
+        38.3,
+        32.1,
+        33.7,
+        31.7,
+        33.1
+      ],
+      "audioMedianMs": [
+        14.3,
+        13.2,
+        12.6,
+        12.4,
+        15.7
+      ]
+    },
+    "after": {
+      "readyMs": [
+        173.4,
+        159.2,
+        158.8,
+        164.8,
+        162.8
+      ],
+      "easyMedianMs": [
+        1.1,
+        1.1,
+        1,
+        1.1,
+        0.9
+      ],
+      "xxlMedianMs": [
+        34.8,
+        33.3,
+        32.7,
+        32.8,
+        31.7
+      ],
+      "audioMedianMs": [
+        14.3,
+        12.9,
+        12.7,
+        12.8,
+        12.4
+      ]
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "order": [
+        "baseline",
+        "after"
+      ],
+      "baseline": {
+        "readyMs": 288.3,
+        "easyMs": [
+          1.1,
+          1.2,
+          0.9,
+          0.9,
+          0.8
+        ],
+        "xxlMs": [
+          36,
+          67.6,
+          38.3
+        ],
+        "audioMs": [
+          18.7,
+          14.3,
+          14.3,
+          12.8,
+          12.9
+        ],
+        "easyMedianMs": 0.9,
+        "xxlMedianMs": 38.3,
+        "audioMedianMs": 14.3
+      },
+      "after": {
+        "readyMs": 173.4,
+        "easyMs": [
+          1.2,
+          1.3,
+          1.1,
+          0.9,
+          0.9
+        ],
+        "xxlMs": [
+          34.8,
+          36.3,
+          31.3
+        ],
+        "audioMs": [
+          16.2,
+          12.7,
+          17.3,
+          13.8,
+          14.3
+        ],
+        "easyMedianMs": 1.1,
+        "xxlMedianMs": 34.8,
+        "audioMedianMs": 14.3
+      }
+    },
+    {
+      "round": 2,
+      "order": [
+        "after",
+        "baseline"
+      ],
+      "after": {
+        "readyMs": 159.2,
+        "easyMs": [
+          1.3,
+          1.1,
+          0.9,
+          0.9,
+          1.1
+        ],
+        "xxlMs": [
+          33.3,
+          36,
+          31
+        ],
+        "audioMs": [
+          15.1,
+          11.8,
+          12.9,
+          11.6,
+          13.6
+        ],
+        "easyMedianMs": 1.1,
+        "xxlMedianMs": 33.3,
+        "audioMedianMs": 12.9
+      },
+      "baseline": {
+        "readyMs": 161.2,
+        "easyMs": [
+          1.2,
+          1.1,
+          0.9,
+          0.8,
+          1
+        ],
+        "xxlMs": [
+          35.4,
+          32.1,
+          29.9
+        ],
+        "audioMs": [
+          17,
+          12.7,
+          13.6,
+          13.2,
+          13.2
+        ],
+        "easyMedianMs": 1,
+        "xxlMedianMs": 32.1,
+        "audioMedianMs": 13.2
+      }
+    },
+    {
+      "round": 3,
+      "order": [
+        "baseline",
+        "after"
+      ],
+      "baseline": {
+        "readyMs": 170.4,
+        "easyMs": [
+          1.2,
+          1.1,
+          0.9,
+          0.9,
+          0.9
+        ],
+        "xxlMs": [
+          35.8,
+          33.7,
+          31.7
+        ],
+        "audioMs": [
+          15,
+          12.6,
+          13,
+          12.3,
+          12.4
+        ],
+        "easyMedianMs": 0.9,
+        "xxlMedianMs": 33.7,
+        "audioMedianMs": 12.6
+      },
+      "after": {
+        "readyMs": 158.8,
+        "easyMs": [
+          1.2,
+          1,
+          1.1,
+          0.9,
+          0.9
+        ],
+        "xxlMs": [
+          32.7,
+          34,
+          31.1
+        ],
+        "audioMs": [
+          16.1,
+          12.7,
+          11.6,
+          13.3,
+          12.7
+        ],
+        "easyMedianMs": 1,
+        "xxlMedianMs": 32.7,
+        "audioMedianMs": 12.7
+      }
+    },
+    {
+      "round": 4,
+      "order": [
+        "after",
+        "baseline"
+      ],
+      "after": {
+        "readyMs": 164.8,
+        "easyMs": [
+          1.4,
+          1.1,
+          1.1,
+          1,
+          1
+        ],
+        "xxlMs": [
+          33.8,
+          32.8,
+          30.8
+        ],
+        "audioMs": [
+          18.5,
+          13.6,
+          12.5,
+          12.8,
+          12.7
+        ],
+        "easyMedianMs": 1.1,
+        "xxlMedianMs": 32.8,
+        "audioMedianMs": 12.8
+      },
+      "baseline": {
+        "readyMs": 160.8,
+        "easyMs": [
+          1.3,
+          1.2,
+          0.9,
+          0.9,
+          0.9
+        ],
+        "xxlMs": [
+          31.7,
+          33.1,
+          28.9
+        ],
+        "audioMs": [
+          15.8,
+          12.9,
+          12,
+          12.4,
+          12.4
+        ],
+        "easyMedianMs": 0.9,
+        "xxlMedianMs": 31.7,
+        "audioMedianMs": 12.4
+      }
+    },
+    {
+      "round": 5,
+      "order": [
+        "baseline",
+        "after"
+      ],
+      "baseline": {
+        "readyMs": 175.2,
+        "easyMs": [
+          1.2,
+          1,
+          1,
+          0.8,
+          0.8
+        ],
+        "xxlMs": [
+          33.4,
+          33.1,
+          30.5
+        ],
+        "audioMs": [
+          16.2,
+          11.8,
+          15.7,
+          15.3,
+          16.7
+        ],
+        "easyMedianMs": 1,
+        "xxlMedianMs": 33.1,
+        "audioMedianMs": 15.7
+      },
+      "after": {
+        "readyMs": 162.8,
+        "easyMs": [
+          1.2,
+          1.1,
+          0.9,
+          0.9,
+          0.8
+        ],
+        "xxlMs": [
+          31.7,
+          35.6,
+          29.4
+        ],
+        "audioMs": [
+          16.2,
+          12.5,
+          12.1,
+          12.2,
+          12.4
+        ],
+        "easyMedianMs": 0.9,
+        "xxlMedianMs": 31.7,
+        "audioMedianMs": 12.4
+      }
+    }
+  ]
+}
