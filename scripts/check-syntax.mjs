@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isAudioFXInSync, computeAudioFXModuleInfo } from './audiofx-module.mjs';
 import { isSkillsInSync, computeSkillsModuleInfo } from './skills-module.mjs';
+import { isAfterglowInSync, computeAfterglowModuleInfo } from './afterglow-module.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const targets = [];
@@ -93,6 +94,17 @@ try {
   if (/\bwindow\.SkillRegistry\b|\bglobalThis\.SkillRegistry\b|\bwindow\.SkillContext\b|\bglobalThis\.SkillContext\b/.test(html)) fail('技能注册中心不得挂载到 window/globalThis');
   else ok('技能注册中心未挂载到 window/globalThis（无新增全局污染）');
 } catch (err) { fail('技能模块源检查异常: ' + err.message); }
+// 胜利后演出模块源一致性（frontend/afterglow.js -> index.html 内联块）
+try {
+  const sync = isAfterglowInSync();
+  const info = computeAfterglowModuleInfo();
+  if (!sync.inSync) fail('index.html 内联 afterglow 模块与 frontend/afterglow.js 不一致，请运行 node scripts/sync-afterglow.mjs');
+  else ok(`胜利后演出模块源已同步（${info.moduleLines} 行 / ${info.moduleBytes}B；inline ${info.inlineLines} 行 / ${info.inlineBytes}B）`);
+  const markers = (html.match(/\/\* <afterglow-module:start> \*\//g) || []).length;
+  const ends = (html.match(/\/\* <afterglow-module:end> \*\//g) || []).length;
+  if (markers !== 1 || ends !== 1) fail(`胜利后演出模块内联标记异常（start=${markers} end=${ends}）`);
+  else ok('index.html 中胜利后演出模块内联块唯一');
+} catch (err) { fail('胜利后演出模块源检查异常: ' + err.message); }
 for (const secretFile of ['.cloudflare-turnstile.json', '.dev.vars']) {
   if (fs.existsSync(path.join(root, secretFile))) ok(`${secretFile} 存在（本地敏感文件，已被 .gitignore 忽略）`);
 }

@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spliceAudioFXIntoHtml, computeAudioFXModuleInfo } from './audiofx-module.mjs';
 import { spliceSkillsIntoHtml, computeSkillsModuleInfo } from './skills-module.mjs';
+import { spliceAfterglowIntoHtml, computeAfterglowModuleInfo } from './afterglow-module.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -27,6 +28,8 @@ html = spliceAudioFXIntoHtml(html);
 const audioInfo = computeAudioFXModuleInfo();
 html = spliceSkillsIntoHtml(html);
 const skillsInfo = computeSkillsModuleInfo();
+html = spliceAfterglowIntoHtml(html);
+const afterglowInfo = computeAfterglowModuleInfo();
 const apiBase = String(process.env.NEON_API_BASE || '').trim().replace(/\/+$/, '');
 if (apiBase && !noCloud) {
   const meta = `<meta name="neon-api-base" content="${apiBase.replace(/"/g, '&quot;')}">`;
@@ -36,6 +39,7 @@ if (apiBase && !noCloud) {
 if (noCloud) html = applyCnDirectProfile(html);
 if (!html.includes('/* <audiofx-module:start> */') || !html.includes('/* <audiofx-module:end> */')) throw new Error('[build-site] AudioFX 内联标记缺失');
 if (!html.includes('/* <skills-module:start> */') || !html.includes('/* <skills-module:end> */')) throw new Error('[build-site] skills 内联标记缺失');
+if (!html.includes('/* <afterglow-module:start> */') || !html.includes('/* <afterglow-module:end> */')) throw new Error('[build-site] afterglow 内联标记缺失');
 fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
 const distHash = crypto.createHash('sha256').update(html, 'utf8').digest('hex');
 
@@ -70,7 +74,7 @@ const headers = `/*
   Cache-Control: no-cache
 `;
 fs.writeFileSync(path.join(dist, '_headers'), headers, 'utf8');
-console.log('[build-site] ' + outRel + '/index.html bytes=' + Buffer.byteLength(html) + ' profile=' + (noCloud ? 'cn-direct' : 'cloud') + ' apiBase=' + (noCloud ? '(disabled)' : (apiBase || '(same-origin)')) + ' audiofx=' + audioInfo.moduleLines + '行/' + audioInfo.moduleBytes + 'B skills=' + skillsInfo.moduleFiles + '文件/' + skillsInfo.moduleLines + '行/' + skillsInfo.moduleBytes + 'B sha256=' + distHash.slice(0, 12));
+console.log('[build-site] ' + outRel + '/index.html bytes=' + Buffer.byteLength(html) + ' profile=' + (noCloud ? 'cn-direct' : 'cloud') + ' apiBase=' + (noCloud ? '(disabled)' : (apiBase || '(same-origin)')) + ' audiofx=' + audioInfo.moduleLines + '行/' + audioInfo.moduleBytes + 'B skills=' + skillsInfo.moduleFiles + '文件/' + skillsInfo.moduleLines + '行/' + skillsInfo.moduleBytes + 'B afterglow=' + afterglowInfo.moduleLines + '行/' + afterglowInfo.moduleBytes + 'B sha256=' + distHash.slice(0, 12));
 
 function applyCnDirectProfile(source) {
   let out = source;
