@@ -1,14 +1,14 @@
 {
   "kind": "phase2-skill-golden",
-  "label": "bgm-volume-mixer",
-  "startedAt": "2026-12-24T12:04:07.627Z",
-  "finishedAt": "2026-12-24T12:04:22.608Z",
-  "distSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a",
-  "distBytes": 455629,
+  "label": "bgm-settings-popover",
+  "startedAt": "2026-12-24T12:18:51.372Z",
+  "finishedAt": "2026-12-24T12:19:06.333Z",
+  "distSha256": "b3fef2216564829194b50647e271c394ad437f926ef90aa6aa4c1de6670a0607",
+  "distBytes": 457147,
   "browserPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "git": {
     "branch": "feature/bgm-volume-mixer",
-    "commit": "9ac3e4dacf006463ca85c9606602755770fffb24"
+    "commit": "76768a1be1c129f44de8ab0e449a9ee2aae17c94"
   },
   "skills": {
     "boom": {

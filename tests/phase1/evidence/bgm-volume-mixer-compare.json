@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-24T12:04:02.145Z",
+  "generatedAt": "2026-12-24T12:18:45.716Z",
   "baseline": {
     "label": "baseline-7d9f527",
     "commit": null,
@@ -8,34 +8,34 @@
     "distSha256": "aebe83207654b76fe3f7c006737a17406fb47527acd85ddde62d50168ed4c513"
   },
   "after": {
-    "label": "bgm-volume-mixer",
+    "label": "bgm-settings-popover",
     "commit": null,
-    "distBytes": 455629,
-    "distSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a"
+    "distBytes": 457147,
+    "distSha256": "b3fef2216564829194b50647e271c394ad437f926ef90aa6aa4c1de6670a0607"
   },
   "performance": {
     "initReadyMedianMs": {
       "baseline": 496.9,
-      "after": 428.95,
-      "deltaMs": -67.95,
+      "after": 426.19,
+      "deltaMs": -70.71,
       "limit": "上限 = baseline × 1.35 + 60ms"
     },
     "buildEasyMedianMs": {
       "baseline": 0.8,
-      "after": 1,
-      "deltaMs": 0.2,
+      "after": 0.9,
+      "deltaMs": 0.1,
       "limit": "上限 = baseline × 1.5 + 3ms"
     },
     "buildXxlMedianMs": {
       "baseline": 45.3,
-      "after": 32.3,
-      "deltaMs": -13,
+      "after": 37.4,
+      "deltaMs": -7.9,
       "limit": "上限 = baseline × 1.3 + 10ms"
     },
     "audioBenchMedianMs": {
       "baseline": 26.4,
-      "after": 18.1,
-      "deltaMs": -8.3,
+      "after": 17.5,
+      "deltaMs": -8.9,
       "limit": "上限 = baseline × 1.4 + 3ms"
     }
   },
@@ -49,11 +49,12 @@
       }
     },
     {
-      "name": "启动初始状态 / NeonMines 接口键 / 无新增 window 全局与基线完全一致",
+      "name": "启动初始状态 / NeonMines 接口键 / 无新增 window 全局一致；顶栏音效按钮按新需求改为「音效设置」",
       "ok": true,
       "detail": {
         "neonKeys": 57,
-        "soundLabel": "音效 开"
+        "soundLabel": "音效设置",
+        "sidebarSoundCardRemoved": true
       }
     },
     {
@@ -65,10 +66,16 @@
       }
     },
     {
-      "name": "固定音量参数画像与静音门控一致",
+      "name": "固定音量参数画像一致；新音效设置浮层静默展开、三路音量持久化且忽略旧 sound-v1=off 偏好",
       "ok": true,
       "detail": {
-        "methods": 19
+        "methods": 19,
+        "sliders": 3,
+        "persisted": {
+          "master": 40,
+          "sfx": 60,
+          "music": 35
+        }
       }
     },
     {
@@ -102,7 +109,7 @@
       }
     },
     {
-      "name": "iPad 横屏 1024×768 触控与布局：无横向溢出、长按插旗、点按开局一致（坐标容差 ≤2px）",
+      "name": "iPad 横屏 1024×768 触控与布局：棋盘/设置/长按插旗一致（坐标容差 ≤2px）；音效设置浮层展开在视口内且可收起",
       "ok": true,
       "detail": {
         "layout": {
@@ -111,9 +118,9 @@
           "scrollWidth": 1024,
           "scrollHeight": 861,
           "soundBtn": {
-            "x": 910,
+            "x": 900,
             "y": 15,
-            "w": 90,
+            "w": 100,
             "h": 40,
             "right": 1000,
             "bottom": 55
@@ -145,6 +152,14 @@
           "skillPanelHidden": true,
           "cells": 81
         },
+        "settingsPanel": {
+          "x": 670,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 1000,
+          "bottom": 251
+        },
         "longPress": {
           "flagged": true,
           "status": "ready"
@@ -152,18 +167,18 @@
       }
     },
     {
-      "name": "iPad 竖屏 768×1024 布局：无横向溢出、控件可见（坐标容差 ≤2px）",
+      "name": "iPad 竖屏 768×1024 布局：无横向溢出、控件可见（坐标容差 ≤2px）；音效设置浮层展开在视口内且可收起",
       "ok": true,
       "detail": {
         "layout": {
           "innerWidth": 768,
           "innerHeight": 1024,
           "scrollWidth": 768,
-          "scrollHeight": 1767,
+          "scrollHeight": 1657,
           "soundBtn": {
-            "x": 654,
+            "x": 644,
             "y": 15,
-            "w": 90,
+            "w": 100,
             "h": 40,
             "right": 744,
             "bottom": 55
@@ -194,6 +209,14 @@
             "bottom": 1124
           },
           "cells": 81
+        },
+        "settingsPanel": {
+          "x": 414,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 744,
+          "bottom": 251
         }
       }
     },
@@ -203,26 +226,26 @@
       "detail": {
         "initReadyMedianMs": {
           "baseline": 496.9,
-          "after": 428.95,
-          "deltaMs": -67.95,
+          "after": 426.19,
+          "deltaMs": -70.71,
           "limit": "上限 = baseline × 1.35 + 60ms"
         },
         "buildEasyMedianMs": {
           "baseline": 0.8,
-          "after": 1,
-          "deltaMs": 0.2,
+          "after": 0.9,
+          "deltaMs": 0.1,
           "limit": "上限 = baseline × 1.5 + 3ms"
         },
         "buildXxlMedianMs": {
           "baseline": 45.3,
-          "after": 32.3,
-          "deltaMs": -13,
+          "after": 37.4,
+          "deltaMs": -7.9,
           "limit": "上限 = baseline × 1.3 + 10ms"
         },
         "audioBenchMedianMs": {
           "baseline": 26.4,
-          "after": 18.1,
-          "deltaMs": -8.3,
+          "after": 17.5,
+          "deltaMs": -8.9,
           "limit": "上限 = baseline × 1.4 + 3ms"
         }
       }
@@ -232,10 +255,10 @@
       "ok": true,
       "detail": {
         "baselineBytes": 411112,
-        "afterBytes": 455629,
-        "deltaBytes": 44517,
+        "afterBytes": 457147,
+        "deltaBytes": 46035,
         "baselineSha256": "aebe83207654b76fe3f7c006737a17406fb47527acd85ddde62d50168ed4c513",
-        "afterSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a"
+        "afterSha256": "b3fef2216564829194b50647e271c394ad437f926ef90aa6aa4c1de6670a0607"
       }
     }
   ]

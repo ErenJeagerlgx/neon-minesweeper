@@ -684,9 +684,20 @@ kbd{
 .best-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;font-size:11px;color:#7785b1}
 .best-row strong{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--amber);text-shadow:0 0 10px rgba(255,179,71,.25);white-space:nowrap}
 
-/* ---------- 声音控制器 ---------- */
-.sound-card .card-head{margin-bottom:8px}
-.sound-card .sound-tag{color:#8df2ff;border-color:rgba(54,231,255,.26)}
+/* ---------- 顶栏音效设置 / 声音控制器浮层 ---------- */
+.sound-menu{position:relative;z-index:97}
+.sound-trigger[aria-expanded="true"]{border-color:rgba(54,231,255,.65);background:rgba(24,34,76,.9);color:#fff;box-shadow:0 0 18px rgba(54,231,255,.2)}
+.sound-popover{
+  position:absolute;top:calc(100% + 10px);right:0;z-index:5;
+  width:min(330px, calc(100vw - 24px));
+  padding:13px 14px 14px;border-radius:18px;
+  border-color:rgba(54,231,255,.32);
+  box-shadow:0 22px 50px rgba(0,0,0,.55), 0 0 28px rgba(54,231,255,.12), inset 0 1px 0 rgba(255,255,255,.06);
+  background:linear-gradient(160deg, rgba(19,26,58,.97), rgba(8,12,30,.98));
+}
+.sound-popover[hidden]{display:none}
+.sound-popover .card-head{margin-bottom:10px}
+.sound-popover .sound-tag{color:#8df2ff;border-color:rgba(54,231,255,.26)}
 .volume-row{margin-top:9px}
 .volume-row:first-of-type{margin-top:0}
 .volume-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;font-size:11px;color:#9fb0d9}
@@ -711,12 +722,9 @@ kbd{
 .volume-slider::-moz-range-progress{height:5px;border-radius:99px;background:#36e7ff;box-shadow:0 0 8px rgba(54,231,255,.6)}
 .volume-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#eafcff;border:2px solid #36e7ff;box-shadow:0 0 10px rgba(54,231,255,.72)}
 .volume-slider:focus-visible{outline:1px solid rgba(54,231,255,.5);outline-offset:3px;border-radius:99px}
-@media (max-width:900px){
-  .sound-card .volume-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-  .sound-card .volume-row{margin-top:0}
-}
 @media (max-width:560px){
-  .sound-card .volume-grid{grid-template-columns:1fr;gap:9px}
+  .sound-popover{width:min(320px, calc(100vw - 20px));padding:12px 12px 13px}
+  .volume-row{margin-top:8px}
 }
 
 /* ---------- 技能面板 ---------- */
@@ -1508,7 +1516,29 @@ kbd{
       </span>
     </button>
     <button class="ghost-btn" id="rulesBtn" type="button">📖 <span>玩法说明</span></button>
-    <button class="ghost-btn" id="soundBtn" type="button" aria-pressed="true">🔊 <span id="soundLabel">音效 开</span></button>
+    <div class="sound-menu" id="soundMenu">
+      <button class="ghost-btn sound-trigger" id="soundBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="soundPanel" title="打开声音控制器，调节全局、音效和音乐音量">🔊 <span id="soundLabel">音效设置</span></button>
+      <section class="sound-popover glass" id="soundPanel" role="dialog" aria-label="声音控制器" hidden>
+        <div class="card-head">
+          <h2 class="card-title">声音控制器</h2>
+          <span class="card-tag sound-tag">AUDIO MIXER</span>
+        </div>
+        <div class="volume-grid">
+          <div class="volume-row">
+            <div class="volume-head"><label for="masterVolume">全局音量</label><span class="volume-val" id="masterVolumeVal">100%</span></div>
+            <input class="volume-slider" id="masterVolume" type="range" min="0" max="100" step="1" value="100" aria-label="全局音量">
+          </div>
+          <div class="volume-row">
+            <div class="volume-head"><label for="sfxVolume">音效音量</label><span class="volume-val" id="sfxVolumeVal">100%</span></div>
+            <input class="volume-slider" id="sfxVolume" type="range" min="0" max="100" step="1" value="100" aria-label="音效音量">
+          </div>
+          <div class="volume-row">
+            <div class="volume-head"><label for="musicVolume">音乐音量</label><span class="volume-val" id="musicVolumeVal">55%</span></div>
+            <input class="volume-slider" id="musicVolume" type="range" min="0" max="100" step="1" value="55" aria-label="音乐音量">
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </header>
 
@@ -1583,27 +1613,6 @@ kbd{
       </div>
       <div class="config-summary" id="configSummary">当前棋盘 <strong>9 × 9</strong> · <strong>10</strong> 枚雷</div>
       <div class="best-row"><span>本配置最佳用时</span><strong id="bestTime">暂无纪录</strong></div>
-    </section>
-
-    <section class="control-card sound-card glass" aria-label="声音控制器">
-      <div class="card-head">
-        <h2 class="card-title">声音控制器</h2>
-        <span class="card-tag sound-tag">AUDIO MIXER</span>
-      </div>
-      <div class="volume-grid">
-        <div class="volume-row">
-          <div class="volume-head"><label for="masterVolume">全局音量</label><span class="volume-val" id="masterVolumeVal">100%</span></div>
-          <input class="volume-slider" id="masterVolume" type="range" min="0" max="100" step="1" value="100" aria-label="全局音量">
-        </div>
-        <div class="volume-row">
-          <div class="volume-head"><label for="sfxVolume">音效音量</label><span class="volume-val" id="sfxVolumeVal">100%</span></div>
-          <input class="volume-slider" id="sfxVolume" type="range" min="0" max="100" step="1" value="100" aria-label="音效音量">
-        </div>
-        <div class="volume-row">
-          <div class="volume-head"><label for="musicVolume">音乐音量</label><span class="volume-val" id="musicVolumeVal">55%</span></div>
-          <input class="volume-slider" id="musicVolume" type="range" min="0" max="100" step="1" value="55" aria-label="音乐音量">
-        </div>
-      </div>
     </section>
 
     <section class="skill-panel glass hidden" id="skillPanel" aria-label="技能面板">
@@ -2015,8 +2024,8 @@ const STATIC_TEXT_EN = {
   '微信扫码登录':'Sign in with WeChat',
   '云端同步战绩':'Cloud record sync',
   '玩法说明':'How to Play',
-  '音效 开':'Sound On',
-  '音效 关':'Sound Off',
+  '音效设置':'Sound Settings',
+  '打开声音控制器，调节全局、音效和音乐音量':'Open Sound Mixer to adjust master, SFX, and music volume',
   '剩余雷数':'MINES LEFT',
   '待命 · 首击安全':'Standby · First click safe',
   '用时 / TIME':'TIME',
@@ -2837,7 +2846,7 @@ function collectDom(){
     'reviveCard','reviveName','reviveTag','reviveDesc','reviveFoot','reviveBtn',
     'rulesBtn','rulesModal','rulesClose','rulesOk',
     'resultModal','resultCard','resultKicker','resultTitle','resultSub','resultStats','resultBest',
-    'resultAgain','resultInspect','soundBtn','soundLabel','masterVolume','masterVolumeVal','sfxVolume','sfxVolumeVal','musicVolume','musicVolumeVal','goSkillBtn','flash','toastWrap','confettiLayer',
+    'resultAgain','resultInspect','soundMenu','soundBtn','soundLabel','soundPanel','masterVolume','masterVolumeVal','sfxVolume','sfxVolumeVal','musicVolume','musicVolumeVal','goSkillBtn','flash','toastWrap','confettiLayer',
     'boardStage','panRailV','panThumbV','panRailH','panThumbH','zoomOutBtn','zoomInBtn','zoomResetBtn','zoomLabel',
     'fxCanvas','rebirthFx','reviveFx','reviveFxSub','immortalFxCanvas','langSelect',
     'accountBtn','accountAvatar','accountBadge','accountName','accountSub',
@@ -2885,8 +2894,8 @@ function buildControlOptions(){
 const VOLUME_LS_KEY = 'neon-minesweeper-volumes-v1';
 const DEFAULT_VOLUMES = { master: 1, sfx: 1, music: 0.55 };
 function loadPrefs(){
-  const saved = safeGet('neon-minesweeper-sound-v1');
-  S.soundOn = saved !== 'off';
+  // 声音开关改由“音效设置”浮层中的三条音量滑块控制；忽略旧版遗留的 on/off 偏好，避免升级后无声且找不到开关
+  S.soundOn = true;
   const volumes = Object.assign({}, DEFAULT_VOLUMES);
   try{
     const raw = safeGet(VOLUME_LS_KEY);
@@ -2923,11 +2932,19 @@ function updateVolumeUI(){
     val.textContent = pct + '%';
   }
 }
+function setSoundPanel(open){
+  if(!el.soundPanel || !el.soundBtn) return;
+  el.soundPanel.hidden = !open;
+  el.soundBtn.setAttribute('aria-expanded', String(!!open));
+}
 function updateSoundBtn(){
-  el.soundBtn.setAttribute('aria-pressed', String(S.soundOn));
-  const label = T(S.soundOn ? '音效 开' : '音效 关', S.soundOn ? 'Sound On' : 'Sound Off');
-  el.soundBtn.innerHTML = (S.soundOn ? '🔊' : '🔇') + ' <span id="soundLabel">' + label + '</span>';
-  el.soundBtn.title = label;
+  if(!el.soundBtn) return;
+  const label = T('音效设置', 'Sound Settings');
+  const tip = T('打开声音控制器，调节全局、音效和音乐音量', 'Open Sound Mixer to adjust master, SFX, and music volume');
+  el.soundBtn.innerHTML = '🔊 <span id="soundLabel">' + label + '</span>';
+  el.soundBtn.title = tip;
+  el.soundBtn.setAttribute('aria-label', label);
+  el.soundBtn.setAttribute('aria-expanded', String(!!(el.soundPanel && !el.soundPanel.hidden)));
   el.soundLabel = document.getElementById('soundLabel');
 }
 
@@ -7104,11 +7121,7 @@ function bindEvents(){
   el.rulesOk.addEventListener('click', closeRules);
   el.rulesModal.addEventListener('click', (e) => { if(e.target === el.rulesModal) closeRules(); });
   el.soundBtn.addEventListener('click', () => {
-    S.soundOn = !S.soundOn;
-    safeSet('neon-minesweeper-sound-v1', S.soundOn ? 'on' : 'off');
-    updateSoundBtn();
-    AudioFX.setEnabled(S.soundOn);
-    if(S.soundOn) AudioFX.click();
+    setSoundPanel(!!(el.soundPanel && el.soundPanel.hidden));
   });
 
   // 声音控制器：全局 / 音效 / 音乐三条独立拖动音量
@@ -7140,20 +7153,22 @@ function bindEvents(){
     }
   });
 
-  // 全局背景音乐：首次真实交互（非静音开关/音量条）后全程播放
+  // 全局背景音乐：首次真实交互（非音效设置浮层）后全程播放；点击浮层外部时先收起声音控制器
   document.addEventListener('pointerdown', (e) => {
-    if(!S.soundOn) return;
     const target = e.target;
-    if(target && target.closest && target.closest('#soundBtn, .volume-slider')) return;
+    if(el.soundPanel && !el.soundPanel.hidden && !(target && target.closest && target.closest('#soundMenu'))) setSoundPanel(false);
+    if(!S.soundOn) return;
+    if(target && target.closest && target.closest('#soundMenu, .volume-slider')) return;
     AudioFX.startMusic();
   }, { capture:true, passive:true });
 
   // 全局键盘
   document.addEventListener('keydown', (e) => {
     if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key === 'Escape' && el.soundPanel && !el.soundPanel.hidden){ setSoundPanel(false); return; }
     if(S.soundOn){
       const target = e.target;
-      if(!(target && target.closest && target.closest('#soundBtn, .volume-slider'))) AudioFX.startMusic();
+      if(!(target && target.closest && target.closest('#soundMenu, .volume-slider'))) AudioFX.startMusic();
     }
     if(e.key === 'Escape'){
       if(el.accountModal && !el.accountModal.classList.contains('hidden')){ cloudCloseAccountModal(); return; }

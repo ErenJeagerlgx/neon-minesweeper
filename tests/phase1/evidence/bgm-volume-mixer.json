@@ -1,10 +1,10 @@
 {
   "ok": true,
   "kind": "phase1-frontend-regression",
-  "label": "bgm-volume-mixer",
-  "ranAt": "2026-12-24T12:03:53.029Z",
-  "distBytes": 455629,
-  "distSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a",
+  "label": "bgm-settings-popover",
+  "ranAt": "2026-12-24T12:18:33.289Z",
+  "distBytes": 457147,
+  "distSha256": "b3fef2216564829194b50647e271c394ad437f926ef90aa6aa4c1de6670a0607",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "categories": {
     "automated": true,
@@ -14,11 +14,11 @@
   },
   "init": {
     "readySamplesMs": [
-      428.95,
-      457.71,
-      338.52
+      426.19,
+      456.9,
+      319.08
     ],
-    "readyMedianMs": 428.95,
+    "readyMedianMs": 426.19,
     "state": {
       "mode": "normal",
       "difficulty": "easy",
@@ -34,8 +34,10 @@
       "zoom": 1
     },
     "domCells": 81,
-    "soundLabel": "音效 开",
-    "soundAria": "true",
+    "soundLabel": "音效设置",
+    "soundAria": "false",
+    "soundPanelHidden": true,
+    "sidebarSoundCard": false,
     "neonKeys": [
       "FX",
       "ImmortalAura",
@@ -98,29 +100,107 @@
     "globalAudioFX": "undefined",
     "globalCreateAudioFX": "undefined",
     "navigation": {
-      "domContentLoadedMs": 239,
-      "loadMs": 246,
-      "durationMs": 246
+      "domContentLoadedMs": 233,
+      "loadMs": 240,
+      "durationMs": 240
     }
   },
-  "muteToggle": {
-    "off": {
-      "soundOn": false,
-      "label": "音效 关",
+  "screenSettings": {
+    "initial": {
+      "label": "音效设置",
       "aria": "false",
-      "ls": "off",
-      "probe": {
-        "contexts": 0,
-        "events": []
-      }
+      "panelHidden": true,
+      "sidebarCard": false,
+      "panelInTopbar": true
     },
-    "persisted": {
-      "soundOn": false,
-      "label": "音效 关",
-      "aria": "false"
+    "opened": {
+      "hidden": false,
+      "aria": "true",
+      "display": "block",
+      "label": "音效设置",
+      "btn": {
+        "x": 1256,
+        "y": 17,
+        "right": 1356,
+        "bottom": 54
+      },
+      "panel": {
+        "x": 1026,
+        "y": 64,
+        "w": 330,
+        "h": 186,
+        "right": 1356,
+        "bottom": 250
+      },
+      "contexts": 0,
+      "events": 0,
+      "values": [
+        "100",
+        "100",
+        "55"
+      ],
+      "vals": [
+        "100%",
+        "100%",
+        "55%"
+      ],
+      "title": "声音控制器"
     },
-    "onContexts": 1,
-    "onEventCount": 12
+    "closed": {
+      "hidden": true,
+      "aria": "false",
+      "display": "none"
+    },
+    "changed": {
+      "values": [
+        "40",
+        "60",
+        "35"
+      ],
+      "vals": [
+        "40%",
+        "60%",
+        "35%"
+      ],
+      "ls": {
+        "master": 40,
+        "sfx": 60,
+        "music": 35
+      },
+      "musicPlaying": true,
+      "contexts": 1
+    },
+    "restored": {
+      "soundOn": true,
+      "values": [
+        "40",
+        "60",
+        "35"
+      ],
+      "vals": [
+        "40%",
+        "60%",
+        "35%"
+      ],
+      "contexts": 0
+    },
+    "en": {
+      "label": "Sound Settings",
+      "aria": "Sound Settings",
+      "expanded": "true",
+      "title": "Sound Mixer",
+      "labels": [
+        "Master Volume",
+        "SFX Volume",
+        "Music Volume"
+      ],
+      "sliderAria": [
+        "Master Volume",
+        "SFX Volume",
+        "Music Volume"
+      ],
+      "panelHidden": false
+    }
   },
   "audioSignatures": {
     "click()": [
@@ -5823,7 +5903,7 @@
       "minesPlaced": true,
       "revealed": 39,
       "mines": 7,
-      "clockStart": 1798113835464,
+      "clockStart": 1798114716519,
       "probeEvents": 51
     },
     "flagOnEvents": [
@@ -9022,33 +9102,33 @@
   },
   "performance": {
     "initReadySamplesMs": [
-      428.95,
-      457.71,
-      338.52
+      426.19,
+      456.9,
+      319.08
     ],
-    "initReadyMedianMs": 428.95,
+    "initReadyMedianMs": 426.19,
     "buildEasyMs": [
-      1.1,
-      1.2,
       1,
+      1.8,
       0.9,
-      0.9
+      0.8,
+      0.8
     ],
     "buildXxlMs": [
-      32.3,
-      32.1,
-      33.3
+      32.2,
+      38.4,
+      37.4
     ],
-    "buildEasyMedianMs": 1,
-    "buildXxlMedianMs": 32.3,
+    "buildEasyMedianMs": 0.9,
+    "buildXxlMedianMs": 37.4,
     "audioBenchRunsMs": [
-      24.8,
-      17.2,
-      17.9,
-      19.3,
-      18.1
+      24.9,
+      17.5,
+      18.3,
+      17.5,
+      17.1
     ],
-    "audioBenchMedianMs": 18.1
+    "audioBenchMedianMs": 17.5
   },
   "ipadLandscape": {
     "layout": {
@@ -9057,9 +9137,9 @@
       "scrollWidth": 1024,
       "scrollHeight": 861,
       "soundBtn": {
-        "x": 910,
+        "x": 900,
         "y": 15,
-        "w": 90,
+        "w": 100,
         "h": 40,
         "right": 1000,
         "bottom": 55
@@ -9091,9 +9171,26 @@
       "skillPanelHidden": true,
       "cells": 81
     },
-    "muted": {
-      "soundOn": false,
-      "label": "音效 关"
+    "settingsPanel": {
+      "open": {
+        "hidden": false,
+        "aria": "true",
+        "label": "音效设置",
+        "panel": {
+          "x": 670,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 1000,
+          "bottom": 251
+        },
+        "vw": 1024,
+        "vh": 768
+      },
+      "closed": {
+        "hidden": true,
+        "aria": "false"
+      }
     },
     "diffAfterTap": "mid",
     "longPress": {
@@ -9111,11 +9208,11 @@
       "innerWidth": 768,
       "innerHeight": 1024,
       "scrollWidth": 768,
-      "scrollHeight": 1767,
+      "scrollHeight": 1657,
       "soundBtn": {
-        "x": 654,
+        "x": 644,
         "y": 15,
-        "w": 90,
+        "w": 100,
         "h": 40,
         "right": 744,
         "bottom": 55
@@ -9146,6 +9243,27 @@
         "bottom": 1124
       },
       "cells": 81
+    },
+    "settingsPanel": {
+      "open": {
+        "hidden": false,
+        "aria": "true",
+        "label": "音效设置",
+        "panel": {
+          "x": 414,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 744,
+          "bottom": 251
+        },
+        "vw": 768,
+        "vh": 1024
+      },
+      "closed": {
+        "hidden": true,
+        "aria": "false"
+      }
     }
   },
   "pageErrors": [],
@@ -9153,26 +9271,33 @@
     {
       "name": "01 启动与初始化：桌面 1440×900，云状态就绪，棋盘与音效默认状态正常",
       "ok": true,
-      "ms": 1784.5,
+      "ms": 1758.2,
       "detail": {
-        "readyMedianMs": 428.95,
+        "readyMedianMs": 426.19,
         "domCells": 81
       }
     },
     {
-      "name": "02 音效开关：关闭后不再创建/触发 WebAudio；localStorage 持久化；重新开启恢复",
+      "name": "02 音效设置：点击展开/收起声音控制器、三路滑块持久化、打开不创建 WebAudio、双语同步",
       "ok": true,
-      "ms": 304.5,
+      "ms": 1150.5,
       "detail": {
-        "offLabel": "音效 关",
-        "afterReload": "音效 关",
-        "enLabel": "Sound On"
+        "openPanel": {
+          "x": 1026,
+          "y": 64,
+          "w": 330,
+          "h": 186,
+          "right": 1356,
+          "bottom": 250
+        },
+        "dragMaster": 40,
+        "enLabel": "Sound Settings"
       }
     },
     {
       "name": "03 音效签名：24 组调用生成的全部 WebAudio 节点/频率/增益/时序与基线逐事件一致",
       "ok": true,
-      "ms": 26.3,
+      "ms": 37.9,
       "detail": {
         "methods": 23,
         "totalEvents": 898
@@ -9181,7 +9306,7 @@
     {
       "name": "04 音量行为：各音效固定 gain 参数保留；关闭音效时全部 24 组调用零事件",
       "ok": true,
-      "ms": 5.9,
+      "ms": 5.6,
       "detail": {
         "methods": 19,
         "mutedContexts": 0,
@@ -9191,7 +9316,7 @@
     {
       "name": "05 核心玩法：8×8 首击安全、插旗/取消、踩雷失败、全安全格翻开胜利与本地记录",
       "ok": true,
-      "ms": 29.7,
+      "ms": 37.5,
       "detail": {
         "firstRevealed": 39,
         "flagEvents": 11,
@@ -9203,7 +9328,7 @@
     {
       "name": "06 技能系统：技能模式面板、雷区爆破充能/瞄准/发动、不死之身瞄准与音效触发",
       "ok": true,
-      "ms": 111.2,
+      "ms": 113.6,
       "detail": {
         "chargeClicks": 5,
         "boomUsed": 1,
@@ -9219,7 +9344,7 @@
     {
       "name": "07 动画与特效：CSS keyframes、FX 接口、sparkCard=17 / boomAt=109 粒子和光环数量与基线一致",
       "ok": true,
-      "ms": 6.9,
+      "ms": 6.5,
       "detail": {
         "keyframes": 46,
         "sparkCard": 17,
@@ -9229,28 +9354,36 @@
     {
       "name": "08 性能基准：开局建盘耗时与音效调用微基准（5 次中位数，基线/迁移后对比）",
       "ok": true,
-      "ms": 202.2,
+      "ms": 210.7,
       "detail": {
-        "initReadyMedianMs": 428.95,
-        "buildEasyMedianMs": 1,
-        "buildXxlMedianMs": 32.3,
-        "audioBenchMedianMs": 18.1
+        "initReadyMedianMs": 426.19,
+        "buildEasyMedianMs": 0.9,
+        "buildXxlMedianMs": 37.4,
+        "audioBenchMedianMs": 17.5
       }
     },
     {
       "name": "09 iPad 横屏 1024×768（hasTouch）：无横向溢出、音效/难度触控可用、长按插旗、点按开局",
       "ok": true,
-      "ms": 2066.9,
+      "ms": 2757.6,
       "detail": {
         "scrollWidth": 1024,
         "innerWidth": 1024,
         "soundBtn": {
-          "x": 910,
+          "x": 900,
           "y": 15,
-          "w": 90,
+          "w": 100,
           "h": 40,
           "right": 1000,
           "bottom": 55
+        },
+        "settingsPanel": {
+          "x": 670,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 1000,
+          "bottom": 251
         },
         "longPressFlagged": true,
         "startedStatus": "playing"
@@ -9259,17 +9392,25 @@
     {
       "name": "10 iPad 竖屏 768×1024：无横向溢出、顶栏/音效按钮/棋盘/设置面板可见",
       "ok": true,
-      "ms": 507.5,
+      "ms": 746.1,
       "detail": {
         "scrollWidth": 768,
         "innerWidth": 768,
         "soundBtn": {
-          "x": 654,
+          "x": 644,
           "y": 15,
-          "w": 90,
+          "w": 100,
           "h": 40,
           "right": 744,
           "bottom": 55
+        },
+        "settingsPanel": {
+          "x": 414,
+          "y": 65,
+          "w": 330,
+          "h": 186,
+          "right": 744,
+          "bottom": 251
         }
       }
     },

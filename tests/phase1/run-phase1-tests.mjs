@@ -190,7 +190,9 @@ async function main() {
         state: { mode: S.mode, difficulty: S.difficulty, size: S.size, n: S.n, rows: S.rows, cols: S.cols, totalCells: S.totalCells, totalMines: S.totalMines, status: S.status, soundOn: S.soundOn, flagMode: S.flagMode, zoom: S.zoom },
         domCells: document.querySelectorAll('#board .cell').length,
         soundLabel: (document.querySelector('#soundLabel') || {}).textContent,
-        soundAria: btn && btn.getAttribute('aria-pressed'),
+        soundAria: btn && btn.getAttribute('aria-expanded'),
+        soundPanelHidden: !!(document.querySelector('#soundPanel') && document.querySelector('#soundPanel').hidden),
+        sidebarSoundCard: !!document.querySelector('.side-col .sound-card'),
         neonKeys: Object.keys(nm).sort(),
         globalAudioFX: typeof window.AudioFX,
         globalCreateAudioFX: typeof window.createAudioFX,
@@ -199,39 +201,127 @@ async function main() {
         localInit: { mode: S.mode, difficulty: S.difficulty, size: S.size, soundOn: S.soundOn }
       };
     });
-    data.init = { readySamplesMs: samples, readyMedianMs: median(samples), state: st.state, domCells: st.domCells, soundLabel: st.soundLabel, soundAria: st.soundAria, neonKeys: st.neonKeys, globalAudioFX: st.globalAudioFX, globalCreateAudioFX: st.globalCreateAudioFX, navigation: st.navigation };
-    assert.equal(st.domCells, 81); assert.equal(st.state.rows, 9); assert.equal(st.state.cols, 9); assert.equal(st.state.totalMines, 10); assert.equal(st.state.status, 'ready'); assert.equal(st.state.soundOn, true); assert.equal(st.soundAria, 'true'); assert.equal(st.soundLabel.trim(), '音效 开'); assert.equal(st.probeReady, true);
+    data.init = { readySamplesMs: samples, readyMedianMs: median(samples), state: st.state, domCells: st.domCells, soundLabel: st.soundLabel, soundAria: st.soundAria, soundPanelHidden: st.soundPanelHidden, sidebarSoundCard: st.sidebarSoundCard, neonKeys: st.neonKeys, globalAudioFX: st.globalAudioFX, globalCreateAudioFX: st.globalCreateAudioFX, navigation: st.navigation };
+    assert.equal(st.domCells, 81); assert.equal(st.state.rows, 9); assert.equal(st.state.cols, 9); assert.equal(st.state.totalMines, 10); assert.equal(st.state.status, 'ready'); assert.equal(st.state.soundOn, true); assert.equal(st.soundAria, 'false'); assert.equal(st.soundLabel.trim(), '音效设置'); assert.equal(st.soundPanelHidden, true); assert.equal(st.sidebarSoundCard, false); assert.equal(st.probeReady, true);
     assert.equal(st.globalAudioFX, 'undefined'); assert.equal(st.globalCreateAudioFX, 'undefined');
     return { readyMedianMs: data.init.readyMedianMs, domCells: st.domCells };
   });
 
-  // ---------- 02 音效开关、静音门控、持久化与双语标签 ----------
-  await run('02 音效开关：关闭后不再创建/触发 WebAudio；localStorage 持久化；重新开启恢复', async () => {
-    const page = mainPage;
-    assert.equal(await page.evaluate(() => window.NeonMines.state.soundOn), true);
-    await page.evaluate(() => window.__audioProbe.reset());
+  // ---------- 02 音效设置浮层、三路音量、持久化与双语标签 ----------
+  await run('02 音效设置：点击展开/收起声音控制器、三路滑块持久化、打开不创建 WebAudio、双语同步', async () => {
+    const sCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
+    await sCtx.addInitScript(AUDIO_PROBE_INIT);
+    const page = await openPage(sCtx);
+    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await waitReady(page);
+    const initial = await page.evaluate(() => {
+      const b = document.querySelector('#soundBtn'), p = document.querySelector('#soundPanel');
+      window.__audioProbe.reset();
+      return { label: document.querySelector('#soundLabel').textContent.trim(), aria: b.getAttribute('aria-expanded'), panelHidden: p.hidden, sidebarCard: !!document.querySelector('.side-col .sound-card'), panelInTopbar: !!document.querySelector('.top-actions #soundPanel') };
+    });
+    assert.equal(initial.label, '音效设置'); assert.equal(initial.aria, 'false'); assert.equal(initial.panelHidden, true); assert.equal(initial.sidebarCard, false); assert.equal(initial.panelInTopbar, true);
+
     await page.click('#soundBtn');
-    const off = await page.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, label: document.querySelector('#soundLabel').textContent.trim(), aria: document.querySelector('#soundBtn').getAttribute('aria-pressed'), ls: localStorage.getItem('neon-minesweeper-sound-v1'), probe: window.__audioProbe.snapshot() }));
-    assert.equal(off.soundOn, false); assert.equal(off.label, '音效 关'); assert.equal(off.aria, 'false'); assert.equal(off.ls, 'off'); assert.equal(off.probe.contexts, 0); assert.equal(off.probe.events.length, 0);
-    const mutedCall = await page.evaluate(() => { window.__audioProbe.reset(); window.__phase1AudioFX.ctx = null; window.__phase1AudioFX.rebirth(); window.__phase1AudioFX.click(); return window.__audioProbe.snapshot(); });
-    assert.equal(mutedCall.contexts, 0); assert.equal(mutedCall.events.length, 0);
+    const opened = await page.evaluate(() => {
+      const b = document.querySelector('#soundBtn'), p = document.querySelector('#soundPanel');
+      const br = b.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      const probe = window.__audioProbe.snapshot();
+      return {
+        hidden: p.hidden, aria: b.getAttribute('aria-expanded'), display: getComputedStyle(p).display, label: document.querySelector('#soundLabel').textContent.trim(),
+        btn: { x: Math.round(br.x), y: Math.round(br.y), right: Math.round(br.right), bottom: Math.round(br.bottom) },
+        panel: { x: Math.round(pr.x), y: Math.round(pr.y), w: Math.round(pr.width), h: Math.round(pr.height), right: Math.round(pr.right), bottom: Math.round(pr.bottom) },
+        contexts: probe.contexts, events: probe.events.length,
+        values: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).value),
+        vals: ['masterVolumeVal', 'sfxVolumeVal', 'musicVolumeVal'].map((id) => document.getElementById(id).textContent),
+        title: document.querySelector('#soundPanel .card-title').textContent.trim()
+      };
+    });
+    assert.equal(opened.hidden, false); assert.equal(opened.aria, 'true'); assert.notEqual(opened.display, 'none'); assert.equal(opened.label, '音效设置'); assert.equal(opened.title, '声音控制器');
+    assert.equal(opened.contexts, 0); assert.equal(opened.events, 0);
+    assert.ok(opened.panel.w >= 300 && opened.panel.h >= 120, 'panel size: ' + JSON.stringify(opened.panel));
+    assert.ok(Math.abs(opened.panel.right - opened.btn.right) <= 2, 'panel should align to sound button right edge: ' + JSON.stringify([opened.panel, opened.btn]));
+    assert.ok(opened.panel.y >= opened.btn.bottom + 4, 'panel should drop below sound button');
+    assert.ok(opened.panel.x >= 0 && opened.panel.right <= 1440 && opened.panel.bottom <= 900, 'panel outside viewport: ' + JSON.stringify(opened.panel));
+    assert.deepEqual(opened.values, ['100', '100', '55']); assert.deepEqual(opened.vals, ['100%', '100%', '55%']);
+
+    await page.click('#soundBtn');
+    const closed = await page.evaluate(() => { const b = document.querySelector('#soundBtn'), p = document.querySelector('#soundPanel'); return { hidden: p.hidden, aria: b.getAttribute('aria-expanded'), display: getComputedStyle(p).display }; });
+    assert.equal(closed.hidden, true); assert.equal(closed.aria, 'false'); assert.equal(closed.display, 'none');
+
+    await page.click('#soundBtn');
+    const box = await page.locator('#masterVolume').boundingBox();
+    assert.ok(box && box.width > 80 && box.height >= 14);
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.40, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await page.evaluate(() => {
+      for (const [id, val] of [['sfxVolume', 60], ['musicVolume', 35]]) {
+        const input = document.getElementById(id);
+        input.value = String(val);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+    const changed = await page.evaluate(() => ({
+      values: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).value),
+      vals: ['masterVolumeVal', 'sfxVolumeVal', 'musicVolumeVal'].map((id) => document.getElementById(id).textContent),
+      state: window.NeonMines.state.volumes,
+      fx: window.__phase1AudioFX.getVolumes(),
+      ls: JSON.parse(localStorage.getItem('neon-minesweeper-volumes-v1') || 'null'),
+      music: window.__phase1AudioFX.getMusicState(),
+      probe: window.__audioProbe.snapshot()
+    }));
+    const masterPct = Number(changed.values[0]);
+    assert.ok(masterPct >= 34 && masterPct <= 46, 'dragged master percent: ' + masterPct);
+    assert.deepEqual(changed.values.slice(1), ['60', '35']);
+    assert.deepEqual(changed.vals, [masterPct + '%', '60%', '35%']);
+    assert.ok(Math.abs(changed.fx.master - masterPct / 100) < 1e-9 && Math.abs(changed.fx.sfx - 0.6) < 1e-9 && Math.abs(changed.fx.music - 0.35) < 1e-9);
+    assert.deepEqual(changed.fx, changed.state);
+    assert.deepEqual(changed.ls, { master: masterPct, sfx: 60, music: 35 });
+    assert.equal(changed.music.playing, true); assert.equal(changed.music.requested, true);
+    assert.equal(changed.probe.contexts, 1); assert.ok(changed.probe.events.length > 0);
+
+    // 旧版遗留的 sound-v1=off 不应让升级后永久静音
+    await page.evaluate(() => localStorage.setItem('neon-minesweeper-sound-v1', 'off'));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await waitReady(page);
-    const persisted = await page.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, label: document.querySelector('#soundLabel').textContent.trim(), aria: document.querySelector('#soundBtn').getAttribute('aria-pressed') }));
-    assert.equal(persisted.soundOn, false); assert.equal(persisted.label, '音效 关'); assert.equal(persisted.aria, 'false');
-    const afterReloadCall = await page.evaluate(() => { window.__audioProbe.reset(); window.__phase1AudioFX.ctx = null; window.__phase1AudioFX.click(); return window.__audioProbe.snapshot(); });
-    assert.equal(afterReloadCall.contexts, 0); assert.equal(afterReloadCall.events.length, 0);
-    await page.evaluate(() => window.__audioProbe.reset());
+    const restored = await page.evaluate(() => ({
+      soundOn: window.NeonMines.state.soundOn,
+      label: document.querySelector('#soundLabel').textContent.trim(),
+      aria: document.querySelector('#soundBtn').getAttribute('aria-expanded'),
+      panelHidden: document.querySelector('#soundPanel').hidden,
+      values: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).value),
+      vals: ['masterVolumeVal', 'sfxVolumeVal', 'musicVolumeVal'].map((id) => document.getElementById(id).textContent),
+      state: window.NeonMines.state.volumes,
+      fx: window.__phase1AudioFX.getVolumes(),
+      probe: window.__audioProbe.snapshot()
+    }));
+    assert.equal(restored.soundOn, true); assert.equal(restored.label, '音效设置'); assert.equal(restored.aria, 'false'); assert.equal(restored.panelHidden, true);
+    assert.deepEqual(restored.values, [String(masterPct), '60', '35']);
+    assert.deepEqual(restored.vals, [masterPct + '%', '60%', '35%']);
+    assert.deepEqual(restored.fx, restored.state);
+    assert.ok(Math.abs(restored.fx.master - masterPct / 100) < 1e-9 && Math.abs(restored.fx.sfx - 0.6) < 1e-9 && Math.abs(restored.fx.music - 0.35) < 1e-9);
+    assert.equal(restored.probe.contexts, 0);
+
     await page.click('#soundBtn');
-    const on = await page.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, label: document.querySelector('#soundLabel').textContent.trim(), aria: document.querySelector('#soundBtn').getAttribute('aria-pressed'), ls: localStorage.getItem('neon-minesweeper-sound-v1'), probe: window.__audioProbe.snapshot() }));
-    assert.equal(on.soundOn, true); assert.equal(on.label, '音效 开'); assert.equal(on.aria, 'true'); assert.equal(on.ls, 'on'); assert.equal(on.probe.contexts, 1); assert.ok(on.probe.events.length > 0);
-    data.muteToggle = { off, persisted, onContexts: on.probe.contexts, onEventCount: on.probe.events.length };
-    // 英文标签同步（切回中文，不影响音效状态）
     await page.evaluate(() => { window.NeonMines.setLanguage('en'); });
-    const enLabel = await page.evaluate(() => ({ label: document.querySelector('#soundLabel').textContent.trim(), soundOn: window.NeonMines.state.soundOn }));
-    assert.equal(enLabel.label, 'Sound On'); assert.equal(enLabel.soundOn, true);
+    const en = await page.evaluate(() => ({
+      label: document.querySelector('#soundLabel').textContent.trim(),
+      aria: document.querySelector('#soundBtn').getAttribute('aria-label'),
+      expanded: document.querySelector('#soundBtn').getAttribute('aria-expanded'),
+      title: document.querySelector('#soundPanel .card-title').textContent.trim(),
+      labels: Array.from(document.querySelectorAll('#soundPanel .volume-head label')).map((n) => n.textContent.trim()),
+      sliderAria: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).getAttribute('aria-label')),
+      panelHidden: document.querySelector('#soundPanel').hidden
+    }));
+    assert.equal(en.label, 'Sound Settings'); assert.equal(en.aria, 'Sound Settings'); assert.equal(en.expanded, 'true'); assert.equal(en.title, 'Sound Mixer'); assert.deepEqual(en.labels, ['Master Volume', 'SFX Volume', 'Music Volume']); assert.deepEqual(en.sliderAria, ['Master Volume', 'SFX Volume', 'Music Volume']); assert.equal(en.panelHidden, false);
     await page.evaluate(() => { window.NeonMines.setLanguage('zh'); });
-    return { offLabel: off.label, afterReload: persisted.label, enLabel: enLabel.label };
+    const zh = await page.evaluate(() => ({ label: document.querySelector('#soundLabel').textContent.trim(), title: document.querySelector('#soundPanel .card-title').textContent.trim() }));
+    assert.equal(zh.label, '音效设置'); assert.equal(zh.title, '声音控制器');
+
+    data.screenSettings = { initial, opened, closed, changed: { values: changed.values, vals: changed.vals, ls: changed.ls, musicPlaying: changed.music.playing, contexts: changed.probe.contexts }, restored: { soundOn: restored.soundOn, values: restored.values, vals: restored.vals, contexts: restored.probe.contexts }, en };
+    await sCtx.close();
+    return { openPanel: opened.panel, dragMaster: masterPct, enLabel: en.label };
   });
 
   // ---------- 03 全部 16 个音效方法签名捕获（模拟 AudioContext 插桩） ----------
@@ -446,10 +536,15 @@ async function main() {
     assert.ok(layout.soundBtn && layout.soundBtn.right <= 1024 + 1, 'soundBtn outside viewport: ' + JSON.stringify(layout.soundBtn));
     assert.ok(layout.boardScroll && layout.boardScroll.w > 0 && layout.boardWrap && layout.boardWrap.w > 0); assert.equal(layout.cells, 81);
     await p.locator('#soundBtn').tap();
-    const muted = await p.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, label: document.querySelector('#soundLabel').textContent.trim() }));
-    assert.equal(muted.soundOn, false); assert.equal(muted.label, '音效 关');
+    const panelOpen = await p.evaluate(() => {
+      const b = document.querySelector('#soundBtn'), n = document.querySelector('#soundPanel'), pr = n.getBoundingClientRect();
+      return { hidden: n.hidden, aria: b.getAttribute('aria-expanded'), label: document.querySelector('#soundLabel').textContent.trim(), panel: { x: Math.round(pr.x), y: Math.round(pr.y), w: Math.round(pr.width), h: Math.round(pr.height), right: Math.round(pr.right), bottom: Math.round(pr.bottom) }, vw: innerWidth, vh: innerHeight };
+    });
+    assert.equal(panelOpen.hidden, false); assert.equal(panelOpen.aria, 'true'); assert.equal(panelOpen.label, '音效设置');
+    assert.ok(panelOpen.panel.w >= 280 && panelOpen.panel.x >= 0 && panelOpen.panel.right <= panelOpen.vw + 1 && panelOpen.panel.y >= 0 && panelOpen.panel.bottom <= panelOpen.vh + 1, 'iPad landscape panel outside viewport: ' + JSON.stringify(panelOpen));
     await p.locator('#soundBtn').tap();
-    assert.equal(await p.evaluate(() => window.NeonMines.state.soundOn), true);
+    const panelClosed = await p.evaluate(() => ({ hidden: document.querySelector('#soundPanel').hidden, aria: document.querySelector('#soundBtn').getAttribute('aria-expanded') }));
+    assert.equal(panelClosed.hidden, true); assert.equal(panelClosed.aria, 'false');
     await p.locator('#difficultyGrid button').nth(2).tap();
     const diff = await p.evaluate(() => window.NeonMines.state.difficulty);
     assert.equal(diff, 'mid');
@@ -471,9 +566,9 @@ async function main() {
     await new Promise((r) => setTimeout(r, 200));
     const started = await p.evaluate(() => ({ minesPlaced: window.NeonMines.state.minesPlaced, status: window.NeonMines.state.status, revealed: window.NeonMines.state.cells.filter((c) => c.revealed).length }));
     assert.equal(started.minesPlaced, true); assert.equal(started.status, 'playing'); assert.ok(started.revealed >= 9);
-    data.ipadLandscape = { layout, muted, diffAfterTap: diff, longPress, started };
+    data.ipadLandscape = { layout, settingsPanel: { open: panelOpen, closed: panelClosed }, diffAfterTap: diff, longPress, started };
     await ipadCtx.close();
-    return { scrollWidth: layout.scrollWidth, innerWidth: layout.innerWidth, soundBtn: layout.soundBtn, longPressFlagged: longPress.flagged, startedStatus: started.status };
+    return { scrollWidth: layout.scrollWidth, innerWidth: layout.innerWidth, soundBtn: layout.soundBtn, settingsPanel: panelOpen.panel, longPressFlagged: longPress.flagged, startedStatus: started.status };
   });
 
   // ---------- 10 iPad 竖屏布局 ----------
@@ -490,10 +585,18 @@ async function main() {
     assert.ok(layout.soundVisible && layout.soundBtn && layout.soundBtn.right <= 768 + 1);
     assert.ok(layout.boardScroll && layout.boardScroll.w > 0); assert.ok(layout.difficultyGrid && layout.difficultyGrid.w > 0); assert.ok(layout.sizeGrid && layout.sizeGrid.w > 0); assert.equal(layout.cells, 81);
     await p.locator('#soundBtn').tap();
-    assert.equal(await p.evaluate(() => window.NeonMines.state.soundOn), false);
-    data.ipadPortrait = { layout };
+    const panelOpen = await p.evaluate(() => {
+      const b = document.querySelector('#soundBtn'), n = document.querySelector('#soundPanel'), pr = n.getBoundingClientRect();
+      return { hidden: n.hidden, aria: b.getAttribute('aria-expanded'), label: document.querySelector('#soundLabel').textContent.trim(), panel: { x: Math.round(pr.x), y: Math.round(pr.y), w: Math.round(pr.width), h: Math.round(pr.height), right: Math.round(pr.right), bottom: Math.round(pr.bottom) }, vw: innerWidth, vh: innerHeight };
+    });
+    assert.equal(panelOpen.hidden, false); assert.equal(panelOpen.aria, 'true'); assert.equal(panelOpen.label, '音效设置');
+    assert.ok(panelOpen.panel.w >= 280 && panelOpen.panel.x >= 0 && panelOpen.panel.right <= panelOpen.vw + 1 && panelOpen.panel.y >= 0 && panelOpen.panel.bottom <= panelOpen.vh + 1, 'iPad portrait panel outside viewport: ' + JSON.stringify(panelOpen));
+    await p.locator('#soundBtn').tap();
+    const panelClosed = await p.evaluate(() => ({ hidden: document.querySelector('#soundPanel').hidden, aria: document.querySelector('#soundBtn').getAttribute('aria-expanded') }));
+    assert.equal(panelClosed.hidden, true); assert.equal(panelClosed.aria, 'false');
+    data.ipadPortrait = { layout, settingsPanel: { open: panelOpen, closed: panelClosed } };
     await ipadCtx.close();
-    return { scrollWidth: layout.scrollWidth, innerWidth: layout.innerWidth, soundBtn: layout.soundBtn };
+    return { scrollWidth: layout.scrollWidth, innerWidth: layout.innerWidth, soundBtn: layout.soundBtn, settingsPanel: panelOpen.panel };
   });
 
   data.pageErrors = pageErrors.slice();

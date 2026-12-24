@@ -18,7 +18,7 @@ function check(name, fn) {
 function nearLayout(a, b, tol = 2) {
   assert.ok(a && b, 'missing layout object');
   for (const section of ['layout']) {
-    for (const key of ['innerWidth', 'innerHeight', 'scrollWidth', 'soundBtn', 'topbar', 'boardScroll', 'boardWrap', 'difficultyGrid', 'sizeGrid', 'cells']) {
+    for (const key of ['innerWidth', 'innerHeight', 'scrollWidth', 'topbar', 'boardScroll', 'boardWrap', 'difficultyGrid', 'sizeGrid', 'cells']) {
       const av = a[section] && a[section][key], bv = b[section] && b[section][key];
       if (typeof av === 'number' && typeof bv === 'number') assert.ok(Math.abs(av - bv) <= tol, `${key}: ${av} vs ${bv}`);
       else if (av && typeof av === 'object' && bv) {
@@ -30,22 +30,31 @@ function nearLayout(a, b, tol = 2) {
 }
 
 check('两份报告均全部通过（baseline ok + after ok）', () => { assert.equal(base.ok, true); assert.equal(after.ok, true); assert.ok(base.tests.every((t) => t.ok)); assert.ok(after.tests.every((t) => t.ok)); return { basePass: base.tests.length, afterPass: after.tests.length }; });
-check('启动初始状态 / NeonMines 接口键 / 无新增 window 全局与基线完全一致', () => {
-  for (const k of ['state', 'domCells', 'soundLabel', 'soundAria', 'neonKeys', 'globalAudioFX', 'globalCreateAudioFX']) assert.deepEqual(after.init[k], base.init[k], k);
+check('启动初始状态 / NeonMines 接口键 / 无新增 window 全局一致；顶栏音效按钮按新需求改为「音效设置」', () => {
+  for (const k of ['state', 'domCells', 'neonKeys', 'globalAudioFX', 'globalCreateAudioFX']) assert.deepEqual(after.init[k], base.init[k], k);
+  assert.equal(after.init.soundLabel, '音效设置');
+  assert.equal(after.init.soundAria, 'false');
+  assert.equal(after.init.soundPanelHidden, true);
+  assert.equal(after.init.sidebarSoundCard, false);
   assert.equal(base.init.globalAudioFX, 'undefined'); assert.equal(after.init.globalAudioFX, 'undefined');
-  return { neonKeys: after.init.neonKeys.length, soundLabel: after.init.soundLabel };
+  return { neonKeys: after.init.neonKeys.length, soundLabel: after.init.soundLabel, sidebarSoundCardRemoved: true };
 });
 check('24 组音效 WebAudio 遥测签名（节点/频率/滑音/增益/包络/延迟/噪声缓冲内容）逐事件完全一致', () => {
   assert.deepEqual(Object.keys(after.audioSignatures), Object.keys(base.audioSignatures));
   for (const k of Object.keys(base.audioSignatures)) assert.deepEqual(after.audioSignatures[k], base.audioSignatures[k], k);
   return { calls: Object.keys(base.audioSignatures).length, events: Object.values(base.audioSignatures).reduce((n, e) => n + e.length, 0) };
 });
-check('固定音量参数画像与静音门控一致', () => {
+check('固定音量参数画像一致；新音效设置浮层静默展开、三路音量持久化且忽略旧 sound-v1=off 偏好', () => {
   assert.deepEqual(after.volumeProfile, base.volumeProfile);
-  assert.equal(after.muteToggle.off.label, base.muteToggle.off.label); assert.equal(after.muteToggle.off.soundOn, false); assert.equal(after.muteToggle.off.probe.contexts, 0); assert.equal(after.muteToggle.off.probe.events.length, 0);
-  assert.deepEqual(after.muteToggle.persisted, base.muteToggle.persisted);
-  assert.equal(after.muteToggle.onContexts, 1);
-  return { methods: Object.keys(base.volumeProfile).length };
+  const ss = after.screenSettings;
+  assert.ok(ss && ss.opened && ss.closed && ss.restored, '缺少 screenSettings 证据');
+  assert.equal(ss.initial.label, '音效设置'); assert.equal(ss.initial.aria, 'false'); assert.equal(ss.initial.panelHidden, true); assert.equal(ss.initial.sidebarCard, false); assert.equal(ss.initial.panelInTopbar, true);
+  assert.equal(ss.opened.hidden, false); assert.equal(ss.opened.aria, 'true'); assert.equal(ss.opened.contexts, 0); assert.equal(ss.opened.events, 0); assert.equal(ss.opened.title, '声音控制器');
+  assert.equal(ss.closed.hidden, true); assert.equal(ss.closed.aria, 'false');
+  assert.equal(ss.changed.musicPlaying, true); assert.equal(ss.changed.contexts, 1); assert.equal(ss.changed.ls.sfx, 60); assert.equal(ss.changed.ls.music, 35);
+  assert.equal(ss.restored.soundOn, true); assert.deepEqual(ss.restored.values, ss.changed.values); assert.equal(ss.restored.contexts, 0);
+  assert.equal(ss.en.label, 'Sound Settings'); assert.equal(ss.en.title, 'Sound Mixer');
+  return { methods: Object.keys(base.volumeProfile).length, sliders: 3, persisted: ss.changed.ls };
 });
 check('核心玩法：建盘、首击、插旗/取消、踩雷失败、完整胜利的触发事件序列一致', () => {
   assert.deepEqual(after.gameplay.base, base.gameplay.base);
@@ -72,18 +81,27 @@ check('动画资产：46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boo
   assert.deepEqual(after.animation, base.animation);
   return { keyframes: after.animation.keyframes, sparkCard: after.animation.countSparkCard, boomAt: after.animation.countBoomAt };
 });
-check('iPad 横屏 1024×768 触控与布局：无横向溢出、长按插旗、点按开局一致（坐标容差 ≤2px）', () => {
+check('iPad 横屏 1024×768 触控与布局：棋盘/设置/长按插旗一致（坐标容差 ≤2px）；音效设置浮层展开在视口内且可收起', () => {
   nearLayout(base.ipadLandscape, after.ipadLandscape, 2);
-  assert.deepEqual(after.ipadLandscape.muted, base.ipadLandscape.muted);
+  const sp = after.ipadLandscape.settingsPanel;
+  assert.ok(sp && sp.open && sp.closed, '缺少 iPad 横屏音效设置浮层证据');
+  assert.equal(sp.open.hidden, false); assert.equal(sp.open.aria, 'true'); assert.equal(sp.open.label, '音效设置');
+  assert.ok(sp.open.panel.w >= 280 && sp.open.panel.x >= 0 && sp.open.panel.right <= sp.open.vw + 1 && sp.open.panel.y >= 0 && sp.open.panel.bottom <= sp.open.vh + 1);
+  assert.equal(sp.closed.hidden, true); assert.equal(sp.closed.aria, 'false');
   assert.equal(after.ipadLandscape.diffAfterTap, base.ipadLandscape.diffAfterTap);
   assert.deepEqual(after.ipadLandscape.longPress, base.ipadLandscape.longPress);
   assert.deepEqual(after.ipadLandscape.started, base.ipadLandscape.started);
-  return { layout: after.ipadLandscape.layout, longPress: after.ipadLandscape.longPress };
+  return { layout: after.ipadLandscape.layout, settingsPanel: sp.open.panel, longPress: after.ipadLandscape.longPress };
 });
-check('iPad 竖屏 768×1024 布局：无横向溢出、控件可见（坐标容差 ≤2px）', () => {
+check('iPad 竖屏 768×1024 布局：无横向溢出、控件可见（坐标容差 ≤2px）；音效设置浮层展开在视口内且可收起', () => {
   nearLayout(base.ipadPortrait, after.ipadPortrait, 2);
   if (base.ipadPortrait.layout.soundVisible !== undefined) assert.equal(after.ipadPortrait.layout.soundVisible, base.ipadPortrait.layout.soundVisible);
-  return { layout: after.ipadPortrait.layout };
+  const sp = after.ipadPortrait.settingsPanel;
+  assert.ok(sp && sp.open && sp.closed, '缺少 iPad 竖屏音效设置浮层证据');
+  assert.equal(sp.open.hidden, false); assert.equal(sp.open.aria, 'true'); assert.equal(sp.open.label, '音效设置');
+  assert.ok(sp.open.panel.w >= 280 && sp.open.panel.x >= 0 && sp.open.panel.right <= sp.open.vw + 1 && sp.open.panel.y >= 0 && sp.open.panel.bottom <= sp.open.vh + 1);
+  assert.equal(sp.closed.hidden, true); assert.equal(sp.closed.aria, 'false');
+  return { layout: after.ipadPortrait.layout, settingsPanel: sp.open.panel };
 });
 
 const perf = {

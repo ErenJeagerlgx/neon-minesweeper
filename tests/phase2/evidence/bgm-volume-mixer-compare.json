@@ -1,13 +1,13 @@
 {
   "kind": "phase2-skill-golden-comparison",
-  "generatedAt": "2026-12-24T12:04:26.630Z",
+  "generatedAt": "2026-12-24T12:19:07.129Z",
   "baselineDir": "tests\\phase2\\evidence\\baselines",
   "afterReport": "tests\\phase2\\evidence\\bgm-volume-mixer.json",
-  "afterLabel": "bgm-volume-mixer",
-  "afterDistSha256": "ff4a1ca4195a441816cd986139fe487fb924eaff4f76af79f272d09cb94b525a",
+  "afterLabel": "bgm-settings-popover",
+  "afterDistSha256": "b3fef2216564829194b50647e271c394ad437f926ef90aa6aa4c1de6670a0607",
   "afterGit": {
     "branch": "feature/bgm-volume-mixer",
-    "commit": "9ac3e4dacf006463ca85c9606602755770fffb24"
+    "commit": "76768a1be1c129f44de8ab0e449a9ee2aae17c94"
   },
   "allPassed": true,
   "checks": [

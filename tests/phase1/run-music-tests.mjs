@@ -166,7 +166,7 @@ async function main() {
   await new Promise((resolve) => server.listen(SITE_PORT, '127.0.0.1', resolve));
   browser = await chromium.launch({ executablePath: data.browser, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 
-  await run('01 声音控制器 UI：三条独立拖动条、默认 100/100/55、初始不创建 AudioContext', async () => {
+  await run('01 音效设置入口：顶栏按钮「音效设置」+ 下拉浮层、三条滑块默认 100/100/55、初始与展开均不创建 AudioContext', async () => {
     const { ctx, page } = await newMockContext();
     try {
       const info = await page.evaluate(() => {
@@ -175,10 +175,20 @@ async function main() {
           const n = document.getElementById(id);
           return { id, value: n && n.value, min: n && n.min, max: n && n.max, step: n && n.step, type: n && n.type, aria: n && n.getAttribute('aria-label'), pct: n && n.style.getPropertyValue('--vol') };
         });
+        const btn = document.getElementById('soundBtn'), panel = document.getElementById('soundPanel');
         return {
           rows,
           vals: [document.getElementById('masterVolumeVal').textContent, document.getElementById('sfxVolumeVal').textContent, document.getElementById('musicVolumeVal').textContent],
-          title: document.querySelector('.sound-card .card-title').textContent.trim(),
+          btnLabel: document.getElementById('soundLabel').textContent.trim(),
+          btnAriaPressed: btn.getAttribute('aria-pressed'),
+          btnAriaExpanded: btn.getAttribute('aria-expanded'),
+          btnHaspopup: btn.getAttribute('aria-haspopup'),
+          btnControls: btn.getAttribute('aria-controls'),
+          panelHidden: panel.hidden,
+          panelRole: panel.getAttribute('role'),
+          panelInTopbar: !!document.querySelector('.top-actions #soundPanel'),
+          sidebarCard: !!document.querySelector('.side-col .sound-card'),
+          title: document.querySelector('#soundPanel .card-title').textContent.trim(),
           stateVolumes: window.NeonMines.state.volumes,
           fxVolumes: window.__phase1AudioFX.getVolumes(),
           music: window.__phase1AudioFX.getMusicState(),
@@ -189,20 +199,63 @@ async function main() {
       for (const r of info.rows) { assert.equal(r.type, 'range'); assert.equal(r.min, '0'); assert.equal(r.max, '100'); assert.equal(r.step, '1'); assert.ok(r.aria && r.aria.length > 0); }
       assert.deepEqual(info.rows.map((r) => r.value), ['100', '100', '55']);
       assert.deepEqual(info.vals, ['100%', '100%', '55%']);
+      assert.equal(info.btnLabel, '音效设置');
+      assert.equal(info.btnAriaPressed, null);
+      assert.equal(info.btnAriaExpanded, 'false');
+      assert.equal(info.btnHaspopup, 'dialog');
+      assert.equal(info.btnControls, 'soundPanel');
+      assert.equal(info.panelHidden, true);
+      assert.equal(info.panelRole, 'dialog');
+      assert.equal(info.panelInTopbar, true);
+      assert.equal(info.sidebarCard, false, '侧栏不应再保留声音控制器卡片');
       assert.equal(info.title, '声音控制器');
       assert.deepEqual(info.stateVolumes, { master: 1, sfx: 1, music: 0.55 });
       assert.deepEqual(info.fxVolumes, { master: 1, sfx: 1, music: 0.55 });
       assert.equal(info.music.playing, false); assert.equal(info.music.requested, false);
       assert.equal(info.probe.contexts, 0);
-      return { sliders: info.rows.length, defaults: info.vals, contexts: info.probe.contexts };
+
+      // 点击“音效设置”展开声音控制器浮层：只展开，不创建 AudioContext，不启动 BGM
+      await page.locator('#soundBtn').click();
+      await page.waitForTimeout(60);
+      const open = await page.evaluate(() => {
+        const btn = document.getElementById('soundBtn'), panel = document.getElementById('soundPanel');
+        const br = btn.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        const sliders = ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => {
+          const b = document.getElementById(id).getBoundingClientRect();
+          return { id, x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right) };
+        });
+        return {
+          hidden: panel.hidden, display: getComputedStyle(panel).display, visible: getComputedStyle(panel).visibility,
+          ariaExpanded: btn.getAttribute('aria-expanded'), btnLabel: document.getElementById('soundLabel').textContent.trim(),
+          btn: { x: Math.round(br.x), y: Math.round(br.y), right: Math.round(br.right), bottom: Math.round(br.bottom) },
+          panel: { x: Math.round(pr.x), y: Math.round(pr.y), w: Math.round(pr.width), h: Math.round(pr.height), right: Math.round(pr.right), bottom: Math.round(pr.bottom) },
+          sliders, vw: innerWidth, vh: innerHeight, probe: window.__audioProbe.snapshot()
+        };
+      });
+      assert.equal(open.hidden, false); assert.notEqual(open.display, 'none'); assert.notEqual(open.visible, 'hidden');
+      assert.equal(open.ariaExpanded, 'true'); assert.equal(open.btnLabel, '音效设置');
+      assert.ok(open.panel.w >= 300 && open.panel.h >= 120, 'panel size: ' + JSON.stringify(open.panel));
+      assert.ok(Math.abs(open.panel.right - open.btn.right) <= 2, '浮层应右对齐音效设置按钮: ' + JSON.stringify([open.panel, open.btn]));
+      assert.ok(open.panel.y >= open.btn.bottom + 4, '浮层应在音效设置按钮下方展开: ' + JSON.stringify([open.panel, open.btn]));
+      assert.ok(open.panel.x >= 0 && open.panel.right <= open.vw + 1 && open.panel.bottom <= open.vh + 1, 'panel outside viewport: ' + JSON.stringify(open.panel));
+      for (const s of open.sliders) { assert.ok(s.w >= 120 && s.h >= 14, 'slider size: ' + JSON.stringify(s)); assert.ok(s.x >= 0 && s.right <= open.vw + 1, 'slider outside viewport: ' + JSON.stringify(s)); }
+      assert.equal(open.probe.contexts, 0); assert.equal(open.probe.events.length, 0);
+
+      // 再次点击收起
+      await page.locator('#soundBtn').click();
+      const closed = await page.evaluate(() => { const b = document.getElementById('soundBtn'), p = document.getElementById('soundPanel'); return { hidden: p.hidden, display: getComputedStyle(p).display, ariaExpanded: b.getAttribute('aria-expanded'), probe: window.__audioProbe.snapshot() }; });
+      assert.equal(closed.hidden, true); assert.equal(closed.display, 'none'); assert.equal(closed.ariaExpanded, 'false');
+      assert.equal(closed.probe.contexts, 0); assert.equal(closed.probe.events.length, 0);
+      return { sliders: info.rows.length, defaults: info.vals, openPanel: open.panel, anchorRightDelta: open.panel.right - open.btn.right, contexts: closed.probe.contexts };
     } finally { await ctx.close(); }
   });
 
-  await run('02 音量条真实拖动、百分比显示、AudioFX 同步、localStorage 持久化与重载恢复', async () => {
+  await run('02 浮层内音量条真实拖动、百分比显示、AudioFX 同步、localStorage 持久化与重载恢复', async () => {
     const { ctx, page } = await newMockContext();
     try {
+      await page.locator('#soundBtn').click();
       const box = await page.locator('#masterVolume').boundingBox();
-      assert.ok(box && box.width > 40 && box.height > 0);
+      assert.ok(box && box.width > 100 && box.height >= 14, 'master slider visible size: ' + JSON.stringify(box));
       await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2, { steps: 8 });
@@ -224,27 +277,49 @@ async function main() {
         vals: [document.getElementById('masterVolumeVal').textContent, document.getElementById('sfxVolumeVal').textContent, document.getElementById('musicVolumeVal').textContent],
         state: window.NeonMines.state.volumes,
         fx: window.__phase1AudioFX.getVolumes(),
-        ls: JSON.parse(localStorage.getItem('neon-minesweeper-volumes-v1') || 'null')
+        ls: JSON.parse(localStorage.getItem('neon-minesweeper-volumes-v1') || 'null'),
+        music: window.__phase1AudioFX.getMusicState(),
+        panelHidden: document.getElementById('soundPanel').hidden
       }));
       assert.deepEqual(after.vals, [master.value + '%', '60%', '35%']);
       assert.deepEqual(after.fx, after.state);
       assert.deepEqual(after.ls, { master: master.value, sfx: 60, music: 35 });
+      assert.equal(after.music.playing, true, '拖动音量条后 BGM 应启动');
+      assert.equal(after.panelHidden, false, '拖动滑块时浮层应保持展开');
 
+      // 旧版本可能保存过 sound-v1=off；新版不再有开关按钮，必须忽略旧偏好避免永久静音
+      await page.evaluate(() => localStorage.setItem('neon-minesweeper-sound-v1', 'off'));
       await page.reload({ waitUntil: 'domcontentloaded' });
       await waitReady(page);
       const restored = await page.evaluate(() => ({
+        label: document.getElementById('soundLabel').textContent.trim(),
+        expanded: document.getElementById('soundBtn').getAttribute('aria-expanded'),
+        panelHidden: document.getElementById('soundPanel').hidden,
+        soundOn: window.NeonMines.state.soundOn,
         values: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).value),
         vals: ['masterVolumeVal', 'sfxVolumeVal', 'musicVolumeVal'].map((id) => document.getElementById(id).textContent),
         state: window.NeonMines.state.volumes,
-        fx: window.__phase1AudioFX.getVolumes()
+        fx: window.__phase1AudioFX.getVolumes(),
+        probe: window.__audioProbe.snapshot()
       }));
+      assert.equal(restored.label, '音效设置'); assert.equal(restored.expanded, 'false'); assert.equal(restored.panelHidden, true);
+      assert.equal(restored.soundOn, true);
       assert.deepEqual(restored.values, [String(master.value), '60', '35']);
       assert.deepEqual(restored.vals, [master.value + '%', '60%', '35%']);
       assert.deepEqual(restored.fx, restored.state);
       assert.ok(Math.abs(restored.fx.master - master.value / 100) < 1e-9);
       assert.ok(Math.abs(restored.fx.sfx - 0.6) < 1e-9);
       assert.ok(Math.abs(restored.fx.music - 0.35) < 1e-9);
-      return { draggedMaster: master.value, persisted: after.ls, restored: restored.vals };
+      assert.equal(restored.probe.contexts, 0);
+
+      await page.locator('#soundBtn').click();
+      const reopened = await page.evaluate(() => {
+        const p = document.getElementById('soundPanel'), b = document.getElementById('soundBtn');
+        return { hidden: p.hidden, expanded: b.getAttribute('aria-expanded'), values: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).value), probe: window.__audioProbe.snapshot() };
+      });
+      assert.equal(reopened.hidden, false); assert.equal(reopened.expanded, 'true'); assert.deepEqual(reopened.values, [String(master.value), '60', '35']);
+      assert.equal(reopened.probe.contexts, 0, '仅展开设置浮层不应创建 AudioContext');
+      return { draggedMaster: master.value, persisted: after.ls, restored: restored.vals, restoredSoundOn: restored.soundOn };
     } finally { await ctx.close(); }
   });
 
@@ -295,6 +370,8 @@ async function main() {
     try {
       await page.locator('.cell[data-i="40"]').click();
       await page.waitForTimeout(160);
+      await page.locator('#soundBtn').click();
+      assert.equal(await page.evaluate(() => window.__phase1AudioFX.getMusicState().playing), true, '打开音效设置不应中断 BGM');
       await setSlider(page, 'masterVolume', 50);
       await setSlider(page, 'sfxVolume', 50);
       await setSlider(page, 'musicVolume', 20);
@@ -339,48 +416,81 @@ async function main() {
     } finally { await ctx.close(); }
   });
 
-  await run('05 静音开关：关闭暂停 BGM 并阻止 SFX，重新开启恢复 BGM 与音效', async () => {
+  await run('05 音效设置浮层交互：点击内部不收起、Esc/点击外部关闭、BGM 不中断、全局 0 静音并可恢复', async () => {
     const { ctx, page } = await newMockContext();
     try {
-      await page.locator('.cell[data-i="40"]').click();
-      await page.waitForTimeout(220);
-      assert.equal(await page.evaluate(() => window.__phase1AudioFX.getMusicState().playing), true);
-
+      await page.evaluate(() => window.__audioProbe.reset());
       await page.locator('#soundBtn').click();
-      const off = await page.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, music: window.__phase1AudioFX.getMusicState(), ls: localStorage.getItem('neon-minesweeper-sound-v1') }));
-      assert.equal(off.soundOn, false); assert.equal(off.ls, 'off'); assert.equal(off.music.playing, false);
-      const mutedCall = await page.evaluate(() => { const p = window.__audioProbe; p.reset(); window.__phase1AudioFX.click(); return p.snapshot(); });
-      assert.equal(mutedCall.contexts, 0); assert.equal(mutedCall.events.length, 0);
-      const mutedSlider = await page.evaluate(() => {
-        const p = window.__audioProbe, input = document.getElementById('musicVolume');
-        p.reset();
-        input.value = '80'; input.dispatchEvent(new Event('input', { bubbles: true }));
-        const snap = p.snapshot();
-        const gainValues = snap.events.filter((e) => e.k === 'param' && e.param === 'gain' && e.op === 'set').map((e) => e.v);
-        input.value = '55'; input.dispatchEvent(new Event('input', { bubbles: true }));
-        return { gainValues, music: window.__phase1AudioFX.getMusicState(), vol: window.__phase1AudioFX.getVolumes().music };
+      await page.waitForTimeout(60);
+      const opened = await page.evaluate(() => { const b = document.getElementById('soundBtn'), p = document.getElementById('soundPanel'); return { hidden: p.hidden, aria: b.getAttribute('aria-expanded'), display: getComputedStyle(p).display, probe: window.__audioProbe.snapshot(), music: window.__phase1AudioFX.getMusicState() }; });
+      assert.equal(opened.hidden, false); assert.equal(opened.aria, 'true'); assert.notEqual(opened.display, 'none');
+      assert.equal(opened.probe.contexts, 0); assert.equal(opened.probe.events.length, 0); assert.equal(opened.music.playing, false);
+
+      // 点击浮层内部标题不应收起，也不应触发 BGM
+      await page.locator('#soundPanel .card-title').click();
+      await page.waitForTimeout(60);
+      const inside = await page.evaluate(() => ({ hidden: document.getElementById('soundPanel').hidden, probe: window.__audioProbe.snapshot() }));
+      assert.equal(inside.hidden, false); assert.equal(inside.probe.contexts, 0); assert.equal(inside.probe.events.length, 0);
+
+      // 在浮层内拖动音乐音量：启动并保持 BGM，浮层保持展开
+      await setSlider(page, 'musicVolume', 30);
+      await page.waitForTimeout(240);
+      const started = await page.evaluate(() => ({ music: window.__phase1AudioFX.getMusicState(), hidden: document.getElementById('soundPanel').hidden, contexts: window.__audioProbe.snapshot().contexts }));
+      assert.equal(started.music.playing, true); assert.ok(started.music.step > 0); assert.equal(started.hidden, false); assert.equal(started.contexts, 1);
+      const stepOpen = started.music.step;
+      await page.waitForTimeout(240);
+      const whileOpen = await page.evaluate(() => ({ music: window.__phase1AudioFX.getMusicState(), hidden: document.getElementById('soundPanel').hidden }));
+      assert.equal(whileOpen.music.playing, true); assert.equal(whileOpen.hidden, false); assert.ok(whileOpen.music.step > stepOpen, '浮层展开时 BGM 应持续调度: ' + stepOpen + ' -> ' + whileOpen.music.step);
+
+      // Esc 收起浮层，BGM 不中断
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(60);
+      const esc = await page.evaluate(() => { const b = document.getElementById('soundBtn'), p = document.getElementById('soundPanel'); return { hidden: p.hidden, display: getComputedStyle(p).display, aria: b.getAttribute('aria-expanded'), music: window.__phase1AudioFX.getMusicState(), rulesHidden: document.getElementById('rulesModal').classList.contains('hidden') }; });
+      assert.equal(esc.hidden, true); assert.equal(esc.display, 'none'); assert.equal(esc.aria, 'false'); assert.equal(esc.music.playing, true); assert.equal(esc.rulesHidden, true);
+      const stepEsc = esc.music.step;
+      await page.waitForTimeout(220);
+      const afterEsc = await page.evaluate(() => window.__phase1AudioFX.getMusicState());
+      assert.equal(afterEsc.playing, true); assert.ok(afterEsc.step > stepEsc, '收起浮层后 BGM 应继续播放');
+
+      // 重新展开，点击页面其他位置（浮层外部）收起，BGM 不中断
+      await page.locator('#soundBtn').click();
+      assert.equal(await page.evaluate(() => document.getElementById('soundPanel').hidden), false);
+      await page.locator('.brand h1').click();
+      await page.waitForTimeout(60);
+      const outside = await page.evaluate(() => ({ hidden: document.getElementById('soundPanel').hidden, aria: document.getElementById('soundBtn').getAttribute('aria-expanded'), music: window.__phase1AudioFX.getMusicState() }));
+      assert.equal(outside.hidden, true); assert.equal(outside.aria, 'false'); assert.equal(outside.music.playing, true);
+
+      // 全局音量 0：SFX 与 BGM 总线归零；恢复到 50% 后音效与 BGM 恢复
+      await page.locator('#soundBtn').click();
+      await page.evaluate(() => window.__audioProbe.reset());
+      await setSlider(page, 'masterVolume', 0);
+      const zero = await page.evaluate(() => {
+        const fx = window.__phase1AudioFX, probe = window.__audioProbe;
+        const gainZero = probe.snapshot().events.some((e) => e.k === 'param' && e.param === 'gain' && e.op === 'set' && e.v === 0);
+        probe.reset(); fx.flag(true); fx.click();
+        const snap = probe.snapshot();
+        return { master: fx.getVolumes().master, gainZero, sfxEvents: snap.events.length, sfxContexts: snap.contexts, panelHidden: document.getElementById('soundPanel').hidden };
       });
-      assert.equal(mutedSlider.music.playing, false);
-      assert.ok(mutedSlider.gainValues.every((v) => v === 0), '静音状态下拖动音量条不应抬起音乐增益: ' + JSON.stringify(mutedSlider.gainValues));
-      assert.ok(Math.abs(mutedSlider.vol - 0.55) < 1e-9);
+      assert.equal(zero.master, 0); assert.equal(zero.gainZero, true, '全局 0 应把音乐总线设为 0'); assert.equal(zero.sfxEvents, 0); assert.equal(zero.sfxContexts, 0); assert.equal(zero.panelHidden, false);
 
-      await page.locator('#rulesBtn').click();
-      await page.waitForTimeout(120);
-      assert.equal(await page.evaluate(() => window.__phase1AudioFX.getMusicState().playing), false, '静音状态下点击界面不应启动 BGM');
-      await page.locator('#rulesClose').click();
-
-      await page.locator('#soundBtn').click();
+      await page.evaluate(() => window.__audioProbe.reset());
+      await setSlider(page, 'masterVolume', 50);
       await page.waitForTimeout(220);
-      const on = await page.evaluate(() => ({ soundOn: window.NeonMines.state.soundOn, music: window.__phase1AudioFX.getMusicState(), probeReset: (() => { const p = window.__audioProbe; p.reset(); window.__phase1AudioFX.click(); return p.snapshot(); })() }));
-      assert.equal(on.soundOn, true);
-      assert.equal(on.music.playing, true);
-      assert.ok(on.music.step > 0);
-      assert.ok(on.probeReset.events.length > 0);
-      return { pausedOnMute: true, resumed: on.music.playing, resumedStep: on.music.step };
+      const restored = await page.evaluate(() => {
+        const fx = window.__phase1AudioFX, probe = window.__audioProbe;
+        const gainBack = probe.snapshot().events.some((e) => e.k === 'param' && e.param === 'gain' && e.op === 'set' && Math.abs(e.v - 0.15) < 1e-6);
+        probe.reset(); fx.click();
+        return { master: fx.getVolumes().master, music: fx.getVolumes().music, gainBack, clickEvents: probe.snapshot().events.length, musicState: fx.getMusicState() };
+      });
+      assert.equal(restored.master, 0.5); assert.ok(Math.abs(restored.music - 0.3) < 1e-9);
+      assert.equal(restored.gainBack, true, '恢复全局音量后音乐总线应为 0.5*0.3=0.15');
+      assert.ok(restored.clickEvents > 0, '恢复全局音量后音效应重新发声');
+      assert.equal(restored.musicState.playing, true);
+      return { openNoContext: true, stayedOpenOnInsideClick: true, stepWhileOpen: [stepOpen, whileOpen.music.step], closedByEsc: true, closedByOutside: true, masterZeroSilencesSfx: true, resumedAfterMasterRestore: restored.musicState.playing };
     } finally { await ctx.close(); }
   });
 
-  await run('06 多端响应式与双语：桌面 / iPad 横竖屏 / 手机无横向溢出，英文标签同步', async () => {
+  await run('06 多端响应式与双语：桌面 / iPad 横竖屏 / 手机展开浮层均无横向溢出、浮层在视口内、英文标签同步', async () => {
     const viewports = [
       { name: 'desktop', width: 1440, height: 900, touch: false },
       { name: 'ipadLandscape', width: 1024, height: 768, touch: true },
@@ -391,40 +501,59 @@ async function main() {
     for (const vp of viewports) {
       const { ctx, page } = await newMockContext({ width: vp.width, height: vp.height }, vp.touch);
       try {
+        const initial = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth, sidebarCard: !!document.querySelector('.side-col .sound-card'), btnLabel: document.getElementById('soundLabel').textContent.trim(), btnVisible: !!document.querySelector('#soundBtn') && document.querySelector('#soundBtn').offsetParent !== null }));
+        assert.ok(initial.scrollWidth <= initial.innerWidth + 1, vp.name + ' 初始横向溢出: ' + initial.scrollWidth + ' > ' + initial.innerWidth);
+        assert.equal(initial.sidebarCard, false, vp.name + ' 侧栏不应再有声音控制器卡片');
+        assert.equal(initial.btnLabel, '音效设置'); assert.equal(initial.btnVisible, true);
+        if (vp.touch) await page.locator('#soundBtn').tap(); else await page.locator('#soundBtn').click();
+        await page.waitForTimeout(80);
         const layout = await page.evaluate(() => {
-          const r = (sel) => { const n = document.querySelector(sel); if (!n) return null; const b = n.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right) }; };
+          const r = (sel) => { const n = document.querySelector(sel); if (!n) return null; const b = n.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
+          const p = document.getElementById('soundPanel');
           return {
-            innerWidth, scrollWidth: document.documentElement.scrollWidth,
-            card: r('.sound-card'), master: r('#masterVolume'), sfx: r('#sfxVolume'), music: r('#musicVolume'),
-            cardVisible: !!document.querySelector('.sound-card') && document.querySelector('.sound-card').offsetParent !== null
+            innerWidth, innerHeight, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight,
+            btn: r('#soundBtn'), panel: r('#soundPanel'), master: r('#masterVolume'), sfx: r('#sfxVolume'), music: r('#musicVolume'),
+            panelHidden: p.hidden, panelDisplay: getComputedStyle(p).display, expanded: document.getElementById('soundBtn').getAttribute('aria-expanded'),
+            probeContexts: window.__audioProbe.snapshot().contexts
           };
         });
-        assert.ok(layout.scrollWidth <= layout.innerWidth + 1, vp.name + ' 横向溢出: ' + layout.scrollWidth + ' > ' + layout.innerWidth);
-        assert.equal(layout.cardVisible, true, vp.name + ' 声音控制器不可见');
+        assert.ok(layout.scrollWidth <= layout.innerWidth + 1, vp.name + ' 展开浮层后横向溢出: ' + layout.scrollWidth + ' > ' + layout.innerWidth);
+        assert.equal(layout.panelHidden, false, vp.name + ' 浮层未展开'); assert.notEqual(layout.panelDisplay, 'none'); assert.equal(layout.expanded, 'true');
+        assert.equal(layout.probeContexts, 0, vp.name + ' 仅展开浮层不应创建 AudioContext');
+        assert.ok(layout.panel && layout.panel.w >= 280 && layout.panel.h >= 120, vp.name + ' 浮层尺寸异常: ' + JSON.stringify(layout.panel));
+        assert.ok(layout.panel.x >= -1 && layout.panel.right <= layout.innerWidth + 1 && layout.panel.y >= -1 && layout.panel.bottom <= layout.innerHeight + 1, vp.name + ' 浮层超出视口: ' + JSON.stringify(layout.panel));
+        assert.ok(Math.abs(layout.panel.right - layout.btn.right) <= 2, vp.name + ' 浮层未右对齐音效设置按钮: ' + JSON.stringify(layout));
         for (const key of ['master', 'sfx', 'music']) {
           const b = layout[key];
-          assert.ok(b && b.w > 40 && b.h >= 14, vp.name + ' ' + key + ' 尺寸异常: ' + JSON.stringify(b));
+          assert.ok(b && b.w >= 100 && b.h >= 14, vp.name + ' ' + key + ' 尺寸异常: ' + JSON.stringify(b));
           assert.ok(b.x >= -1 && b.right <= layout.innerWidth + 1, vp.name + ' ' + key + ' 超出视口: ' + JSON.stringify(b));
         }
         layouts[vp.name] = layout;
         if (vp.name === 'desktop') {
           await page.evaluate(() => window.NeonMines.setLanguage('en'));
           const en = await page.evaluate(() => ({
-            title: document.querySelector('.sound-card .card-title').textContent.trim(),
-            labels: Array.from(document.querySelectorAll('.sound-card .volume-head label')).map((n) => n.textContent.trim()),
-            jpTitle: (() => { const n = document.querySelector('.sound-card .card-title'); return n.textContent.trim(); })(),
+            btnLabel: document.getElementById('soundLabel').textContent.trim(),
+            btnAria: document.getElementById('soundBtn').getAttribute('aria-label'),
+            expanded: document.getElementById('soundBtn').getAttribute('aria-expanded'),
+            panelHidden: document.getElementById('soundPanel').hidden,
+            title: document.querySelector('#soundPanel .card-title').textContent.trim(),
+            labels: Array.from(document.querySelectorAll('#soundPanel .volume-head label')).map((n) => n.textContent.trim()),
             aria: ['masterVolume', 'sfxVolume', 'musicVolume'].map((id) => document.getElementById(id).getAttribute('aria-label'))
           }));
+          assert.equal(en.btnLabel, 'Sound Settings'); assert.equal(en.btnAria, 'Sound Settings'); assert.equal(en.expanded, 'true'); assert.equal(en.panelHidden, false);
           assert.equal(en.title, 'Sound Mixer');
           assert.deepEqual(en.labels, ['Master Volume', 'SFX Volume', 'Music Volume']);
           assert.deepEqual(en.aria, ['Master Volume', 'SFX Volume', 'Music Volume']);
           await page.evaluate(() => window.NeonMines.setLanguage('zh'));
-          const zh = await page.evaluate(() => document.querySelector('.sound-card .card-title').textContent.trim());
-          assert.equal(zh, '声音控制器');
+          const zh = await page.evaluate(() => ({ btnLabel: document.getElementById('soundLabel').textContent.trim(), title: document.querySelector('#soundPanel .card-title').textContent.trim(), panelHidden: document.getElementById('soundPanel').hidden }));
+          assert.equal(zh.btnLabel, '音效设置'); assert.equal(zh.title, '声音控制器'); assert.equal(zh.panelHidden, false);
         }
+        if (vp.touch) await page.locator('#soundBtn').tap(); else await page.locator('#soundBtn').click();
+        const closed = await page.evaluate(() => ({ hidden: document.getElementById('soundPanel').hidden, expanded: document.getElementById('soundBtn').getAttribute('aria-expanded') }));
+        assert.equal(closed.hidden, true); assert.equal(closed.expanded, 'false');
       } finally { await ctx.close(); }
     }
-    return { layouts: Object.fromEntries(Object.entries(layouts).map(([k, v]) => [k, { scrollWidth: v.scrollWidth, innerWidth: v.innerWidth, card: v.card }])) };
+    return { layouts: Object.fromEntries(Object.entries(layouts).map(([k, v]) => [k, { scrollWidth: v.scrollWidth, innerWidth: v.innerWidth, panel: v.panel }])) };
   });
 
   await run('07 真实浏览器 AudioContext 烟测：真实点击启动 BGM，零页面错误', async () => {

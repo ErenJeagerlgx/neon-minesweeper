@@ -1,14 +1,14 @@
 {
   "kind": "bgm-volume-tests",
   "label": "music-volume",
-  "ranAt": "2026-12-24T12:05:27.485Z",
-  "distBytes": 455629,
+  "ranAt": "2026-12-24T12:19:45.601Z",
+  "distBytes": 457147,
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "tests": [
     {
-      "name": "01 声音控制器 UI：三条独立拖动条、默认 100/100/55、初始不创建 AudioContext",
+      "name": "01 音效设置入口：顶栏按钮「音效设置」+ 下拉浮层、三条滑块默认 100/100/55、初始与展开均不创建 AudioContext",
       "ok": true,
-      "ms": 691,
+      "ms": 1451.6,
       "detail": {
         "sliders": 3,
         "defaults": [
@@ -16,13 +16,22 @@
           "100%",
           "55%"
         ],
+        "openPanel": {
+          "x": 1026,
+          "y": 64,
+          "w": 330,
+          "h": 186,
+          "right": 1356,
+          "bottom": 250
+        },
+        "anchorRightDelta": 0,
         "contexts": 0
       }
     },
     {
-      "name": "02 音量条真实拖动、百分比显示、AudioFX 同步、localStorage 持久化与重载恢复",
+      "name": "02 浮层内音量条真实拖动、百分比显示、AudioFX 同步、localStorage 持久化与重载恢复",
       "ok": true,
-      "ms": 1137.4,
+      "ms": 725.3,
       "detail": {
         "draggedMaster": 24,
         "persisted": {
@@ -34,13 +43,14 @@
           "24%",
           "60%",
           "35%"
-        ]
+        ],
+        "restoredSoundOn": true
       }
     },
     {
       "name": "03 背景音乐：首次棋盘交互后启动、持续调度、重开与打开弹窗不中断",
       "ok": true,
-      "ms": 1817.7,
+      "ms": 1796.4,
       "detail": {
         "startedStep": 4,
         "laterStep": 7,
@@ -50,7 +60,7 @@
     {
       "name": "04 三路音量独立生效：全局*音效缩放 SFX，全局*音乐控制 BGM 增益，0 音量静音",
       "ok": true,
-      "ms": 690.4,
+      "ms": 688.4,
       "detail": {
         "sfxScaledMaxGain": 0.0065,
         "sfxZeroEvents": 0,
@@ -58,63 +68,74 @@
       }
     },
     {
-      "name": "05 静音开关：关闭暂停 BGM 并阻止 SFX，重新开启恢复 BGM 与音效",
+      "name": "05 音效设置浮层交互：点击内部不收起、Esc/点击外部关闭、BGM 不中断、全局 0 静音并可恢复",
       "ok": true,
-      "ms": 1366.4,
+      "ms": 2048.5,
       "detail": {
-        "pausedOnMute": true,
-        "resumed": true,
-        "resumedStep": 4
+        "openNoContext": true,
+        "stayedOpenOnInsideClick": true,
+        "stepWhileOpen": [
+          4,
+          5
+        ],
+        "closedByEsc": true,
+        "closedByOutside": true,
+        "masterZeroSilencesSfx": true,
+        "resumedAfterMasterRestore": true
       }
     },
     {
-      "name": "06 多端响应式与双语：桌面 / iPad 横竖屏 / 手机无横向溢出，英文标签同步",
+      "name": "06 多端响应式与双语：桌面 / iPad 横竖屏 / 手机展开浮层均无横向溢出、浮层在视口内、英文标签同步",
       "ok": true,
-      "ms": 1879.8,
+      "ms": 3244.7,
       "detail": {
         "layouts": {
           "desktop": {
             "scrollWidth": 1440,
             "innerWidth": 1440,
-            "card": {
-              "x": 996,
-              "y": 387,
-              "w": 358,
-              "h": 176,
-              "right": 1354
+            "panel": {
+              "x": 1026,
+              "y": 64,
+              "w": 330,
+              "h": 186,
+              "right": 1356,
+              "bottom": 250
             }
           },
           "ipadLandscape": {
             "scrollWidth": 1024,
             "innerWidth": 1024,
-            "card": {
-              "x": 646,
-              "y": 388,
-              "w": 358,
-              "h": 176,
-              "right": 1004
+            "panel": {
+              "x": 670,
+              "y": 65,
+              "w": 330,
+              "h": 186,
+              "right": 1000,
+              "bottom": 251
             }
           },
           "ipadPortrait": {
             "scrollWidth": 768,
             "innerWidth": 768,
-            "card": {
-              "x": 24,
-              "y": 1227,
-              "w": 720,
-              "h": 96,
-              "right": 744
+            "panel": {
+              "x": 414,
+              "y": 65,
+              "w": 330,
+              "h": 186,
+              "right": 744,
+              "bottom": 251
             }
           },
           "mobile": {
             "scrollWidth": 390,
             "innerWidth": 390,
-            "card": {
-              "x": 10,
-              "y": 1056,
-              "w": 370,
+            "panel": {
+              "x": 61,
+              "y": 105,
+              "w": 320,
               "h": 182,
-              "right": 380
+              "right": 381,
+              "bottom": 287
             }
           }
         }
@@ -123,7 +144,7 @@
     {
       "name": "07 真实浏览器 AudioContext 烟测：真实点击启动 BGM，零页面错误",
       "ok": true,
-      "ms": 1203.5,
+      "ms": 1173.3,
       "detail": {
         "music": {
           "requested": true,
