@@ -1,6 +1,6 @@
 {
   "name": "neon-minesweeper-cloud",
-  "version": "3.5.2",
+  "version": "3.6.0",
   "private": true,
   "description": "霓虹雷区 NEON MINESWEEPER — Cloudflare Pages + Workers + D1 独立账号、云端战绩与反滥用防护",
   "main": "worker/index.js",
