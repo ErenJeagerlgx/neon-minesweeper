@@ -1,31 +1,32 @@
-回归与验收摘要（2026-12-26，3.9.1 当前版本，main 分支）
+回归与验收摘要（2026-12-26，3.10.0 当前版本，main 分支）
 
 版本与线上状态
-- 仓库 main：3.9.1（安全修补分支 fix/anti-abuse-hardening 提交 0256617 已合并；发布文档见最新 main）
-- Cloudflare 完整版线上：3.9.1（Worker 已部署新版本 e418d954-ae46-4dbc-8111-d57cac2e85c0；前端字节未变，Pages 保持最新 Production 部署 547330cb.neon-minesweeper.pages.dev；D1 部署前已备份、未迁移、未写入）
-- 国内直连版线上：3.9.0/3.9.1 静态文件一致（https://gicp.fun/s/uz0iu2 -> 200，585,540 字节，SHA-256 b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7，与 dist-cn/index.html 一致，未重新发布）
-- Cloudflare 线上文件：585,289 字节，SHA-256 b171cb1128ba099d7dd0c6c5c30de6626a4766a765a439c51fc6ddf7874c68b8，与本地 dist/index.html 一致
+- 仓库 main：3.10.0（功能分支 feature/skill-cutin-bones：91fd1da、5b8480f、78709f4、87d4d53 已快进合并；发布文档见最新 main）
+- Cloudflare 完整版线上：3.10.0 前端（Pages 已手动发布 Production 部署 f217d641.neon-minesweeper.pages.dev；dist/index.html 1,721,512 字节，SHA-256 699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878，与线上一致；Worker 未变更，保持 3.9.1 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；D1 部署前已备份、未迁移、未写入）
+- 国内直连版线上：3.10.0（https://gicp.fun/s/uz0iu2 -> 200，1,721,763 字节，SHA-256 e4c39c9106c607ac23531f14973cb3ec5c144c3151a42aaa2746a2451656885e，与 dist-cn/index.html 一致，0.910 秒）
+- Cloudflare 线上文件：1,721,512 字节，SHA-256 699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878，自定义域与备用域均 200 且与本地 dist/index.html 一致
 
 一、本地自动化测试
-- npm run check：通过（60/60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
-- node tests/run-all.mjs：12/12 步通过（328.4 秒）
-  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 16/16（新增第 16 项）、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
+- npm run check：通过（62/62 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
+- node tests/run-all.mjs：12/12 步通过（325.6 秒）
+  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 16/16、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
 
-二、3.9.1 反滥用加固
-- 注册：被 IP 限流拦下（429 registration_rate_limited）与注册关闭期间（503 registration_closed）的请求不再写 registration_events、不再计入失败 / 尝试、不再触发异常评估，仅记 1 条 api_rate_limited 指标；registration_attempt 移到检查之后
-- 自动关闭：失败 >=100 或尝试 >=150 的触发条件新增"至少 5 个不同 IP"门槛（AUTO_CLOSE_MIN_IPS=5）；成功注册 >=30 阈值不变；异常事件 detail 增加 failureIps / ipCount / thresholds.minIps
-- 成绩配额：同步每用户每分钟 400 条、每天 1000 条，游客合并共用每日 1000 条额度；超限 429 too_many_requests + Retry-After，本机待补传队列保留；consumeRateLimit 支持 delta
-- 批量写入：processRecordsBatch 每批 40 条 env.DB.batch() INSERT OR IGNORE，bests 先批量查询 MIN 再批量 upsert（仅更优时更新）
-- 配置：wrangler.jsonc 与 .dev.vars.example 新增 SCORE_RECORDS_PER_MIN=400、SCORE_RECORDS_PER_DAY=1000、AUTO_CLOSE_MIN_IPS=5
-- 测试：用例 05 改为断言被限流请求不产生 rate_limited 事件；新增第 16 项（API 15→16）：单 IP 110 次被限流请求不关注册、种子 100 条单一 IP 失败不关闭 + 补 4 个不同 IP 后 auto_anomaly 关闭、200 条满额同步 inserted=200/duplicates=0/bests=11/totals.games=200、重复同步 inserted=0/duplicates=200、同分钟第 401 条 429、日额度第 1000 条通过 / 第 1001 条与合并请求 429
+二、3.10.0 六技能骨骼切入与起死回生 4.5 秒
+- 六技能实机验收：雷区爆破、无伤猜测、不死之身、起死回生、天眼窥视、横扫千军 6/6 PASS（真实成功路径触发 / 次数与充能扣减正确 / 结束清理 / 可重播；未生效不播）
+- 黄金基线：6 场景 94 步 6/6 PASS（label baseline-revive-45s；与原基线差异仅为起死回生 4.5 秒文案 / 时序）
+- 起死回生 XL：8/8 PASS；4.5 秒时序专项 PASS（约 2.4 秒仍在复活与切入，4.58 秒完成复活，4.64 秒切入层清理，雷保持未揭开，0 报错）
+- 布局：六角色 1440 居中无矩形底板，仅保留 aura / ground / bloom / 两圈 ring / 16 ember / 主色 drop-shadow；1920×1080、1440×900、1280×800、1024×768、768×1024、390×844 六视口人物中心与可见棋盘中心误差 ≤0.5px
+- 蒙皮修复：雷区爆破、不死之身、天眼窥视、横扫千军四角色腿部权重重做，扭曲 / 过粗 / 过细变形消除
 
 三、生产部署实测（2026-12-26）
-- 远程 D1 备份：backups/neon-minesweeper-remote-20261226T112058Z.sql，40,691 字节，13 表 / 184 条 INSERT，SHA-256 93f599607f0257d535e632810c26ca5339d238553f682392dc7052e8710e9ad4；校验文件与清单生成成功
-- Worker：经本机代理 wrangler deploy 成功，新 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0（上一版 3.9.0 为 ca52dd2a-7e43-48e9-b372-2d7d45b964ef）；部署输出确认新 vars 生效；无 D1 迁移、无 secret 变更
-- 线上 Worker 校验（本机代理）：GET /api/health 200（ok=true、service=neon-minesweeper-api、storage=d1、environment=production、registrationEnabled=true、turnstileConfigured=true、wechatConfigured=false、demoLogin=false）；GET /api/state 200（401 字节）；GET /api/scores 401；POST /api/unfinished 未登录 401
-- 前端与 Pages（未变）：重新构建 dist/index.html 585,289 字节 SHA-256 b171cb11…c68b8 与 3.9.0 已部署一致，未重新发布 Pages；自定义域与备用域均 200（585,289 字节，哈希一致）
-- 国内直连版（未变）：重新构建 dist-cn/index.html 585,540 字节 SHA-256 b1c59e85…35db7 与 3.9.0 一致，未更新；无代理直连 200，585,540 字节，约 0.51 秒
+- 远程 D1 备份：backups/neon-minesweeper-remote-20261226T155535Z.sql，42,458 字节，13 表 / 196 条 INSERT，SHA-256 d0437cb7f9ebfda559c993d5cdac1f3dc91e19ac0a5d09ecdb448cee4e9e0bd2；校验文件与清单生成成功
+- Worker（无变更）：未重新部署，保持 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；线上 GET /api/health 200（ok=true、storage=d1、environment=production、registrationEnabled=true、turnstileConfigured=true、wechatConfigured=false、demoLogin=false）；GET /api/state 200；无 D1 迁移、无 secret 变更
+- Cloudflare Pages：npm run build:site -> dist/index.html 1,721,512 字节 SHA-256 699bd5d1…c344878；经本机代理 wrangler pages deploy 手动发布 f217d641.neon-minesweeper.pages.dev（上传 1 个新文件 + 1 个已存在，4.73 秒）；自定义域 200（1,721,512 字节，1.894 秒，哈希一致），备用域 200（1,721,512 字节，2.039 秒，哈希一致）
+- Cloudflare 线上页面（代理 Headless Edge）：cloud.ready=true、cloud.disabled=false、账号入口 display:flex、81 格棋盘、含 skill-cutin-layer / skill-cutin-aura / createSkillCutinService、无 .skill-cutin-panel、含 4.5 秒与 reviveCopyPulse 4.5s；应用错误 0（仅 Cloudflare 自动注入 Web Analytics beacon 的已知外部 ERR_SSL_PROTOCOL_ERROR 诊断）
+- 国内直连版：npm run build:cn -> dist-cn/index.html 1,721,763 字节 SHA-256 e4c39c91…56885e；npm run test:cn -> CN_DIRECT_SMOKE_PASS；hsk-cli 更新资源 1798117169599095956 成功（effective=settled）；无代理直连 200，1,721,763 字节，0.910 秒，哈希一致
+- 国内直连版线上页面（无代理 Headless Edge）：就绪约 2268ms、cloud.disabled=true、cloud.ready=true、账号入口隐藏、本地存档可见、上传对局隐藏、页脚国内直连版文案、81 格棋盘、含切入与 4.5 秒标记；请求 2 次均同站、跨站 0、控制台错误 0
 
 四、历史版本证据
+- 3.9.1：Worker 反滥用加固（仅 Worker 变更）部署与验收见 CHANGELOG.md、docs/部署验收报告.md 第 0.2 节与 Git 历史
 - 3.9.0：国际版手动「上传对局」按钮、Pages 手动发布 547330cb 与国内直连版更新见 CHANGELOG.md、docs/部署验收报告.md 与 Git 历史
 - 3.8.0 / 3.7.0 / 3.6.1 及更早版本：docs/、docs/phase1/、docs/phase2/ 下基线与部署报告、docs/cn-direct/国内直连版说明.md、docs/phase3/01-未完成对局云端暂存与恢复.md 与 Git 历史

@@ -9,6 +9,36 @@
 ### Planned
 - 观测 24 小时 Cloudflare Workers / D1 免费额度与错误率；继续按 `docs/模块化架构与迁移路线图.md` 推进模块化。
 
+## [3.10.0] - 2026-12-26
+
+### Added
+- **六个技能角色骨骼级切入特效**：雷区爆破、无伤猜测、不死之身、起死回生、天眼窥视、横扫千军各有一名动漫风角色，以骨骼级 LBS 蒙皮动画在技能**真正生效并扣减次数 / 充能**时播放；动作幅度克制、无廉价晃动，服装与配色贴合霓虹科幻游戏与技能风格。只通过技能注册中心接入：`frontend/skills/skill-cutin.js`（六角色骨骼渲染、切入编排、居中与光效）、`frontend/skills/skill-cutin-assets.js`（六角色 rig / 纹理 / 权重），`bootstrap.js` 创建 `SkillCutin = createSkillCutinService()` 并通过 `SkillContext.cutin` 暴露；六个技能模块只在真实成功路径调用 `ctx.cutin.play(id)`，并在 `onRoundEnd` / `onMinesPlaced` 清理与预加载。不改变技能数值、判定、扣减、结算顺序、音效与按钮布局。
+- **无边界光影与居中舞台**：人物特效不再使用暗色矩形底板与扫光，只保留技能主色光影、光环、地面辉光、余烬粒子与 drop-shadow；`layoutActive()` 取 `#board` 与 `#boardScroll` 可见区域交集并夹在视口内，人物中心对准可见棋盘中心；新增 `ResizeObserver` 在棋盘尺寸变化时重新居中。桌面 `W>=760` 尺寸 `min(440, visH*.86/1.5, visW*.62)` 下限 170，手机 `min(236, W*.5, visH*.78/1.5)` 下限 140，按屏幕左右半区从 -64px / +64px 入场。
+- **起死回生特效延长至 4.5 秒**：`skill-cutin.js` 中 revive rig `duration: 4500`（`exitLead: 450`）；`frontend/skills/revive.js` 新增 `REVIVE_DURATION_MS = 4500`，复活计时、日志、字幕与中英文案统一为 4.5 秒；`index.html` 中 `.revive-flash` 改为 4.5s / 7 次脉动，`.revive-copy` 改为 `reviveCopyPulse 4.5s`（7 个峰值、6 个低谷，明暗循环约 0.38 秒 → 0.60 秒，放慢约 1.6 倍），三圈光环 `reviveRing 1.45s` 延迟 `0.04s / 1.42s / 2.8s`。
+
+### Fixed
+- 修复技能角色腿部蒙皮变形：重做雷区爆破、不死之身、天眼窥视、横扫千军四个角色腿部区域权重与骨骼绑定，消除横扫千军左腿扭曲、天眼窥视左脚 / 右大腿变形、不死之身左腿变细扭曲、雷区爆破左腿变粗右腿变细。
+- 修复技能切入人物像“矩形照片插入”及位于棋盘旁空白区的问题：删除 `.skill-cutin-panel` / `.skill-cutin-sheen`，改为无边界光影并居中可见棋盘，覆盖冷启动排版后棋盘尺寸变化（490 → 602）的居中时序。
+
+### Changed
+- 快进合并功能分支 `feature/skill-cutin-bones`（`91fd1da`、`5b8480f`、`78709f4`、`87d4d53`）到 `main`，统一更新对外版本号为 **3.10.0**（`README.md` 标题与当前版本、`package.json`、`package-lock.json` 根版本、`CHANGELOG.md` 本条目与 README 阶段 / 文档索引）。
+- 测试等待时间同步更新：`tests/phase2/scenarios/revive.mjs` 与 `tests/phase2/run-revive-xl-test.mjs` 等待 4650ms；六份黄金基线重新生成（label `baseline-revive-45s`），与原基线差异仅为 4.5 秒相关文案 / 时序。
+- 不修改 `worker/`、`migrations/`、`wrangler.jsonc`、数据库表结构、云端 API 契约、密钥与用户数据；技能模式仅困难 / 地狱可选等既有规则不变。`技能角色图/` 2K 角色母版与验收单文件留在本地，不提交仓库。
+
+### Deployed
+- **3.10.0 已部署上线（前端与国内直连版变更）**：
+  - 部署前经本机代理备份远程 D1：`backups/neon-minesweeper-remote-20261226T155535Z.sql`（42,458 字节，13 表 / 196 条 INSERT，SHA-256 `d0437cb7f9ebfda559c993d5cdac1f3dc91e19ac0a5d09ecdb448cee4e9e0bd2`）；未执行 D1 迁移、未改动用户数据。
+  - Worker `neon-minesweeper-api` 无代码 / 配置 / 迁移变更，未重新部署，保持 Version ID `e418d954-ae46-4dbc-8111-d57cac2e85c0`（3.9.1）；线上 `GET /api/health` 200（`ok=true`、`storage=d1`、`environment=production`、`registrationEnabled=true`、`turnstileConfigured=true`、`wechatConfigured=false`、`demoLogin=false`），`GET /api/state` 200。
+  - `npm run build:site` → `dist/index.html` **1,721,512 字节**，SHA-256 `699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878`（技能模块 10 文件 3448 行 / 1,212,520B，内联 3460 行 / 1,213,173B）；经本机代理手动发布 Cloudflare Pages Production **`https://f217d641.neon-minesweeper.pages.dev`**；自定义域 `https://neon.luangaoxiang.ccwu.cc/` 200（1,721,512 字节，1.894 秒，哈希一致），备用域 `https://neon-minesweeper.pages.dev/` 200（1,721,512 字节，2.039 秒，哈希一致）；代理 Headless Edge 实测 `cloud.ready=true`、`cloud.disabled=false`、账号入口可见、81 格棋盘、无 `.skill-cutin-panel`、含切入与 4.5 秒标记、应用错误 0。
+  - 国内直连版：`npm run build:cn` → `dist-cn/index.html` **1,721,763 字节**，SHA-256 `e4c39c9106c607ac23531f14973cb3ec5c144c3151a42aaa2746a2451656885e`；`npm run test:cn` → `CN_DIRECT_SMOKE_PASS`；更新花生壳资源 `1798117169599095956` 成功（`effective=settled`）；无代理 `curl -L --noproxy "*"` 200（1,721,763 字节，0.910 秒，哈希一致）；无代理 Headless Edge 就绪约 2268ms、`cloud.disabled=true`、`cloud.ready=true`、账号入口隐藏、本地存档可见、上传对局隐藏、跨站请求 0、控制台错误 0。
+
+### Verified
+- `npm run check`：62/62 个 JS/MJS 文件与配置 / 迁移 / 前端标记 / 技能模块同步检查通过。
+- 完整 `npm test`：**12/12 步全部通过**（325.6 秒），含静态检查、紧凑存储单测 6/6、构建、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、游戏烟测 6/6、本地 API/安全 16/16、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8。
+- 技能切入专项：六技能实机触发 / 扣减 / 清理 / 重播 **6/6 PASS**；黄金基线 **6/6 PASS**（94 步）；起死回生 XL **8/8 PASS**；起死回生 4.5 秒时序 PASS；六角色 1440 居中无底板与 1920×1080 / 1440×900 / 1280×800 / 1024×768 / 768×1024 / 390×844 六视口居中误差 ≤0.5px。
+- `npm run build:site` / `npm run build:cn` / `npm run test:cn` 通过；线上双端 curl 字节 / 哈希与无头 Edge 加载校验通过。
+- 未重跑需真实 Turnstile 人工注册的 `run-remote-tests.mjs`；未重跑真机（手机 / iPad）视觉回归。本机代理网络下 Cloudflare 自动注入 Web Analytics beacon 的已知外部 `ERR_SSL_PROTOCOL_ERROR` 诊断不计入应用错误。
+
 ## [3.9.1] - 2026-12-26
 
 ### Security
