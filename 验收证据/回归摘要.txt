@@ -1,31 +1,31 @@
-回归与验收摘要（2026-12-26，3.9.0 当前版本，main 分支）
+回归与验收摘要（2026-12-26，3.9.1 当前版本，main 分支）
 
 版本与线上状态
-- 仓库 main：3.9.0（功能分支 feat/intl-unfinished-upload-btn 提交 788ed27 已合并；发布文档见最新 main）
-- Cloudflare 完整版线上：3.9.0（Pages 最新 Production 部署 547330cb.neon-minesweeper.pages.dev；Worker 无变更保持 ca52dd2a-7e43-48e9-b372-2d7d45b964ef；D1 未迁移、未写入）
-- 国内直连版线上：3.9.0（https://gicp.fun/s/uz0iu2 -> 200，585,540 字节，SHA-256 b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7，与 dist-cn/index.html 一致）
+- 仓库 main：3.9.1（安全修补分支 fix/anti-abuse-hardening 提交 0256617 已合并；发布文档见最新 main）
+- Cloudflare 完整版线上：3.9.1（Worker 已部署新版本 e418d954-ae46-4dbc-8111-d57cac2e85c0；前端字节未变，Pages 保持最新 Production 部署 547330cb.neon-minesweeper.pages.dev；D1 部署前已备份、未迁移、未写入）
+- 国内直连版线上：3.9.0/3.9.1 静态文件一致（https://gicp.fun/s/uz0iu2 -> 200，585,540 字节，SHA-256 b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7，与 dist-cn/index.html 一致，未重新发布）
 - Cloudflare 线上文件：585,289 字节，SHA-256 b171cb1128ba099d7dd0c6c5c30de6626a4766a765a439c51fc6ddf7874c68b8，与本地 dist/index.html 一致
 
 一、本地自动化测试
 - npm run check：通过（60/60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
-- node tests/run-all.mjs：12/12 步通过（210.5 秒）
-  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 15/15、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
-- npm run build:cn 与 npm run test:cn：通过（dist-cn/index.html 585,540 字节；CN_DIRECT_SMOKE_PASS）
+- node tests/run-all.mjs：12/12 步通过（328.4 秒）
+  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 16/16（新增第 16 项）、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
 
-二、3.9.0 国际版手动「☁️ 上传对局」功能
-- 仅 Cloudflare 国际版且已登录时显示；游客与国内直连版隐藏，未登录布局保持与 3.8.0 一致（第一阶段布局对照通过，坐标容差 ≤2px）
-- 进行中点击上传：复用 POST /api/unfinished 单账号单槽，覆盖自动保存的同一存档；不弹窗、不打断计时与操作，成功提示「当前对局已上传到云端，下次登录后可继续」
-- 上传成功后当前状态视为已保存，关闭页面不重复提示；局面变化后恢复保存选择提示；再次上传可再次放行
-- 未开局提示「尚未开局：开始并翻开第一格后可上传」；已结算提示「当前对局已结算，不能上传未完成对局」；结算演出中提示稍后上传；均不发起上传
-- 离线 / 网络失败写入本机待补传草稿并提示「网络异常，本局已暂存在本机；下次联网打开并登录后会补传」
-- E2E 08 覆盖：按钮可见与文案 / title、未开局保护、进行中上传保留 playing 与计时器、关闭不重复提示、局面变化恢复提示、二次上传覆盖同一云端单槽（flagMode=true、elapsed>=95）、已结算保护、离线本机草稿与联网清理
-- 国内直连冒烟新增断言 #unfinishedUploadBtn 始终隐藏；Cloudflare 基础 E2E 断言游客态隐藏
+二、3.9.1 反滥用加固
+- 注册：被 IP 限流拦下（429 registration_rate_limited）与注册关闭期间（503 registration_closed）的请求不再写 registration_events、不再计入失败 / 尝试、不再触发异常评估，仅记 1 条 api_rate_limited 指标；registration_attempt 移到检查之后
+- 自动关闭：失败 >=100 或尝试 >=150 的触发条件新增"至少 5 个不同 IP"门槛（AUTO_CLOSE_MIN_IPS=5）；成功注册 >=30 阈值不变；异常事件 detail 增加 failureIps / ipCount / thresholds.minIps
+- 成绩配额：同步每用户每分钟 400 条、每天 1000 条，游客合并共用每日 1000 条额度；超限 429 too_many_requests + Retry-After，本机待补传队列保留；consumeRateLimit 支持 delta
+- 批量写入：processRecordsBatch 每批 40 条 env.DB.batch() INSERT OR IGNORE，bests 先批量查询 MIN 再批量 upsert（仅更优时更新）
+- 配置：wrangler.jsonc 与 .dev.vars.example 新增 SCORE_RECORDS_PER_MIN=400、SCORE_RECORDS_PER_DAY=1000、AUTO_CLOSE_MIN_IPS=5
+- 测试：用例 05 改为断言被限流请求不产生 rate_limited 事件；新增第 16 项（API 15→16）：单 IP 110 次被限流请求不关注册、种子 100 条单一 IP 失败不关闭 + 补 4 个不同 IP 后 auto_anomaly 关闭、200 条满额同步 inserted=200/duplicates=0/bests=11/totals.games=200、重复同步 inserted=0/duplicates=200、同分钟第 401 条 429、日额度第 1000 条通过 / 第 1001 条与合并请求 429
 
 三、生产部署实测（2026-12-26）
-- Cloudflare Pages：手动发布 Production 547330cb.neon-minesweeper.pages.dev；自定义域 https://neon.luangaoxiang.ccwu.cc/ 与 https://neon-minesweeper.pages.dev/ 均 200（585,289 字节）；HTML 含 #unfinishedUploadBtn 与「☁️ 上传对局」；本机代理 Headless Edge 实测 cloud.ready=true、cloud.disabled=false、账号入口可见、游客态上传按钮隐藏、本地存档按钮隐藏、应用零错误
-- Worker：无代码 / 接口 / 数据库变更，保持 ca52dd2a-7e43-48e9-b372-2d7d45b964ef；/api/health 200（ok=true、storage=d1、environment=production、turnstileConfigured=true）
-- 国内直连版：花生壳资源 1798117169599095956 更新成功（effective=settled）；无代理 curl 直连 0.551 秒返回 200、585,540 字节、SHA-256 与本地一致；无代理 Headless Edge 实测约 1083ms、cloud.disabled=true、cloud.ready=true、上传按钮隐藏、本地存档可见、跨站请求 0、控制台错误 0
+- 远程 D1 备份：backups/neon-minesweeper-remote-20261226T112058Z.sql，40,691 字节，13 表 / 184 条 INSERT，SHA-256 93f599607f0257d535e632810c26ca5339d238553f682392dc7052e8710e9ad4；校验文件与清单生成成功
+- Worker：经本机代理 wrangler deploy 成功，新 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0（上一版 3.9.0 为 ca52dd2a-7e43-48e9-b372-2d7d45b964ef）；部署输出确认新 vars 生效；无 D1 迁移、无 secret 变更
+- 线上 Worker 校验（本机代理）：GET /api/health 200（ok=true、service=neon-minesweeper-api、storage=d1、environment=production、registrationEnabled=true、turnstileConfigured=true、wechatConfigured=false、demoLogin=false）；GET /api/state 200（401 字节）；GET /api/scores 401；POST /api/unfinished 未登录 401
+- 前端与 Pages（未变）：重新构建 dist/index.html 585,289 字节 SHA-256 b171cb11…c68b8 与 3.9.0 已部署一致，未重新发布 Pages；自定义域与备用域均 200（585,289 字节，哈希一致）
+- 国内直连版（未变）：重新构建 dist-cn/index.html 585,540 字节 SHA-256 b1c59e85…35db7 与 3.9.0 一致，未更新；无代理直连 200，585,540 字节，约 0.51 秒
 
 四、历史版本证据
-- 3.8.0：国内直连版本地多存档、3.7.0 云端未完成对局与紧凑存储、D1 迁移与备份记录见 CHANGELOG.md、docs/部署验收报告.md、docs/cn-direct/国内直连版说明.md、docs/phase3/01-未完成对局云端暂存与恢复.md 与 Git 历史
-- 3.6.1 及更早版本：docs/phase1/、docs/phase2/、docs/ 下基线报告与 Git 历史
+- 3.9.0：国际版手动「上传对局」按钮、Pages 手动发布 547330cb 与国内直连版更新见 CHANGELOG.md、docs/部署验收报告.md 与 Git 历史
+- 3.8.0 / 3.7.0 / 3.6.1 及更早版本：docs/、docs/phase1/、docs/phase2/ 下基线与部署报告、docs/cn-direct/国内直连版说明.md、docs/phase3/01-未完成对局云端暂存与恢复.md 与 Git 历史

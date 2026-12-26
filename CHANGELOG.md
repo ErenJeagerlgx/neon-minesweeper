@@ -9,6 +9,33 @@
 ### Planned
 - 观测 24 小时 Cloudflare Workers / D1 免费额度与错误率；继续按 `docs/模块化架构与迁移路线图.md` 推进模块化。
 
+## [3.9.1] - 2026-12-26
+
+### Security
+- **注册异常自动关闭加固（防单一来源刷关）**：`POST /api/auth/register` 被 IP 固定窗口限流拦下（429 `registration_rate_limited`）或处于注册关闭期间（503 `registration_closed`）的请求，不再写入 `registration_events`、不再计入失败 / 尝试次数、不再触发异常评估（仅保留 1 条 `api_rate_limited` 指标），避免同一个人刷约 100 次被限流请求就把全站注册自动关闭 15 分钟并反复续关；`registration_attempt` 指标移到限流与关闭检查之后。
+- **自动关闭门槛新增多来源要求**：10 分钟窗口内失败满 100 次或尝试满 150 次，除数值门槛外还要求来自 **至少 5 个不同 IP**（`AUTO_CLOSE_MIN_IPS=5`，可配置）；"成功注册满 30 个自动关闭" 的原有保护不变；异常事件 detail 增加 `failureIps / ipCount / minIps`。
+- **成绩写入"按条数"配额（防单账号放大 D1 写入）**：同步接口新增每用户 **每分钟 400 条 + 每天 1000 条** 记录额度（`SCORE_RECORDS_PER_MIN=400`、`SCORE_RECORDS_PER_DAY=1000`）；游客合并共用每天 1000 条额度；超限返回 429 `too_many_requests` 与 `Retry-After`，待上传成绩保留在本机，额度恢复后自动补传。单次请求上限（同步 200 条 / 合并 500 条）与 API 契约不变。
+
+### Changed
+- **战绩批量写入改为批量提交**：`processRecordsBatch` 由逐条 `INSERT` + 逐配置重算 bests 改为 `env.DB.batch()` 分批写入（每批 40 条 `INSERT OR IGNORE`）与批量查询 MIN / 批量 upsert bests，单请求 200~500 条成绩的数据库往返大幅减少；`consumeRateLimit` 支持按 delta 累计条数（默认仍为 1）。
+- `wrangler.jsonc` 与 `.dev.vars.example` 增加 `SCORE_RECORDS_PER_MIN=400`、`SCORE_RECORDS_PER_DAY=1000`、`AUTO_CLOSE_MIN_IPS=5` 三个非敏感配置。
+- 不修改数据库表结构、D1 迁移、API 路径 / 请求 / 响应结构、用户数据；前端静态文件（`index.html`、`dist/index.html`、`dist-cn/index.html`）字节未变。
+
+### Added
+- 本地 API/安全测试新增第 16 项（API 测试 15 → 16 项）：单 IP 连续 110 次被限流的注册请求不写事件、不触发自动关闭；单一 IP 100 次失败不关闭，补足 5 个不同 IP 后正常触发自动关闭；满额 200 条批量同步的写入 / 幂等 / 最佳成绩正确；同一分钟第 401 条与当天第 1001 条（含合并）返回 429。用例 05 同步改为断言被限流请求不再产生 `registration_events`。
+
+### Deployed
+- **3.9.1 已部署上线（Worker 唯一变更）**：
+  - 合并分支 `fix/anti-abuse-hardening`（提交 `0256617`）到 `main`。
+  - 远程 D1 部署前备份 `backups/neon-minesweeper-remote-20261226T112058Z.sql`（40,691 字节，13 表 / 184 条 INSERT，SHA-256 `93f599607f0257d535e632810c26ca5339d238553f682392dc7052e8710e9ad4`）。
+  - Worker `neon-minesweeper-api` 已部署新 Version ID `e418d954-ae46-4dbc-8111-d57cac2e85c0`（含 3 个新增 vars），未执行 D1 迁移、未改动密钥与用户数据；线上 `GET https://neon.luangaoxiang.ccwu.cc/api/health`（本机代理）200：`ok=true`、`storage=d1`、`environment=production`、`registrationEnabled=true`、`turnstileConfigured=true`、`wechatConfigured=false`、`demoLogin=false`；`/api/state` 200、`/api/scores` 未登录 401、`/api/unfinished` 未登录 401。
+  - 前端无改动：`npm run build:site` 重新生成的 `dist/index.html` 仍为 585,289 字节、SHA-256 `b171cb1128ba099d7dd0c6c5c30de6626a4766a765a439c51fc6ddf7874c68b8`，线上自定义域 / 备用域 200 且哈希一致，Cloudflare Pages 保持最新部署 `547330cb.neon-minesweeper.pages.dev`（无需重新发布）；`dist-cn/index.html` 仍为 585,540 字节、SHA-256 `b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7`，国内直连地址 200（约 0.51 秒），国内直连版无需更新。
+
+### Verified
+- `npm run check`：60 个 JS/MJS 文件与配置 / 迁移 / 前端标记检查通过。
+- `node tests/run-all.mjs`：**12/12 步全部通过**（328.4 秒），含本地 API/安全 **16/16**（含新增第 16 项）、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、烟测 6/6。
+- 线上验证：Worker 新 Version ID、`/api/health` 200 与安全响应头、页面指纹与哈希、`/api/state` / `/api/scores` / `/api/unfinished` 匿名边界；未重跑需真实 Turnstile 人工注册的 `run-remote-tests.mjs`。
+
 ## [3.9.0] - 2026-12-26
 
 ### Added

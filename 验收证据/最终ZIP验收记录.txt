@@ -1,30 +1,30 @@
-最终交付验收记录（2026-12-26，3.9.0 当前版本）
+最终交付验收记录（2026-12-26，3.9.1 当前版本）
 
 交付形态
 - 交付载体：GitHub 仓库 main 分支（非 ZIP 分发包）＋ 已上线生产环境
-- 当前版本号：3.9.0（README 标题与当前版本、package.json、package-lock.json 根版本、CHANGELOG.md 最新条目一致）
-- 线上：Cloudflare 完整版 3.9.0（https://neon.luangaoxiang.ccwu.cc/、https://neon-minesweeper.pages.dev/，部署 547330cb.neon-minesweeper.pages.dev）；国内直连版 3.9.0（https://gicp.fun/s/uz0iu2）
-- 数据库与后端：Worker 无变更（ca52dd2a-7e43-48e9-b372-2d7d45b964ef），D1 无迁移、无数据写入
+- 当前版本号：3.9.1（README 标题与当前版本、package.json、package-lock.json 根版本、CHANGELOG.md 最新条目一致）
+- 线上：Cloudflare 完整版 3.9.1（https://neon.luangaoxiang.ccwu.cc/、https://neon-minesweeper.pages.dev/；Worker 新版本 e418d954-ae46-4dbc-8111-d57cac2e85c0；Pages 保持部署 547330cb.neon-minesweeper.pages.dev）；国内直连版（https://gicp.fun/s/uz0iu2，前端与 3.9.0 一致未重发）
+- 数据库与后端：D1 部署前已备份（backups/neon-minesweeper-remote-20261226T112058Z.sql，40,691 字节，13 表 / 184 条 INSERT），无迁移、无数据写入
 
 验收命令与结果
 1. npm run check
    - 通过：60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步
 2. node tests/run-all.mjs
-   - 12/12 步通过（210.5 秒）：静态检查、紧凑存储单测 6/6、构建、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、游戏烟测 6/6、本地 Worker API 15/15、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
-3. npm run build:site / build:cn / test:cn
-   - 通过；dist/index.html 585,289 字节（SHA-256 b171cb11…c68b8）；dist-cn/index.html 585,540 字节（SHA-256 b1c59e85…35db7）；CN_DIRECT_SMOKE_PASS
+   - 12/12 步通过（328.4 秒）：静态检查、紧凑存储单测 6/6、构建、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、游戏烟测 6/6、本地 Worker API 16/16（新增第 16 项）、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
+3. npm run build:site / build:cn
+   - 通过；dist/index.html 585,289 字节（SHA-256 b171cb11…c68b8）；dist-cn/index.html 585,540 字节（SHA-256 b1c59e85…35db7），均与 3.9.0 完全一致
 4. 生产部署
-   - Cloudflare Pages：Production 部署 547330cb.neon-minesweeper.pages.dev；自定义域与备用域均 200（585,289 字节，SHA-256 与本地一致）；本机代理 Headless Edge 实测云端就绪、账号入口可见、游客态上传按钮隐藏、本地存档入口隐藏、应用零错误
-   - 国内直连版：花生壳资源 1798117169599095956 更新成功；https://gicp.fun/s/uz0iu2 200，585,540 字节，直连 0.551 秒，SHA-256 与本地一致；无代理 Headless Edge 约 1083ms、cloud.disabled=true、上传按钮隐藏、本地存档可见、跨站请求 0、控制台错误 0
-   - Worker：GET /api/health 200（ok=true、storage=d1、environment=production、turnstileConfigured=true）
+   - Worker：经本机代理 wrangler deploy 成功，新 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；GET /api/health 200（ok=true、service=neon-minesweeper-api、storage=d1、environment=production、registrationEnabled=true、turnstileConfigured=true）；GET /api/state 200、GET /api/scores 401、POST /api/unfinished 未登录 401
+   - Cloudflare Pages：前端字节未变，未重新发布；自定义域与备用域均 200（585,289 字节，SHA-256 与本地一致）
+   - 国内直连版：前端字节未变，未重新发布；https://gicp.fun/s/uz0iu2 无代理直连 200，585,540 字节，约 0.51 秒，SHA-256 与本地一致
 
 关键验收结论
-- 国际版手动「☁️ 上传对局」：已登录且进行中显示并可用；上传覆盖同一云端单槽、不打断计时与操作；上传成功后关闭不重复提醒，局面变化后恢复提醒；未开局 / 已结算 / 结算演出中提示且不上传；离线写本机草稿并提示，下次联网登录自动补传；游客与国内直连版隐藏。
-- 国内直连版：本地未完成对局多存档（无数量上限、下次打开自动列出、恢复、切换前自动保留、单条删除 / 两步确认清空）保持通过；上传对局按钮始终隐藏。
-- 既有成果：第一阶段 AudioFX、BGM / 三路音量、第二阶段技能注册中心与六个技能、3.6.1 界面演出、3.7.0 云端自动保存 / 恢复与紧凑存储均保留，数值 / 规则 / 文案 / 布局 / 音效 / 动画未改动。
+- 注册自动关闭加固：被 IP 限流或注册关闭期间的请求不再写 registration_events、不再触发异常评估；失败 / 尝试类自动关闭需至少 5 个不同 IP 才触发，单人刷请求无法关闭注册；成功 >=30 阈值不变。
+- 成绩写入配额与批量写入：同步每用户每分钟 400 条、每天 1000 条（合并共用每日额度），超限 429 + Retry-After 且本机待补传队列保留；满额 200 条批量写入、幂等与最佳成绩结果与原实现一致。
+- 既有成果：第一阶段 AudioFX、BGM / 三路音量、第二阶段技能注册中心与六个技能、3.6.1 界面演出、3.7.0 云端自动保存 / 恢复与紧凑存储、3.9.0 国际版手动上传按钮与 3.8.0 国内直连多存档均保留，前端文件字节未变，数值 / 规则 / 文案 / 布局 / 音效 / 动画未改动。
 
 验收边界
-- 3.9.0 未重新运行需要真实 Turnstile 人工注册的 run-remote-tests.mjs 全套公网脚本；本次以本地全量回归（含已登录手动上传 E2E）+ 线上健康 / 文件校验 / 双端浏览器加载验证为准。
-- 浏览器原生离开确认框无法自动化点击；真实 iPad / Safari 人工复验未执行（自动化已覆盖 iPad 横竖屏与 390×844 手机视口）。
-- 本机代理网络下 Cloudflare 自动注入的 Web Analytics beacon 有已知 ERR_SSL_PROTOCOL_ERROR 外部诊断，不影响应用功能。
-- 历史 3.8.0 / 3.7.0 / 3.2.0 验收原文已归档在 Git 历史与对应 docs 报告；当前交付以本记录、验收报告.md 与生产部署清单.md 为准。
+- 3.9.1 未重新运行需要真实 Turnstile 人工注册的 run-remote-tests.mjs 全套公网脚本；本次以本地全量回归（含新增第 16 项）＋ 线上健康 / 匿名边界 / 文件哈希校验为准。
+- 未在生产环境故意刷接口触发新限流；新门槛与条数配额在本地 D1 模拟验证（tests/cloudflare/run-tests.mjs 第 16 项）。
+- 本机直连 Cloudflare API / 自定义域受网络限制，wrangler 部署与线上校验通过本机代理完成；真实 iPad / Safari 人工复验未执行（本次无前端改动）。
+- 历史 3.9.0 / 3.8.0 / 3.7.0 / 3.2.0 验收原文已归档在 Git 历史与对应 docs 报告；当前交付以本记录、验收报告.md 与生产部署清单.md 为准。
