@@ -227,7 +227,7 @@ try {
     });
     report.details.order2 = order2;
 
-    await page.waitForTimeout(2250);
+    await page.waitForTimeout(4650);
     const afterRevive = await ev((idx) => {
       const S = window.NeonMines.state;
       return {
@@ -238,7 +238,7 @@ try {
         logs: S.logs.slice(-2).map((l) => l.text)
       };
     }, order1.idx);
-    record('XL 上起死回生 2 秒后完成，恢复正常扫雷且不消耗剩余次数', () => {
+    record('XL 上起死回生 4.5 秒后完成，恢复正常扫雷且不消耗剩余次数', () => {
       assert.equal(afterRevive.reviveActive, false);
       assert.equal(afterRevive.status, 'playing');
       assert.equal(afterRevive.mineRevealed, false);

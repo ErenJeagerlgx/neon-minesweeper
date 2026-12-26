@@ -1,13 +1,13 @@
 {
   "kind": "phase2-skill-golden-baseline",
   "skill": "critical-order",
-  "label": "baseline-post-bugfix",
-  "recordedAt": "2026-12-24T11:23:43.815Z",
-  "distSha256": "4d75556a6877085ec03b40bb4a827919f1e68af82e22dad89ae28a6835b014c3",
-  "distBytes": 411860,
+  "label": "baseline-revive-45s",
+  "recordedAt": "2026-12-26T15:41:15.013Z",
+  "distSha256": "699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878",
+  "distBytes": 1721512,
   "git": {
-    "branch": "feature/skill-registry",
-    "commit": "83c68217416571fcfbf0c05b573b58b691ccf11f"
+    "branch": "feature/skill-cutin-bones",
+    "commit": "78709f492454a9588348ebcf1e0513008f896714"
   },
   "steps": {
     "prepared": {
@@ -289,7 +289,7 @@
             "classes": [
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
             "button": {
               "text": "被动待命",
               "disabled": true,
@@ -830,7 +830,7 @@
             "classes": [
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
             "button": {
               "text": "被动待命",
               "disabled": true,
@@ -1129,8 +1129,8 @@
           },
           {
             "type": "skill",
-            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
-            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 4.5 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 4.5s before revival"
           }
         ],
         "cells": {
@@ -1222,7 +1222,7 @@
               "is-reviving",
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
+            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
             "button": {
               "text": "复活中…",
               "disabled": true,
@@ -1238,7 +1238,7 @@
         "boardClasses": [
           "board"
         ],
-        "boardHint": "起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷",
+        "boardHint": "起死回生发动中：全屏红闪 4.5 秒，随后自动恢复正常扫雷",
         "statusText": "起死回生 · 生命重启中",
         "statusTone": "revive",
         "mineCount": "825",
@@ -1516,8 +1516,8 @@
           },
           {
             "type": "skill",
-            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
-            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 4.5 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 4.5s before revival"
           }
         ],
         "cells": {
@@ -1609,7 +1609,7 @@
               "is-reviving",
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
+            "text": "❤️ 起死回生 被动 · 复活中 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 复活中…",
             "button": {
               "text": "复活中…",
               "disabled": true,
@@ -1625,7 +1625,7 @@
         "boardClasses": [
           "board"
         ],
-        "boardHint": "起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷",
+        "boardHint": "起死回生发动中：全屏红闪 4.5 秒，随后自动恢复正常扫雷",
         "statusText": "起死回生 · 生命重启中",
         "statusTone": "revive",
         "mineCount": "825",
@@ -1885,8 +1885,8 @@
           },
           {
             "type": "skill",
-            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
-            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 4.5 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 4.5s before revival"
           },
           {
             "type": "skill",
@@ -1982,7 +1982,7 @@
             "classes": [
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 被动待命",
             "button": {
               "text": "被动待命",
               "disabled": true,
@@ -2242,8 +2242,8 @@
           },
           {
             "type": "skill",
-            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 2 秒后复活",
-            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 2s before revival"
+            "text": "「起死回生」被动触发：(3,94) 是雷 · 全屏红闪 4.5 秒后复活",
+            "textEn": "“Revive” passive trigger: (3,94) is a mine · full-screen red flash for 4.5s before revival"
           },
           {
             "type": "skill",
@@ -2343,7 +2343,7 @@
             "classes": [
               "skill-card"
             ],
-            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 对局结束",
+            "text": "❤️ 起死回生 被动 · 可叠加 每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。 正确标旗自动积蓄 · 进度与次数隐藏 对局结束",
             "button": {
               "text": "对局结束",
               "disabled": true,

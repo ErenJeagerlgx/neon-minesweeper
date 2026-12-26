@@ -72,7 +72,7 @@ export default async function run({ page }) {
   steps.wrong_flag_safe = await snap(page, { cells: [safeFlagIdx] });
   steps.wrong_flag_safe.meta = { safeFlagIdx };
 
-  // 被动触发：全屏红闪 2 秒，不立即判负
+  // 被动触发：全屏红闪 4.5 秒，不立即判负
   const reviveMine1 = await ev(() => window.__p2.helpers.mineUnflagged(0));
   await ev(() => {
     const S = window.NeonMines.state;
@@ -98,7 +98,7 @@ export default async function run({ page }) {
   });
   steps.blocked_during_revive = await snap(page);
 
-  await page.waitForTimeout(2150);
+  await page.waitForTimeout(4650);
   steps.revive_finished_timer = await snap(page);
 
   // 叠加次数：再插 100 个正确旗 -> 2 次机会，连续触发两次
@@ -128,7 +128,7 @@ export default async function run({ page }) {
   steps.zero_charge_lose = await snap(page, { cells: [loseMine] });
   steps.zero_charge_lose.meta = { loseMine };
 
-  // 重置时清除 2 秒复活计时器：等待后不得出现迟到日志/状态
+  // 重置时清除 4.5 秒复活计时器：等待后不得出现迟到日志/状态
   await ev(() => window.__p2.helpers.startNoRect({ mode: 'skill', difficulty: 'hard', size: 'xxl' }));
   await flagMines(page, 50);
   const resetMine = await ev(() => window.__p2.helpers.mineUnflagged(0));
@@ -137,7 +137,7 @@ export default async function run({ page }) {
   await resetProbe(page);
   await ev(() => window.NeonMines.startNewGame('golden-reset-during-revive'));
   steps.reset_during_revive_immediate = await snap(page);
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(4650);
   steps.reset_during_revive_after_wait = await snap(page);
 
   return steps;

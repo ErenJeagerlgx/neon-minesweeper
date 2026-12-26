@@ -1179,27 +1179,31 @@ kbd{
   100%{opacity:0;transform:translate(-50%,-56%) scale(1.08)}
 }
 
-/* 起死回生：全屏闪红 2 秒 + 中央红色大字闪烁 */
+/* 起死回生：全屏闪红 4.5 秒 + 中央红色大字闪烁（闪动频率较旧版稍慢） */
 .revive-overlay{position:fixed;inset:0;z-index:94;pointer-events:none;opacity:0;visibility:hidden;overflow:hidden}
 .revive-overlay.run{opacity:1;visibility:visible}
 .revive-flash{
   position:absolute;inset:0;opacity:0;
   background:radial-gradient(circle at var(--rx,50vw) var(--ry,50vh), rgba(255,140,145,.58) 0%, rgba(255,36,66,.48) 24%, rgba(178,0,28,.66) 58%, rgba(30,0,7,.9) 100%);
 }
-.revive-overlay.run .revive-flash{animation:reviveFlash 2s linear both}
+.revive-overlay.run .revive-flash{animation:reviveFlash 4.5s linear both}
 @keyframes reviveFlash{
   0%{opacity:0}
-  5%{opacity:.94}
-  13%{opacity:.3}
-  22%{opacity:.88}
-  31%{opacity:.24}
-  40%{opacity:.9}
-  49%{opacity:.26}
-  58%{opacity:.86}
-  67%{opacity:.25}
-  76%{opacity:.8}
-  86%{opacity:.22}
-  95%{opacity:.5}
+  4%{opacity:.94}
+  11%{opacity:.3}
+  17%{opacity:.9}
+  24%{opacity:.26}
+  30%{opacity:.9}
+  37%{opacity:.24}
+  43%{opacity:.88}
+  50%{opacity:.25}
+  56%{opacity:.88}
+  63%{opacity:.24}
+  69%{opacity:.86}
+  76%{opacity:.24}
+  82%{opacity:.84}
+  88%{opacity:.25}
+  93%{opacity:.55}
   100%{opacity:0}
 }
 .revive-vignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, transparent 30%, rgba(64,0,10,.56) 100%);box-shadow:inset 0 0 120px 30px rgba(255,0,42,.46)}
@@ -1218,9 +1222,9 @@ kbd{
 }
 .revive-ring.r2{border-color:#ffcf8a;border-style:dashed}
 .revive-ring.r3{border-color:rgba(255,255,255,.88);border-width:1.5px}
-.revive-overlay.run .revive-ring.r1{animation:reviveRing 1.15s ease-out .04s both}
-.revive-overlay.run .revive-ring.r2{animation:reviveRing 1.15s ease-out .66s both}
-.revive-overlay.run .revive-ring.r3{animation:reviveRing 1.15s ease-out 1.28s both}
+.revive-overlay.run .revive-ring.r1{animation:reviveRing 1.45s ease-out .04s both}
+.revive-overlay.run .revive-ring.r2{animation:reviveRing 1.45s ease-out 1.42s both}
+.revive-overlay.run .revive-ring.r3{animation:reviveRing 1.45s ease-out 2.8s both}
 @keyframes reviveRing{0%{transform:scale(.08);opacity:0}14%{opacity:1}100%{transform:scale(4.4);opacity:0}}
 .revive-scan{
   position:absolute;inset:0;opacity:.3;
@@ -1237,7 +1241,7 @@ kbd{
   background:radial-gradient(ellipse at 50% 50%, rgba(20,0,5,.86) 0%, rgba(24,0,6,.68) 42%, rgba(24,0,6,.25) 66%, transparent 80%);
   filter:blur(4px);
 }
-.revive-overlay.run .revive-copy{animation:reviveCopyPulse 2s ease both}
+.revive-overlay.run .revive-copy{animation:reviveCopyPulse 4.5s ease both}
 .revive-kicker{font-family:var(--font-display);font-size:clamp(11px,1.5vw,15px);font-weight:800;letter-spacing:.42em;color:#ffe2b8;text-shadow:0 0 14px rgba(255,96,96,.9), 0 0 26px rgba(255,45,85,.65);margin-bottom:16px}
 .revive-title{
   font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
@@ -1250,16 +1254,20 @@ kbd{
 .revive-sub{margin-top:16px;font-family:var(--font-display);font-size:clamp(11px,1.7vw,15px);font-weight:700;letter-spacing:.24em;color:#ffe0d6;text-shadow:0 0 14px rgba(255,45,85,.9), 0 2px 6px rgba(0,0,0,.8)}
 @keyframes reviveCopyPulse{
   0%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}
-  7%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}
-  18%{opacity:.26}
-  26%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}
-  37%{opacity:.24}
-  45%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  56%{opacity:.26}
-  64%{opacity:1;transform:translate(-50%,-50%) scale(1.035)}
-  75%{opacity:.26}
-  83%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  92%{opacity:.58}
+  5%{opacity:1;transform:translate(-50%,-50%) scale(1.02)}
+  11.5%{opacity:.28}
+  17.5%{opacity:1;transform:translate(-50%,-50%) scale(1.035)}
+  24.5%{opacity:.27}
+  31%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  38%{opacity:.27}
+  44.5%{opacity:1;transform:translate(-50%,-50%) scale(1.035)}
+  51.5%{opacity:.27}
+  58%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  65%{opacity:.27}
+  71.5%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+  78.5%{opacity:.27}
+  85%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  93%{opacity:.62}
   100%{opacity:0;transform:translate(-50%,-50%) scale(.96)}
 }
 
@@ -1808,7 +1816,7 @@ kbd{
           <div class="skill-icon revive" aria-hidden="true">❤️</div>
           <div class="skill-copy">
             <h3 class="skill-name"><span id="reviveName">起死回生</span> <span class="skill-tag" id="reviveTag">被动 · 可叠加</span></h3>
-            <p class="skill-desc" id="reviveDesc">每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。</p>
+            <p class="skill-desc" id="reviveDesc">每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。</p>
           </div>
         </div>
         <div class="skill-footer">
@@ -1910,7 +1918,7 @@ kbd{
           <h4><span>❤️</span> 起死回生（困难 / 地狱 · 极限 XL / 极端 XXL 专属）</h4>
           <p><b>解锁条件</b>：仅在技能模式、困难或地狱难度、且棋盘尺寸为<b>极限 XL</b> 或 <b>极端 XXL（100 × 50）</b>时出现，是第六个技能。</p>
           <p><b>充能方式</b>：每正确用旗帜标出 <b>50 个雷位</b>，获得 <b>1 次</b>「起死回生」，次数<b>可叠加</b>。同一雷位本局只计 1 次，取消旗帜后再次插旗不会重复计数，取消旗帜或雷位被技能显形不扣减已获得的进度与次数；已插旗但尚未开局时不计入，首击雷区生成后若该旗恰好标中雷位会自动补计。为防作弊，<b>不显示充能进度、统计条、可用次数或已就绪状态</b>，充能时也不提供声光文字提示。</p>
-          <p><b>被动触发</b>：当你<b>没有发动或瞄准任何其他技能</b>时，点击到未揭开的地雷会自动消耗 1 次「起死回生」：<b>全屏闪红 2 秒</b>，屏幕正中央闪烁红色大字「<b>你的生命还没有结束，复活吧！</b>」；2 秒后恢复正常并继续扫雷，该雷格保持未揭开，可随后插旗标记。期间棋盘输入锁定、计时继续；若可用次数为 0 则正常判负。</p>
+          <p><b>被动触发</b>：当你<b>没有发动或瞄准任何其他技能</b>时，点击到未揭开的地雷会自动消耗 1 次「起死回生」：<b>全屏闪红 4.5 秒</b>，屏幕正中央闪烁红色大字「<b>你的生命还没有结束，复活吧！</b>」；4.5 秒后恢复正常并继续扫雷，该雷格保持未揭开，可随后插旗标记。期间棋盘输入锁定、计时继续；若可用次数为 0 则正常判负。</p>
         </div>
         <p class="rule-note">提示：技能模式保留随机雷区，可能出现二选一局面，由「无伤猜测」应对；普通模式不生成带 2 选 1 死局的棋盘。手动插旗不参与逻辑推理，也不影响二选一检测；但在困难 / 地狱 + 极限 XL / 极端 XXL 的技能模式中，正确标出雷位会为「起死回生」充能。若踩到雷导致安全连击中断，未充满的「雷区爆破 / 不死之身」充能会重新计数（已充满的机会保留；雷区爆破的升级进度不会因踩雷清零；横扫千军使用次数保留；起死回生已叠加的次数保留）。</p>
       </section>
@@ -1969,7 +1977,7 @@ kbd{
           <h4><span>❤️</span> Revive (Expert / Inferno · Giant XL / Extreme XXL only)</h4>
           <p><b>Unlock condition</b>: appears only in Skill Mode on Expert or Inferno with the <b>Giant XL</b> or <b>Extreme XXL (100 × 50)</b> board. It is the sixth skill.</p>
           <p><b>Charging</b>: each <b>50 mines</b> correctly marked with flags grants <b>1 use</b> of Revive; uses <b>stack</b>. Each mine counts at most once per round: unflagging and re-flagging does not count it again, and unflagging or having a mine revealed by a skill never removes progress or banked uses. Flags placed before the round starts do not count yet; once the first click generates the mines, any pre-placed flag that happens to sit on a mine is credited automatically. To prevent cheating, <b>charge progress, meter, available uses and ready state are all hidden</b>, and charging gives no sound, light or text cue.</p>
-          <p><b>Passive trigger</b>: while you have <b>no other skill activated or aimed</b>, clicking an unrevealed mine automatically consumes 1 Revive: the screen flashes red for <b>2 seconds</b> with large flashing red text in the center — “<b>Your life isn't over yet — revive!</b>”. After 2 seconds play resumes and the mine stays unrevealed so you can flag it later. Board input is locked during the effect and the timer keeps running. If you have 0 uses, a mine hit is a normal loss.</p>
+          <p><b>Passive trigger</b>: while you have <b>no other skill activated or aimed</b>, clicking an unrevealed mine automatically consumes 1 Revive: the screen flashes red for <b>4.5 seconds</b> with large flashing red text in the center — “<b>Your life isn't over yet — revive!</b>”. After 4.5 seconds play resumes and the mine stays unrevealed so you can flag it later. Board input is locked during the effect and the timer keeps running. If you have 0 uses, a mine hit is a normal loss.</p>
         </div>
         <p class="rule-note">Note: Skill Mode keeps random minefields, so 50/50 positions can occur and are handled by Safe Guess; Normal Mode never generates a board with a forced 50/50 dead end. Manual flags are not used in logical deduction and do not affect 50/50 detection; however, in Skill Mode on Expert / Inferno + Giant XL / Extreme XXL, correctly flagged mines charge Revive. If a mine hit breaks your safe-click streak, unfinished Demolition / Immortal Body charges restart from zero (already full charges are kept; Demolition upgrade progress is not reset by a mine hit; Sweep Strike uses are kept; banked Revive uses are kept).</p>
       </section>
@@ -2262,7 +2270,7 @@ const STATIC_TEXT_EN = {
   '未激活 · 需 3 次雷区爆破III':'Not Charged · 3 Demolition III uses needed',
   '每使用 3 次雷区爆破III 激活一次 · 扫描不改变棋盘':'1 use per 3 Demolition III uses · Scanning never changes the board',
   '被动 · 可叠加':'Passive · Stackable',
-  '每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。':'Each 50 mines correctly flagged grants 1 use (stackable; charge and count are hidden). While no skill is active, hitting a mine automatically triggers a 2-second full-screen red flash and revives you.',
+  '每正确用旗帜标出 50 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。':'Each 50 mines correctly flagged grants 1 use (stackable; charge and count are hidden). While no skill is active, hitting a mine automatically triggers a 4.5-second full-screen red flash and revives you.',
   '正确标旗自动积蓄 · 进度与次数隐藏':'Charges silently on correct flags · Progress & count hidden',
   '等待开局':'Waiting for first click',
   '特工手册':'Agent Handbook',
@@ -2400,7 +2408,7 @@ function syncOverlayLanguage(){
   const bs = document.getElementById('rebirthFxSubTitle'); if(bs) bs.textContent = T('REBIRTH · 原地复活', 'REBIRTH · Revive on the Spot');
   const rk = document.getElementById('reviveFxKicker'); if(rk) rk.textContent = T('REVIVE PROTOCOL // 起死回生', 'REVIVE PROTOCOL // SECOND CHANCE');
   const rt = document.getElementById('reviveFxTitle'); if(rt) rt.innerHTML = T('你的生命还没有结束，<br>复活吧！', "Your life isn't over yet,<br>REVIVE!");
-  const rs = document.getElementById('reviveFxSub'); if(rs) rs.textContent = T('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
+  const rs = document.getElementById('reviveFxSub'); if(rs) rs.textContent = T('生命重启 · 4.5 秒后继续扫雷', 'Life restarted · Sweeping resumes in 4.5s');
 }
 function syncLangSelectUI(){
   if(!el || !el.langSelect) return;
@@ -8053,7 +8061,7 @@ function updateHUD(){
 
   let hint = T('左键揭开 · 右键插旗 · 首击 3×3 范围绝对安全', 'Left-click to reveal · Right-click to flag · 3×3 safe zone on first click');
   if(S.status === 'playing'){
-    if(reviveActive()){ hint = T('起死回生发动中：全屏红闪 2 秒，随后自动恢复正常扫雷', 'Revive triggered: full-screen red flash for 2 seconds, then sweeping resumes automatically'); }
+    if(reviveActive()){ hint = T('起死回生发动中：全屏红闪 4.5 秒，随后自动恢复正常扫雷', 'Revive triggered: full-screen red flash for 4.5 seconds, then sweeping resumes automatically'); }
     else if(S.boom.armed){ const bi = boomTierInfo(); hint = T('爆破瞄准：点击任意未清理格作为 ' + bi.size + '×' + bi.size + ' 中心 · 右键 / Esc 取消', 'Demolition aim: click any uncleared cell as the center of a ' + bi.size + '×' + bi.size + ' blast · Right-click / Esc to cancel'); }
     else if(S.sweep.armed){ hint = S.sweep.level >= 2 ? T('横扫千军II 瞄准：点击任意一格，横扫其所在行与列 · 右键 / Esc 取消', 'Sweep Strike II aim: click any cell to sweep its entire row and column · Right-click / Esc to cancel') : T('横扫千军I 瞄准：点击任意一格选择整行 · 右键 / Esc 取消', 'Sweep Strike I aim: click any cell to choose its row · Right-click / Esc to cancel'); }
     else if(S.skyeye && S.skyeye.armed){ hint = T('天眼窥视瞄准：任选任意一格作为 3×3 区域中心 · 右键 / Esc 取消', 'Sky Eye aim: pick any cell as the center of a 3×3 area · Right-click / Esc to cancel'); }
@@ -8398,8 +8406,8 @@ function updateSkillUI(){
     const rvIsActive = !!rv.active;
     el.reviveTag.textContent = rvIsActive ? T('被动 · 复活中', 'Passive · Reviving') : T('被动 · 可叠加', 'Passive · Stackable');
     el.reviveDesc.textContent = T(
-      '每正确用旗帜标出 ' + REVIVE_FLAG_NEED + ' 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 2 秒并复活。',
-      'Each ' + REVIVE_FLAG_NEED + ' mines correctly flagged grants 1 use (stackable; charge and count are hidden). While no skill is active, hitting a mine automatically triggers a 2-second full-screen red flash and revives you.'
+      '每正确用旗帜标出 ' + REVIVE_FLAG_NEED + ' 个雷位获得 1 次（可叠加，不显示进度与次数）。未使用任何技能时误触地雷将自动触发：全屏闪红 4.5 秒并复活。',
+      'Each ' + REVIVE_FLAG_NEED + ' mines correctly flagged grants 1 use (stackable; charge and count are hidden). While no skill is active, hitting a mine automatically triggers a 4.5-second full-screen red flash and revives you.'
     );
     el.reviveFoot.textContent = T('正确标旗自动积蓄 · 进度与次数隐藏', 'Charges silently on correct flags · Progress & count hidden');
     // 不显示进度条、充能次数或“已就绪”高亮，避免通过插旗前后 UI 变化反推雷位
@@ -10244,7 +10252,7 @@ function cutinSweepPose(mode, t, rig) {
 const SKILL_CUTIN_RIGS = {
   revive: {
     id: 'revive',
-    duration: 2350,
+    duration: 4500,
     exitLead: 450,
     center: [832, 1248],
     palette: { c1: '#ff3d5f', c2: '#ffb347', c3: '#ffe7bd', panel: 'rgba(28,8,18,.80)' },
@@ -12217,8 +12225,9 @@ function createImmortalSkill(ctx) {
 }
 /* ---- frontend/skills/revive.js ---- */
 // 技能：起死回生（困难 / 地狱 + 极限 XL / 极端 XXL 专属被动）
-// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
+// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、4.5 秒复活与清理全部在本文件内完成。
 // 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
+const REVIVE_DURATION_MS = 4500;
 function createReviveSkill(ctx) {
   const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
 
@@ -12261,13 +12270,13 @@ function createReviveSkill(ctx) {
     state.active = true;
     ctx.state.stats.reviveUsed += 1;
     ctx.state.stats.reviveSaves += 1;
-    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 2 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 2s before revival'), 'skill');
+    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 4.5 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 4.5s before revival'), 'skill');
     const node = ctx.state.els[idx];
     const p = node ? ctx.fx.nodeCenter(node) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     if(ctx.dom.reviveFx){
       ctx.dom.reviveFx.style.setProperty('--rx', p.x + 'px');
       ctx.dom.reviveFx.style.setProperty('--ry', p.y + 'px');
-      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
+      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 4.5 秒后继续扫雷', 'Life restarted · Sweeping resumes in 4.5s');
       ctx.dom.reviveFx.classList.remove('run');
       void ctx.dom.reviveFx.offsetWidth;
       ctx.dom.reviveFx.classList.add('run');
@@ -12276,11 +12285,11 @@ function createReviveSkill(ctx) {
     ctx.flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
     if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'revive-shake', 760);
     ctx.audio.revive();
-    // 仅在真正扣减充能并进入 2 秒复活后播放角色骨骼切入；与既有红闪 / 提示并行，不参与任何规则判定。
+    // 仅在真正扣减充能并进入 4.5 秒复活后播放角色骨骼切入；与既有红闪 / 提示并行，不参与任何规则判定。
     try { if(ctx.cutin) ctx.cutin.play('revive'); } catch(cutinErr) {}
     breakSafeStreaks();
     if(state.timerId) clearTimeout(state.timerId);
-    state.timerId = setTimeout(completeRevive, 2000);
+    state.timerId = setTimeout(completeRevive, REVIVE_DURATION_MS);
     ctx.syncAll();
     return true;
   }

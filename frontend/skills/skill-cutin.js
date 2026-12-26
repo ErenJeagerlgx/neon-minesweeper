@@ -398,7 +398,7 @@ function cutinSweepPose(mode, t, rig) {
 const SKILL_CUTIN_RIGS = {
   revive: {
     id: 'revive',
-    duration: 2350,
+    duration: 4500,
     exitLead: 450,
     center: [832, 1248],
     palette: { c1: '#ff3d5f', c2: '#ffb347', c3: '#ffe7bd', panel: 'rgba(28,8,18,.80)' },

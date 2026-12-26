@@ -1,6 +1,7 @@
 // 技能：起死回生（困难 / 地狱 + 极限 XL / 极端 XXL 专属被动）
-// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、2 秒复活与清理全部在本文件内完成。
+// 独立技能模块：自有状态、规则判定、标旗充能、被动触发、4.5 秒复活与清理全部在本文件内完成。
 // 与核心的交互仅通过注册中心动作/事件与上下文对象（ctx）完成。
+const REVIVE_DURATION_MS = 4500;
 function createReviveSkill(ctx) {
   const state = { charges:0, flagProgress:0, correctFlags:0, credited:new Set(), active:false, timerId:0 };
 
@@ -43,13 +44,13 @@ function createReviveSkill(ctx) {
     state.active = true;
     ctx.state.stats.reviveUsed += 1;
     ctx.state.stats.reviveSaves += 1;
-    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 2 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 2s before revival'), 'skill');
+    ctx.addLog(ctx.bi('「起死回生」被动触发：' + ctx.rcLabel(idx) + ' 是雷 · 全屏红闪 4.5 秒后复活', '“Revive” passive trigger: ' + ctx.rcLabel(idx) + ' is a mine · full-screen red flash for 4.5s before revival'), 'skill');
     const node = ctx.state.els[idx];
     const p = node ? ctx.fx.nodeCenter(node) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     if(ctx.dom.reviveFx){
       ctx.dom.reviveFx.style.setProperty('--rx', p.x + 'px');
       ctx.dom.reviveFx.style.setProperty('--ry', p.y + 'px');
-      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 2 秒后继续扫雷', 'Life restarted · Sweeping resumes in 2s');
+      if(ctx.dom.reviveFxSub) ctx.dom.reviveFxSub.textContent = ctx.t('生命重启 · 4.5 秒后继续扫雷', 'Life restarted · Sweeping resumes in 4.5s');
       ctx.dom.reviveFx.classList.remove('run');
       void ctx.dom.reviveFx.offsetWidth;
       ctx.dom.reviveFx.classList.add('run');
@@ -58,11 +59,11 @@ function createReviveSkill(ctx) {
     ctx.flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
     if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'revive-shake', 760);
     ctx.audio.revive();
-    // 仅在真正扣减充能并进入 2 秒复活后播放角色骨骼切入；与既有红闪 / 提示并行，不参与任何规则判定。
+    // 仅在真正扣减充能并进入 4.5 秒复活后播放角色骨骼切入；与既有红闪 / 提示并行，不参与任何规则判定。
     try { if(ctx.cutin) ctx.cutin.play('revive'); } catch(cutinErr) {}
     breakSafeStreaks();
     if(state.timerId) clearTimeout(state.timerId);
-    state.timerId = setTimeout(completeRevive, 2000);
+    state.timerId = setTimeout(completeRevive, REVIVE_DURATION_MS);
     ctx.syncAll();
     return true;
   }
