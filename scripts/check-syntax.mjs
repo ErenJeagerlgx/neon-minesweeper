@@ -57,7 +57,25 @@ for (const table of ['users', 'sessions', 'scores', 'bests', 'rate_limits', 'aut
   if (!new RegExp('CREATE TABLE IF NOT EXISTS\\s+' + table + '\\b', 'i').test(migration)) fail('迁移缺少表 ' + table);
 }
 ok('0001_init.sql 已包含核心表');
+const migration2Path = path.join(root, 'migrations/0002_unfinished_games.sql');
+if (!fs.existsSync(migration2Path)) fail('缺少迁移 migrations/0002_unfinished_games.sql');
+else {
+  const migration2 = fs.readFileSync(migration2Path, 'utf8');
+  if (!/CREATE TABLE IF NOT EXISTS\s+unfinished_games\b/i.test(migration2)) fail('0002_unfinished_games.sql 缺少 unfinished_games 表');
+  else ok('0002_unfinished_games.sql 已定义 unfinished_games 暂存表');
+}
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+try {
+  const cloudSrc = fs.readFileSync(path.join(root, 'frontend/cloud-section.js'), 'utf8').replace(/\r\n/g, '\n');
+  const cloudStartMarker = '/* ============================================================\n   独立账号登录（Cloudflare Workers + D1）& 云端战绩同步\n   ============================================================ */';
+  const cloudEndMarker = '/* ============================================================\n   新局 & 棋盘构建';
+  const htmlLf = html.replace(/\r\n/g, '\n');
+  const cs = htmlLf.indexOf(cloudStartMarker);
+  const ce = htmlLf.indexOf(cloudEndMarker, cs);
+  const inlineCloud = cs >= 0 && ce > cs ? htmlLf.slice(cs, ce).trimEnd() : '';
+  if (!inlineCloud || inlineCloud !== cloudSrc.trimEnd()) fail('index.html 内联云端段与 frontend/cloud-section.js 不一致');
+  else ok(`云端段模块源已同步（frontend/cloud-section.js ${cloudSrc.split('\n').length} 行 / ${Buffer.byteLength(cloudSrc)}B）`);
+} catch (err) { fail('云端段模块源检查异常: ' + err.message); }
 if (!html.includes('NEON ACCOUNT // CLOUD SYNC')) fail('index.html 缺少 Cloudflare 账号 UI');
 else ok('index.html 包含 Cloudflare 账号 UI');
 if (!html.includes('challenges.cloudflare.com/turnstile')) fail('index.html 缺少 Turnstile 加载地址');

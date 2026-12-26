@@ -193,6 +193,33 @@ function createSweepSkill(ctx) {
         state.previewEls = [];
         state.hoverIdx = null;
         state.armed = false;
+      },
+      exportState: () => ({
+        level: state.level,
+        charges: state.charges,
+        unlockedI: state.unlockedI,
+        unlockedII: state.unlockedII,
+        usedI: state.usedI,
+        usedII: state.usedII
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        if(state.previewEls && state.previewEls.length){
+          for(const i of state.previewEls){ const node = ctx.state.els[i]; if(node) node.classList.remove('sweep-preview','sweep-center'); }
+        }
+        state.previewEls = [];
+        state.armed = false;
+        state.hoverIdx = null;
+        state.unlockedI = !!s.unlockedI;
+        state.unlockedII = !!s.unlockedII;
+        let level = int(s.level, 0, 2, 0);
+        if(state.unlockedII) level = 2;
+        else if(state.unlockedI && level < 1) level = 1;
+        state.level = level;
+        state.charges = level > 0 ? int(s.charges, 0, 1, 0) : 0;
+        state.usedI = !!s.usedI;
+        state.usedII = !!s.usedII;
       }
     },
     hooks: {

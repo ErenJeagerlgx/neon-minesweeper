@@ -249,6 +249,25 @@ function createBoomSkill(ctx) {
         ctx.state.previewEls = [];
         ctx.state.previewCenter = null;
         state.armed = false;
+      },
+      exportState: () => ({
+        usedCount: state.usedCount,
+        chargeClicks: state.chargeClicks,
+        tier: state.tier,
+        tierUses: state.tierUses,
+        threshold: state.threshold
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        const threshold = int(s.threshold, 5, BOOM_MAX_THRESHOLD, 5);
+        state.usedCount = int(s.usedCount, 0, 1000000, 0);
+        state.tier = int(s.tier, 1, 3, 1);
+        state.tierUses = int(s.tierUses, 0, BOOM_UPGRADE_NEED, 0);
+        state.threshold = threshold;
+        state.chargeClicks = Math.min(int(s.chargeClicks, 0, threshold, 0), threshold);
+        state.armed = false;
+        ctx.state.previewCenter = null;
       }
     },
     hooks: {

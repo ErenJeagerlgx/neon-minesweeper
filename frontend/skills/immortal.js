@@ -171,7 +171,24 @@ function createImmortalSkill(ctx) {
       advanceCharge: () => advanceCharge(),
       breakStreak: () => breakStreak(),
       detectRectangle: () => detectClosedRectangleOpening(),
-      grantByRect: (payload) => grantByRect(payload.rect)
+      grantByRect: (payload) => grantByRect(payload.rect),
+      exportState: () => ({
+        usedCount: state.usedCount,
+        chargeClicks: state.chargeClicks,
+        freeUse: state.freeUse,
+        maxUses: state.maxUses,
+        rectBonus: state.rectBonus
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        state.rectBonus = !!s.rectBonus;
+        state.maxUses = state.rectBonus ? 2 : 1;
+        state.usedCount = Math.min(int(s.usedCount, 0, 2, 0), state.maxUses);
+        state.freeUse = Math.min(int(s.freeUse, 0, 1, 0), Math.max(0, state.maxUses - state.usedCount));
+        state.chargeClicks = int(s.chargeClicks, 0, IMMORTAL_NEED, 0);
+        state.armed = false;
+      }
     },
     hooks: {
       onSafeReveal: () => { advanceCharge(); },

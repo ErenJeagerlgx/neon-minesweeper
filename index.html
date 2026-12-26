@@ -992,6 +992,23 @@ kbd{
 .primary-btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 0 32px rgba(54,231,255,.42)}
 .primary-btn:active{transform:scale(.97)}
 
+/* ---------- 未完成对局：恢复提示 / 离开选择 ---------- */
+.unfinished-modal{width:min(100%,460px);text-align:center;padding:24px 22px 21px}
+.unfinished-lead{margin:0 0 12px;font-size:12px;line-height:1.7;color:#9ba9d3}
+.unfinished-summary{
+  margin:0 0 12px;padding:11px 13px;border-radius:12px;text-align:left;white-space:pre-line;
+  font-size:11.5px;line-height:1.8;color:#d8e6ff;
+  background:rgba(5,10,27,.62);border:1px solid rgba(110,140,255,.18);
+}
+.unfinished-note{margin:0;font-size:10.5px;line-height:1.65;color:#7e8db9}
+.unfinished-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:16px}
+.unfinished-actions .primary-btn,.unfinished-actions .ghost-btn{flex:1 1 132px;min-height:38px;justify-content:center}
+.unfinished-actions .ghost-btn{display:inline-flex;align-items:center}
+@media (max-width:520px){
+  .unfinished-modal{padding:21px 16px 18px}
+  .unfinished-actions .primary-btn,.unfinished-actions .ghost-btn{flex-basis:100%}
+}
+
 /* ---------- 结算弹窗 ---------- */
 .result-modal{width:min(100%,540px);text-align:center;padding:25px 24px 22px;overflow:hidden}
 .result-modal.win{border-color:rgba(54,231,255,.42);box-shadow:0 38px 100px rgba(0,0,0,.68), 0 0 80px rgba(54,231,255,.15), inset 0 1px 0 rgba(255,255,255,.08)}
@@ -2032,6 +2049,37 @@ kbd{
   </div>
 </div>
 
+<!-- ===== 未完成对局：恢复提示 ===== -->
+<div class="modal-overlay hidden" id="unfinishedRestoreModal" role="dialog" aria-modal="true" aria-labelledby="unfinishedRestoreTitle">
+  <div class="modal unfinished-modal">
+    <div class="card-tag" id="unfinishedRestoreKicker">CLOUD SAVE FOUND</div>
+    <h2 class="modal-title" id="unfinishedRestoreTitle">发现未完成对局</h2>
+    <p class="unfinished-lead" id="unfinishedRestoreText"></p>
+    <div class="unfinished-summary" id="unfinishedRestoreSummary"></div>
+    <p class="unfinished-note" id="unfinishedRestoreNote"></p>
+    <div class="unfinished-actions">
+      <button class="primary-btn" id="unfinishedRestoreBtn" type="button">继续上次对局</button>
+      <button class="ghost-btn danger" id="unfinishedDiscardBtn" type="button">放弃存档</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 未完成对局：关闭页面选择 ===== -->
+<div class="modal-overlay hidden" id="unfinishedLeaveModal" role="dialog" aria-modal="true" aria-labelledby="unfinishedLeaveTitle">
+  <div class="modal unfinished-modal">
+    <div class="card-tag" id="unfinishedLeaveKicker">UNFINISHED ROUND</div>
+    <h2 class="modal-title" id="unfinishedLeaveTitle">本局尚未结束</h2>
+    <p class="unfinished-lead" id="unfinishedLeaveText"></p>
+    <div class="unfinished-summary" id="unfinishedLeaveSummary"></div>
+    <p class="unfinished-note" id="unfinishedLeaveNote"></p>
+    <div class="unfinished-actions">
+      <button class="primary-btn" id="unfinishedSaveBtn" type="button">保存并离开</button>
+      <button class="ghost-btn danger" id="unfinishedDiscardLeaveBtn" type="button">不保存并离开</button>
+      <button class="ghost-btn" id="unfinishedContinueBtn" type="button">继续游戏</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== 结算弹窗 ===== -->
 <div class="modal-overlay hidden" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
@@ -2516,7 +2564,9 @@ function countRevealedMines(){ let n = 0; for(let i = 0; i < S.totalCells; i++){
 function isModalOpen(){
   return !el.rulesModal.classList.contains('hidden') || !el.resultModal.classList.contains('hidden') ||
     !!(el.accountModal && !el.accountModal.classList.contains('hidden')) ||
-    !!(el.recordsModal && !el.recordsModal.classList.contains('hidden'));
+    !!(el.recordsModal && !el.recordsModal.classList.contains('hidden')) ||
+    !!(el.unfinishedRestoreModal && !el.unfinishedRestoreModal.classList.contains('hidden')) ||
+    !!(el.unfinishedLeaveModal && !el.unfinishedLeaveModal.classList.contains('hidden'));
 }
 function syncBodyLock(){ document.body.classList.toggle('modal-open', isModalOpen()); }
 const bestCache = new Map();
@@ -3576,7 +3626,11 @@ function collectDom(){
     'profileAvatar','profileName','profileMeta','syncStatusPill','cloudStats','cloudSyncNote',
     'syncNowBtn','viewRecordsBtn','logoutBtn',
     'recordsBtn','recordsModal','recordsClose','recordsTitle','recordsLead','recordsSummary',
-    'recordsBests','recordsList','recordsSyncNote','recordsSyncBtn'
+    'recordsBests','recordsList','recordsSyncNote','recordsSyncBtn',
+    'unfinishedRestoreModal','unfinishedRestoreKicker','unfinishedRestoreTitle','unfinishedRestoreText',
+    'unfinishedRestoreSummary','unfinishedRestoreNote','unfinishedRestoreBtn','unfinishedDiscardBtn',
+    'unfinishedLeaveModal','unfinishedLeaveKicker','unfinishedLeaveTitle','unfinishedLeaveText',
+    'unfinishedLeaveSummary','unfinishedLeaveNote','unfinishedSaveBtn','unfinishedDiscardLeaveBtn','unfinishedContinueBtn'
   ];
   el = {};
   ids.forEach((id) => { el[id] = document.getElementById(id); });
@@ -4397,6 +4451,227 @@ const ImmortalAura = (() => {
 })();
 
 /* ============================================================
+   未完成对局：序列化 / 校验 / 恢复
+   仅保存“已经首击开局且尚未结算”的对局；棋盘以每格 1 字节的十六进制紧凑编码：
+   bit0 雷 / bit1 已翻开 / bit2 已插旗 / bit3 已确认雷 / bit4 技能翻开 /
+   bit5 爆点 / bit6 重生雷 / bit7 起死回生已计入
+   ============================================================ */
+const UNFINISHED_SCHEMA_VERSION = 1;
+const UNFINISHED_STAT_KEYS = [
+  'clicks', 'flags', 'boomUsed', 'boomMines', 'sweepUsed', 'sweepMines',
+  'guessUsed', 'guessMines', 'immortalUsed', 'immortalSaves', 'reviveUsed', 'reviveSaves'
+];
+const UNFINISHED_HEX_BYTE = (() => {
+  const table = [];
+  for (let i = 0; i < 256; i++) table.push((i < 16 ? '0' : '') + i.toString(16));
+  return table;
+})();
+
+function unfinishedInt(value, min, max, fallback) {
+  const n = Number(value);
+  return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+}
+function unfinishedConfigValid(mode, difficulty, size) {
+  return !!DIFFS[difficulty] && !!SIZES[size] &&
+    (mode === 'normal' || (mode === 'skill' && SKILL_DIFFS.has(difficulty)));
+}
+function unfinishedElapsedNow() {
+  if (S.status !== 'playing') return Math.max(0, Math.floor(Number(S.elapsed) || 0));
+  if (!S.clockStart) return Math.max(0, Math.floor(Number(S.elapsed) || 0));
+  return Math.max(0, Math.floor((Date.now() - S.clockStart) / 1000));
+}
+function canSaveUnfinishedGame() {
+  return typeof Cloud !== 'undefined' && !!Cloud.user && !Cloud.disabled &&
+    S.status === 'playing' && S.minesPlaced === true &&
+    S.totalCells > 0 && S.cells.length === S.totalCells &&
+    !Afterglow.isActive() && !Afterglow.isPending();
+}
+function serializeUnfinishedGame() {
+  if (S.status !== 'playing' || !S.minesPlaced || S.cells.length !== S.totalCells) return null;
+  let board = '';
+  for (let i = 0; i < S.totalCells; i++) {
+    const c = S.cells[i] || {};
+    let b = 0;
+    if (c.mine) b |= 1;
+    if (c.revealed) b |= 2;
+    if (c.flagged) b |= 4;
+    if (c.knownMine) b |= 8;
+    if (c.bySkill) b |= 16;
+    if (c.boom) b |= 32;
+    if (c.rebirth) b |= 64;
+    if (c.reviveCounted) b |= 128;
+    board += UNFINISHED_HEX_BYTE[b];
+  }
+  const stats = {};
+  for (const key of UNFINISHED_STAT_KEYS) stats[key] = unfinishedInt(S.stats && S.stats[key], 0, 1000000, 0);
+  const config = getConfig(S.difficulty, S.size);
+  return {
+    v: UNFINISHED_SCHEMA_VERSION,
+    savedAt: new Date().toISOString(),
+    mode: S.mode,
+    difficulty: S.difficulty,
+    size: S.size,
+    rows: config.rows,
+    cols: config.cols,
+    mines: config.mines,
+    elapsedSec: unfinishedElapsedNow(),
+    board,
+    flagMode: !!S.flagMode,
+    zoom: Math.max(1, Math.min(3, Number(S.zoom) || 1)),
+    stats,
+    skills: SkillRegistry.exportStates(SkillContext) || {}
+  };
+}
+function unfinishedParseGame(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (raw.v !== UNFINISHED_SCHEMA_VERSION) return null;
+  const mode = String(raw.mode || '');
+  const difficulty = String(raw.difficulty || '');
+  const size = String(raw.size || '');
+  if (!unfinishedConfigValid(mode, difficulty, size)) return null;
+  const config = getConfig(difficulty, size);
+  if (unfinishedInt(raw.rows, 1, 200, 0) !== config.rows) return null;
+  if (unfinishedInt(raw.cols, 1, 200, 0) !== config.cols) return null;
+  if (unfinishedInt(raw.mines, 0, 20000, -1) !== config.mines) return null;
+  const totalCells = config.rows * config.cols;
+  const totalSafe = totalCells - config.mines;
+  const elapsedSec = unfinishedInt(raw.elapsedSec, 0, 7 * 24 * 60 * 60, -1);
+  if (elapsedSec < 0) return null;
+  if (typeof raw.board !== 'string' || raw.board.length !== totalCells * 2 || !/^[0-9a-fA-F]+$/.test(raw.board)) return null;
+  const bytes = new Uint8Array(totalCells);
+  let mineCount = 0;
+  let revealedSafe = 0;
+  for (let i = 0; i < totalCells; i++) {
+    const byte = parseInt(raw.board.slice(i * 2, i * 2 + 2), 16);
+    bytes[i] = byte;
+    if (byte & 1) mineCount++;
+    else if (byte & 2) revealedSafe++;
+  }
+  if (mineCount !== config.mines) return null;
+  if (revealedSafe < 1 || revealedSafe >= totalSafe) return null;
+
+  const statsRaw = (raw.stats && typeof raw.stats === 'object' && !Array.isArray(raw.stats)) ? raw.stats : {};
+  const stats = {};
+  for (const key of UNFINISHED_STAT_KEYS) stats[key] = unfinishedInt(statsRaw[key], 0, 1000000, 0);
+  if (stats.boomMines > config.mines || stats.sweepMines > config.mines || stats.guessMines > config.mines) return null;
+  const reviveEligible = mode === 'skill' && SKILL_DIFFS.has(difficulty) && (size === 'xl' || size === 'xxl');
+  if (stats.reviveUsed > 0 && !reviveEligible) return null;
+
+  const zoomRaw = Number(raw.zoom);
+  const zoom = Number.isFinite(zoomRaw) ? Math.max(1, Math.min(3, zoomRaw)) : 1;
+  const savedAt = (typeof raw.savedAt === 'string' && raw.savedAt.length <= 64) ? raw.savedAt : '';
+  const skills = (raw.skills && typeof raw.skills === 'object' && !Array.isArray(raw.skills)) ? raw.skills : {};
+  return {
+    game: {
+      v: UNFINISHED_SCHEMA_VERSION, savedAt, mode, difficulty, size,
+      rows: config.rows, cols: config.cols, mines: config.mines,
+      elapsedSec, board: raw.board.toLowerCase(),
+      flagMode: !!raw.flagMode, zoom, stats, skills
+    },
+    bytes
+  };
+}
+function validateUnfinishedGame(raw) {
+  const parsed = unfinishedParseGame(raw);
+  return parsed ? parsed.game : null;
+}
+function applyUnfinishedGame(raw) {
+  const parsed = unfinishedParseGame(raw);
+  if (!parsed) return false;
+  const game = parsed.game;
+  const bytes = parsed.bytes;
+  // 切换配置并通过 startNewGame 重建棋盘 DOM、清空旧技能/演出/计时器
+  S.mode = game.mode;
+  S.difficulty = game.difficulty;
+  S.size = game.size;
+  startNewGame('restore', {});
+  if (S.rows !== game.rows || S.cols !== game.cols || S.totalMines !== game.mines || S.totalCells !== bytes.length) return false;
+
+  const mines = new Uint8Array(S.totalCells);
+  const nums = new Uint8Array(S.totalCells);
+  for (let i = 0; i < S.totalCells; i++) mines[i] = (bytes[i] & 1) ? 1 : 0;
+  computeBoardNumbers(mines, nums);
+
+  S.stats = {};
+  for (const key of UNFINISHED_STAT_KEYS) S.stats[key] = unfinishedInt(game.stats[key], 0, 1000000, 0);
+  for (let i = 0; i < S.totalCells; i++) {
+    const b = bytes[i];
+    const isMine = (b & 1) !== 0;
+    S.cells[i] = {
+      mine: isMine,
+      num: isMine ? 0 : nums[i],
+      revealed: (b & 2) !== 0,
+      flagged: (b & 4) !== 0,
+      knownMine: (b & 8) !== 0,
+      bySkill: (b & 16) !== 0,
+      boom: (b & 32) !== 0,
+      rebirth: (b & 64) !== 0,
+      reviveCounted: (b & 128) !== 0
+    };
+  }
+  S.minesPlaced = true;
+  S.status = 'playing';
+  S.boomIndex = -1;
+  S.elapsed = game.elapsedSec;
+  S.clockStart = Date.now() - S.elapsed * 1000;
+  S.timerId = null;
+  startTimer();
+  S.flagMode = !!game.flagMode;
+  S.zoom = game.zoom;
+  S.resultDismissed = false;
+  S.resultBlocked = false;
+  S.newRecord = false;
+  S.bestAtWin = null;
+  S.recorded = false;
+  S.previewCenter = null;
+  S.previewEls = [];
+  S.candidate = null;
+  S.hasDeduction = false;
+  S.logs = [];
+  S.logSeq = 0;
+
+  if (game.mode === 'skill') SkillRegistry.importStates(game.skills, SkillContext);
+  SkillRegistry.notify('onBoardChanged', {}, SkillContext);
+  S.uiConfigKey = '';
+  addLog(BI('已恢复上次未完成的对局 · 用时 ' + formatTime(S.elapsed) + ' · 继续扫雷', 'Unfinished game restored · Time ' + formatTime(S.elapsed) + ' · Keep sweeping'), 'info');
+  syncAll();
+  updateConfigUI(true);
+  updateZoomUI();
+  fitBoard();
+  schedulePanRails();
+  showToast(BI('已恢复上次未完成的对局，继续扫雷', 'Unfinished game restored — keep sweeping'), 'success', 3200);
+  return true;
+}
+function unfinishedSummary(game) {
+  if (!game || typeof game !== 'object') return '';
+  const diffLabel = (DIFFS[game.difficulty] && DIFFS[game.difficulty].label) || String(game.difficulty || '-');
+  const sizeInfo = SIZES[game.size];
+  const sizeLabel = sizeInfo ? (sizeInfo.label + ' ' + sizeInfo.code) : String(game.size || '-');
+  const modeLabel = game.mode === 'skill' ? T('技能模式', 'Skill Mode') : T('普通模式', 'Normal Mode');
+  const rows = Number(game.rows) || 0;
+  const cols = Number(game.cols) || 0;
+  const mines = Number(game.mines) || 0;
+  const totalSafe = Math.max(0, rows * cols - mines);
+  let revealedSafe = 0;
+  if (typeof game.board === 'string' && /^[0-9a-fA-F]+$/.test(game.board)) {
+    const totalCells = Math.min(rows * cols, Math.floor(game.board.length / 2));
+    for (let i = 0; i < totalCells; i++) {
+      const b = parseInt(game.board.slice(i * 2, i * 2 + 2), 16);
+      if (!(b & 1) && (b & 2)) revealedSafe++;
+    }
+  }
+  const elapsed = formatTime(game.elapsedSec || 0);
+  return T(
+    '难度 / 尺寸：' + diffLabel + ' · ' + sizeLabel + '\n' +
+    '模式：' + modeLabel + ' · 棋盘 ' + cols + '×' + rows + ' · ' + mines + ' 枚雷\n' +
+    '进度：已翻开 ' + revealedSafe + ' / ' + totalSafe + ' 个安全格 · 已用时 ' + elapsed,
+    'Difficulty / Size: ' + diffLabel + ' · ' + sizeLabel + '\n' +
+    'Mode: ' + modeLabel + ' · Board ' + cols + '×' + rows + ' · ' + mines + ' mines\n' +
+    'Progress: ' + revealedSafe + ' / ' + totalSafe + ' safe cells revealed · Time ' + elapsed
+  );
+}
+
+/* ============================================================
    独立账号登录（Cloudflare Workers + D1）& 云端战绩同步
    ============================================================ */
 const CLOUD_LS_GUEST_HISTORY = 'neon-minesweeper-history-v1';
@@ -4405,6 +4680,8 @@ const CLOUD_LS_GUEST_BEST_BACKUP = 'neon-minesweeper-guest-best-backup-v1';
 const CLOUD_LS_HISTORY_PREFIX = 'neon-minesweeper-history-v1:user:';
 const CLOUD_LS_PENDING_PREFIX = 'neon-minesweeper-pending-v1:user:';
 const CLOUD_LS_CACHE_PREFIX = 'neon-minesweeper-cloud-cache-v1:';
+const CLOUD_LS_UNFINISHED_PREFIX = 'neon-minesweeper-unfinished-v1:user:';
+const CLOUD_LS_UNFINISHED_DISCARD_PREFIX = 'neon-minesweeper-unfinished-discard-v1:user:';
 const CLOUD_TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const CLOUD_USER_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor" opacity=".92"/><path d="M4.5 20c.8-4.2 3.7-6.5 7.5-6.5s6.7 2.3 7.5 6.5" fill="currentColor" opacity=".88"/></svg>';
 const CLOUD_FALLBACK_AVATAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1fd68a"/><stop offset="1" stop-color="#36e7ff"/></linearGradient></defs><rect width="96" height="96" rx="48" fill="#071126"/><circle cx="48" cy="48" r="40" fill="url(#g)" opacity=".26"/><circle cx="48" cy="36" r="15" fill="#dffbff"/><path d="M20 80c3-16 14-25 28-25s25 9 28 25" fill="#dffbff"/></svg>');
@@ -4426,6 +4703,7 @@ const CLOUD_ERROR_TEXT = {
   unauthorized: ['请先登录', 'Please sign in first'],
   invalid_request: ['请求格式错误', 'Invalid request'],
   invalid_record: ['战绩数据不合法', 'Invalid match record'],
+  invalid_unfinished_game: ['未完成对局数据不合法', 'Invalid unfinished game data'],
   payload_too_large: ['请求内容过大', 'Request body is too large'],
   too_many_records: ['单次同步记录过多', 'Too many records in one sync'],
   invalid_json: ['请求格式错误', 'Invalid request format'],
@@ -4469,6 +4747,7 @@ const Cloud = {
   bests: {},
   records: [],
   totals: { games: 0, wins: 0, losses: 0, bestCount: 0 },
+  unfinished: null,
   syncState: 'local',
   syncError: '',
   syncing: false,
@@ -4586,6 +4865,7 @@ async function cloudApi(path, opts) {
     init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(opts.body);
   }
+  if (opts.keepalive) init.keepalive = true;
   const controller = new AbortController();
   const timer = setTimeout(() => { try { controller.abort(); } catch (err) {} }, opts.timeout || 15000);
   init.signal = controller.signal;
@@ -4680,6 +4960,335 @@ function cloudMergeRecords(primary, secondary) {
     return tb - ta;
   });
 }
+
+/* ---------- 未完成对局：云暂存 / 本地兜底 / 关闭前选择 / 恢复提示 ---------- */
+const CloudUnfinishedState = {
+  leaveTimer: 0,
+  restoreTimer: 0,
+  leavePromptAt: 0,
+  saveBusy: false,
+  savedUid: '',
+  savedDigest: '',
+  skipUid: '',
+  skipDigest: ''
+};
+function cloudUnfinishedKey(uid) { return CLOUD_LS_UNFINISHED_PREFIX + uid; }
+function cloudUnfinishedDiscardKey(uid) { return CLOUD_LS_UNFINISHED_DISCARD_PREFIX + uid; }
+function cloudReadLocalUnfinished(uid) {
+  if (!uid) return null;
+  const parsed = cloudParseJson(cloudUnfinishedKey(uid), null);
+  if (!parsed) return null;
+  const game = validateUnfinishedGame(parsed);
+  if (!game) { safeRemove(cloudUnfinishedKey(uid)); return null; }
+  return game;
+}
+function cloudWriteLocalUnfinished(uid, game) {
+  if (!uid || !game) return;
+  try { safeSet(cloudUnfinishedKey(uid), JSON.stringify(game)); } catch (err) {}
+}
+function cloudClearLocalUnfinished(uid) {
+  if (uid) safeRemove(cloudUnfinishedKey(uid));
+}
+function cloudUnfinishedDigest(game) {
+  if (!game || typeof game !== 'object') return '';
+  try {
+    return [
+      game.mode, game.difficulty, game.size, game.rows, game.cols, game.mines, game.board,
+      game.flagMode ? 1 : 0,
+      game.stats ? JSON.stringify(game.stats) : '',
+      game.skills ? JSON.stringify(game.skills) : ''
+    ].join('|');
+  } catch (err) { return ''; }
+}
+function cloudCurrentUnfinishedDigest() {
+  if (!Cloud.user || S.status !== 'playing' || !S.minesPlaced) return '';
+  const game = serializeUnfinishedGame();
+  return game ? cloudUnfinishedDigest(game) : '';
+}
+function cloudUnfinishedLeaveHandled() {
+  if (!Cloud.user) return false;
+  const uid = Cloud.user.id;
+  const digest = cloudCurrentUnfinishedDigest();
+  if (!digest) return false;
+  if (CloudUnfinishedState.savedUid === uid && CloudUnfinishedState.savedDigest === digest) return true;
+  if (CloudUnfinishedState.skipUid === uid && CloudUnfinishedState.skipDigest === digest) return true;
+  return false;
+}
+function cloudShouldWarnUnfinished() {
+  if (Cloud.disabled || !Cloud.user) return false;
+  if (!canSaveUnfinishedGame()) return false;
+  return !cloudUnfinishedLeaveHandled();
+}
+function cloudScheduleUnfinishedRestorePrompt(delay) {
+  clearTimeout(CloudUnfinishedState.restoreTimer);
+  CloudUnfinishedState.restoreTimer = setTimeout(() => {
+    CloudUnfinishedState.restoreTimer = 0;
+    cloudOfferUnfinishedRestore();
+  }, typeof delay === 'number' ? delay : 100);
+}
+function cloudOfferUnfinishedRestore() {
+  if (Cloud.disabled || !Cloud.user || !Cloud.unfinished) return;
+  const game = validateUnfinishedGame(Cloud.unfinished);
+  if (!game) { Cloud.unfinished = null; return; }
+  Cloud.unfinished = game;
+  // 用户正在对局或正在结算/浏览其他弹窗时绝不打断，云端暂存留到下次打开再提示
+  if (S.status !== 'ready' || isModalOpen()) return;
+  cloudOpenUnfinishedRestoreModal(game);
+}
+async function cloudResolveUnfinishedForUser(snapshot, uid) {
+  if (!uid) { Cloud.unfinished = null; return null; }
+  const discardKey = cloudUnfinishedDiscardKey(uid);
+  const localPending = cloudReadLocalUnfinished(uid);
+  const discardPending = safeGet(discardKey) === '1';
+  if (discardPending && !localPending) {
+    try {
+      await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 10000 });
+      safeRemove(discardKey);
+    } catch (err) { /* 保留标记，下次登录重试 */ }
+  }
+  if (localPending) {
+    try {
+      const saved = await cloudApi('/api/unfinished', { method: 'POST', body: { game: localPending }, timeout: 12000 });
+      const normalized = saved && saved.unfinished ? validateUnfinishedGame(saved.unfinished) : null;
+      if (normalized) {
+        cloudClearLocalUnfinished(uid);
+        safeRemove(discardKey);
+        Cloud.unfinished = normalized;
+        return Cloud.unfinished;
+      }
+    } catch (err) { /* 离线/异常：保留本地待上传，并先用本地草稿恢复 */ }
+    Cloud.unfinished = localPending;
+    return Cloud.unfinished;
+  }
+  if (discardPending) { Cloud.unfinished = null; return null; }
+  const serverGame = snapshot && snapshot.unfinished ? validateUnfinishedGame(snapshot.unfinished) : null;
+  Cloud.unfinished = serverGame;
+  return Cloud.unfinished;
+}
+function cloudOpenUnfinishedRestoreModal(game) {
+  if (!el || !el.unfinishedRestoreModal) return;
+  const valid = validateUnfinishedGame(game);
+  if (!valid) return;
+  Cloud.unfinished = valid;
+  if (el.unfinishedRestoreKicker) el.unfinishedRestoreKicker.textContent = T('云端暂存', 'CLOUD SAVE FOUND');
+  if (el.unfinishedRestoreTitle) el.unfinishedRestoreTitle.textContent = T('发现未完成对局', 'Unfinished Game Found');
+  if (el.unfinishedRestoreText) el.unfinishedRestoreText.textContent = T(
+    '检测到你上次关闭网页前保存了尚未结束的对局，可以继续上次的进度。',
+    'You saved an unfinished round before closing the page last time. Continue where you left off?'
+  );
+  if (el.unfinishedRestoreSummary) el.unfinishedRestoreSummary.textContent = unfinishedSummary(valid);
+  if (el.unfinishedRestoreNote) el.unfinishedRestoreNote.textContent = T(
+    '继续后将恢复棋盘、已用时间与技能状态；选择放弃存档会删除这份暂存并开始新对局。',
+    'Continuing restores the board, elapsed time and skill states. Discarding removes this save and starts fresh.'
+  );
+  if (el.unfinishedRestoreBtn) {
+    el.unfinishedRestoreBtn.textContent = T('继续上次对局', 'Continue Game');
+    el.unfinishedRestoreBtn.disabled = false;
+  }
+  if (el.unfinishedDiscardBtn) {
+    el.unfinishedDiscardBtn.textContent = T('放弃存档', 'Discard Save');
+    el.unfinishedDiscardBtn.disabled = false;
+  }
+  el.unfinishedRestoreModal.classList.remove('hidden');
+  syncBodyLock();
+  try { if (el.unfinishedRestoreBtn) el.unfinishedRestoreBtn.focus({ preventScroll: true }); } catch (err) {}
+}
+function cloudCloseUnfinishedRestoreModal() {
+  if (!el || !el.unfinishedRestoreModal) return;
+  el.unfinishedRestoreModal.classList.add('hidden');
+  syncBodyLock();
+}
+async function cloudPurgeUnfinishedForUser(uid, opts) {
+  if (!uid) return false;
+  cloudClearLocalUnfinished(uid);
+  safeSet(cloudUnfinishedDiscardKey(uid), '1');
+  try {
+    await cloudApi('/api/unfinished/discard', {
+      method: 'POST', body: {}, timeout: 10000, keepalive: !!(opts && opts.keepalive)
+    });
+    if (!cloudReadLocalUnfinished(uid)) safeRemove(cloudUnfinishedDiscardKey(uid));
+    return true;
+  } catch (err) { return false; }
+}
+async function cloudAcceptUnfinishedRestore() {
+  if (!Cloud.user || !Cloud.unfinished) { cloudCloseUnfinishedRestoreModal(); return; }
+  const uid = Cloud.user.id;
+  const game = Cloud.unfinished;
+  Cloud.unfinished = null;
+  if (el.unfinishedRestoreBtn) el.unfinishedRestoreBtn.disabled = true;
+  const ok = applyUnfinishedGame(game);
+  cloudCloseUnfinishedRestoreModal();
+  cloudClearLocalUnfinished(uid);
+  if (!ok) {
+    await cloudPurgeUnfinishedForUser(uid);
+    showToast(BI('未完成对局存档无法恢复，已开始新对局', 'Saved game could not be restored; starting fresh.'), 'warn', 3200);
+    return;
+  }
+  safeSet(cloudUnfinishedDiscardKey(uid), '1');
+  try {
+    await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 10000 });
+    if (!cloudReadLocalUnfinished(uid) && Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
+  } catch (err) { /* 保留待清理标记，下次登录或保存新草稿时处理 */ }
+}
+async function cloudDiscardUnfinishedSave() {
+  if (!Cloud.user) { cloudCloseUnfinishedRestoreModal(); return; }
+  const uid = Cloud.user.id;
+  Cloud.unfinished = null;
+  if (el.unfinishedDiscardBtn) el.unfinishedDiscardBtn.disabled = true;
+  cloudCloseUnfinishedRestoreModal();
+  await cloudPurgeUnfinishedForUser(uid);
+  showToast(BI('已放弃上次未完成的对局存档', 'Unfinished save discarded'), 'info', 2600);
+}
+function cloudOpenLeaveChoiceModal() {
+  if (!el || !el.unfinishedLeaveModal || Cloud.disabled) return;
+  if (CloudUnfinishedState.saveBusy) return;
+  if (!cloudShouldWarnUnfinished()) return;
+  const game = serializeUnfinishedGame();
+  if (!game) return;
+  if (el.unfinishedLeaveKicker) el.unfinishedLeaveKicker.textContent = T('未完成对局', 'UNFINISHED ROUND');
+  if (el.unfinishedLeaveTitle) el.unfinishedLeaveTitle.textContent = T('本局尚未结束', 'Unfinished Round');
+  if (el.unfinishedLeaveText) el.unfinishedLeaveText.textContent = T(
+    '是否保存本局进度？保存后下次打开网页并登录同一账号，可继续完成这局。',
+    'Save this round? If saved, sign in with the same account next time you open the page to continue.'
+  );
+  if (el.unfinishedLeaveSummary) el.unfinishedLeaveSummary.textContent = unfinishedSummary(game);
+  if (el.unfinishedLeaveNote) el.unfinishedLeaveNote.textContent = T(
+    '点击「保存并离开」后会保存到云端并关闭提示，之后可放心关闭网页；「不保存并离开」不会保留本局进度。',
+    '“Save & Leave” stores the round in the cloud and closes this prompt so you can close the page safely. “Don’t Save” keeps no progress.'
+  );
+  if (el.unfinishedSaveBtn) {
+    el.unfinishedSaveBtn.textContent = T('保存并离开', 'Save & Leave');
+    el.unfinishedSaveBtn.disabled = false;
+  }
+  if (el.unfinishedDiscardLeaveBtn) el.unfinishedDiscardLeaveBtn.textContent = T('不保存并离开', 'Don’t Save');
+  if (el.unfinishedContinueBtn) el.unfinishedContinueBtn.textContent = T('继续游戏', 'Keep Playing');
+  el.unfinishedLeaveModal.classList.remove('hidden');
+  syncBodyLock();
+  try { if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.focus({ preventScroll: true }); } catch (err) {}
+}
+function cloudCloseLeaveChoiceModal() {
+  if (!el || !el.unfinishedLeaveModal) return;
+  el.unfinishedLeaveModal.classList.add('hidden');
+  syncBodyLock();
+}
+async function cloudSaveAndLeave() {
+  if (CloudUnfinishedState.saveBusy) return;
+  if (!Cloud.user) { cloudCloseLeaveChoiceModal(); return; }
+  const uid = Cloud.user.id;
+  const game = serializeUnfinishedGame();
+  if (!game) { cloudCloseLeaveChoiceModal(); return; }
+  CloudUnfinishedState.saveBusy = true;
+  if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.disabled = true;
+  cloudWriteLocalUnfinished(uid, game);
+  Cloud.unfinished = game;
+  let saved = false;
+  try {
+    const data = await cloudApi('/api/unfinished', { method: 'POST', body: { game: game }, timeout: 12000 });
+    const normalized = data && data.unfinished ? validateUnfinishedGame(data.unfinished) : null;
+    if (normalized) {
+      Cloud.unfinished = normalized;
+      cloudClearLocalUnfinished(uid);
+      safeRemove(cloudUnfinishedDiscardKey(uid));
+      saved = true;
+    }
+  } catch (err) { saved = false; }
+  CloudUnfinishedState.saveBusy = false;
+  if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.disabled = false;
+  CloudUnfinishedState.savedUid = uid;
+  CloudUnfinishedState.savedDigest = cloudUnfinishedDigest(game);
+  CloudUnfinishedState.skipUid = '';
+  CloudUnfinishedState.skipDigest = '';
+  cloudCloseLeaveChoiceModal();
+  showToast(saved
+    ? BI('本局已保存到云端，可以关闭网页；下次登录后可继续', 'Round saved to the cloud. You can close the page and continue next time you sign in.')
+    : BI('网络异常，本局已暂存在本机；下次联网打开并登录后会补传并恢复', 'Network issue: saved on this device; it will upload and restore next time you open the page online.'),
+    saved ? 'success' : 'warn', 3600);
+}
+async function cloudDiscardAndLeave() {
+  if (CloudUnfinishedState.saveBusy) return;
+  if (!Cloud.user) { cloudCloseLeaveChoiceModal(); return; }
+  const uid = Cloud.user.id;
+  const digest = cloudCurrentUnfinishedDigest();
+  CloudUnfinishedState.skipUid = uid;
+  CloudUnfinishedState.skipDigest = digest;
+  CloudUnfinishedState.savedUid = '';
+  CloudUnfinishedState.savedDigest = '';
+  Cloud.unfinished = null;
+  cloudCloseLeaveChoiceModal();
+  cloudClearLocalUnfinished(uid);
+  safeSet(cloudUnfinishedDiscardKey(uid), '1');
+  try {
+    await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 8000 });
+    if (Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
+  } catch (err) { /* 下次登录重试清理 */ }
+  showToast(BI('已选择不保存本局，可以直接关闭网页', 'Chose not to save this round — you can close the page.'), 'info', 3000);
+}
+function cloudPersistUnfinishedForUnload() {
+  if (Cloud.disabled || !Cloud.user) return;
+  if (!cloudShouldWarnUnfinished()) return;
+  const uid = Cloud.user.id;
+  const game = serializeUnfinishedGame();
+  if (!game) return;
+  // 先同步写本地待上传，确保 keepalive 请求被系统中断时下次登录仍可补传
+  cloudWriteLocalUnfinished(uid, game);
+  Cloud.unfinished = game;
+  try {
+    cloudApi('/api/unfinished', { method: 'POST', body: { game: game }, timeout: 8000, keepalive: true })
+      .then(() => {
+        if (Cloud.user && Cloud.user.id === uid && safeGet(cloudUnfinishedKey(uid)) != null) {
+          cloudClearLocalUnfinished(uid);
+          safeRemove(cloudUnfinishedDiscardKey(uid));
+        }
+      })
+      .catch(() => {});
+  } catch (err) {}
+}
+function cloudHandleBeforeUnload(event) {
+  if (!cloudShouldWarnUnfinished()) return undefined;
+  CloudUnfinishedState.leavePromptAt = Date.now();
+  clearTimeout(CloudUnfinishedState.leaveTimer);
+  if (event) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+  CloudUnfinishedState.leaveTimer = setTimeout(() => {
+    CloudUnfinishedState.leaveTimer = 0;
+    if (CloudUnfinishedState.leavePromptAt) {
+      CloudUnfinishedState.leavePromptAt = 0;
+      cloudOpenLeaveChoiceModal();
+    }
+  }, 160);
+  return '';
+}
+function cloudHandlePageHide() {
+  if (Cloud.disabled || !Cloud.user) return;
+  if (!cloudShouldWarnUnfinished()) return;
+  cloudPersistUnfinishedForUnload();
+}
+function cloudCancelUnfinishedPrompts() {
+  clearTimeout(CloudUnfinishedState.leaveTimer);
+  clearTimeout(CloudUnfinishedState.restoreTimer);
+  CloudUnfinishedState.leaveTimer = 0;
+  CloudUnfinishedState.restoreTimer = 0;
+  CloudUnfinishedState.leavePromptAt = 0;
+  CloudUnfinishedState.saveBusy = false;
+  if (el) {
+    if (el.unfinishedRestoreModal) el.unfinishedRestoreModal.classList.add('hidden');
+    if (el.unfinishedLeaveModal) el.unfinishedLeaveModal.classList.add('hidden');
+    syncBodyLock();
+  }
+}
+function cloudBindUnfinishedFlow() {
+  if (Cloud.disabled || !el) return;
+  if (el.unfinishedRestoreBtn) el.unfinishedRestoreBtn.addEventListener('click', () => { AudioFX.click(); cloudAcceptUnfinishedRestore(); });
+  if (el.unfinishedDiscardBtn) el.unfinishedDiscardBtn.addEventListener('click', () => { AudioFX.click(); cloudDiscardUnfinishedSave(); });
+  if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.addEventListener('click', () => { AudioFX.click(); cloudSaveAndLeave(); });
+  if (el.unfinishedDiscardLeaveBtn) el.unfinishedDiscardLeaveBtn.addEventListener('click', () => { AudioFX.click(); cloudDiscardAndLeave(); });
+  if (el.unfinishedContinueBtn) el.unfinishedContinueBtn.addEventListener('click', () => { AudioFX.click(); cloudCloseLeaveChoiceModal(); });
+  window.addEventListener('beforeunload', cloudHandleBeforeUnload);
+  window.addEventListener('pagehide', cloudHandlePageHide);
+}
+
 function cloudApplySnapshot(snapshot, opts) {
   opts = opts || {};
   if (!snapshot) return;
@@ -4744,10 +5353,13 @@ async function cloudAdoptAuthenticated(state, opts) {
   Cloud.syncError = mergeFailed ? Cloud.syncError : '';
   cloudApplySnapshot(snapshot);
   renderCloudUI();
+  try { await cloudResolveUnfinishedForUser(snapshot, Cloud.user.id); }
+  catch (err) { Cloud.unfinished = null; }
   if (!mergeFailed) await cloudScheduleSync();
   else if (cloudReadPending(Cloud.user.id).length) cloudScheduleSync();
   if (fresh && !mergeFailed) showToast(BI('登录成功，战绩已同步云端', 'Signed in · records synced to the cloud'), 'success', 2600);
   else if (fresh && mergeFailed) showToast(BI('已登录，本地战绩将在恢复连接后自动同步', 'Signed in. Local records will sync automatically when the connection returns.'), 'warn', 2800);
+  if (Cloud.unfinished) cloudScheduleUnfinishedRestorePrompt(100);
 }
 async function cloudInit() {
   if (Cloud.initialized) return Cloud.initPromise || Promise.resolve();
@@ -4775,12 +5387,14 @@ async function cloudInit() {
         safeRemove(CLOUD_LS_LOGIN_PENDING);
         Cloud.user = null; Cloud.records = []; Cloud.bests = {};
         Cloud.totals = { games: 0, wins: 0, losses: 0, bestCount: 0 };
+        Cloud.unfinished = null;
         Cloud.syncState = 'local'; Cloud.syncError = '';
         renderCloudUI();
       }
     } catch (err) {
       Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local';
       Cloud.syncError = (err && (err.code || err.message)) || 'cloud_unavailable';
+      Cloud.unfinished = null;
       renderCloudUI();
     }
     if (el.accountModal && !el.accountModal.classList.contains('hidden') && !Cloud.user && Cloud.authMode === 'register') {
@@ -4836,6 +5450,9 @@ async function cloudManualSync() {
     const state = await cloudApi('/api/state');
     Cloud.syncState = 'synced'; Cloud.syncError = '';
     cloudApplySnapshot(state);
+    try { await cloudResolveUnfinishedForUser(state, Cloud.user.id); }
+    catch (err) { Cloud.unfinished = null; }
+    if (Cloud.unfinished) cloudScheduleUnfinishedRestorePrompt(80);
     showToast(BI('战绩已同步云端', 'Records synced to the cloud'), 'success', 2000);
   } catch (err) {
     Cloud.syncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'error';
@@ -5000,8 +5617,12 @@ async function cloudSubmitRegister(event) {
 async function cloudLogout() {
   try { await cloudApi('/api/auth/logout', { method: 'POST', body: {}, timeout: 10000 }); }
   catch (err) { /* 本地仍退出，避免卡在已登录界面 */ }
+  cloudCancelUnfinishedPrompts();
   Cloud.user = null; Cloud.records = []; Cloud.bests = {};
   Cloud.totals = { games: 0, wins: 0, losses: 0, bestCount: 0 };
+  Cloud.unfinished = null;
+  CloudUnfinishedState.savedUid = ''; CloudUnfinishedState.savedDigest = '';
+  CloudUnfinishedState.skipUid = ''; CloudUnfinishedState.skipDigest = '';
   Cloud.syncState = 'local'; Cloud.syncError = ''; Cloud.syncing = false; Cloud.syncPromise = null; Cloud.dirty = false;
   Cloud.authMode = 'login'; Cloud.authBusy = false; Cloud.authError = '';
   cloudResetTurnstile();
@@ -5279,6 +5900,7 @@ function cloudCloseAccountModal() {
   if (!el || !el.accountModal) return;
   el.accountModal.classList.add('hidden');
   syncBodyLock();
+  if (Cloud.user && Cloud.unfinished) cloudScheduleUnfinishedRestorePrompt(60);
 }
 function cloudOpenRecordsModal() {
   if (!el || !el.recordsModal) return;
@@ -5318,6 +5940,7 @@ function cloudBindUI() {
   });
   window.addEventListener('online', () => { if (Cloud.user) cloudScheduleSync(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.user && cloudReadPending(Cloud.user.id).length) cloudScheduleSync(); });
+  cloudBindUnfinishedFlow();
 }
 
 /* ============================================================
@@ -8008,6 +8631,11 @@ function bindEvents(){
   document.addEventListener('keydown', (e) => {
     if(Afterglow.isActive()){ Afterglow.handleKey(e); return; }
     if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(el.unfinishedRestoreModal && !el.unfinishedRestoreModal.classList.contains('hidden')) return;
+    if(el.unfinishedLeaveModal && !el.unfinishedLeaveModal.classList.contains('hidden')){
+      if(e.key === 'Escape') cloudCloseLeaveChoiceModal();
+      return;
+    }
     if(e.key === 'Escape' && el.soundPanel && !el.soundPanel.hidden){ setSoundPanel(false); return; }
     if(S.soundOn){
       const target = e.target;
@@ -8211,6 +8839,27 @@ function createSkillRegistry(options = {}) {
       const out = {};
       for (const skill of registrationOrder) out[skill.id] = skill.getViewState(ctx);
       return out;
+    },
+
+    /** 导出所有技能的持久状态快照（技能可选实现 exportState；未实现的技能自动跳过）。 */
+    exportStates(ctx) {
+      const out = {};
+      for (const skill of registrationOrder) {
+        const fn = skill.actions && skill.actions.exportState;
+        if (typeof fn === 'function') out[skill.id] = fn.call(skill, {}, ctx);
+      }
+      return out;
+    },
+
+    /** 从持久状态快照恢复各技能（技能可选实现 importState；瞬态瞄准/动画/定时器一律清理）。 */
+    importStates(states, ctx) {
+      if (!states || typeof states !== 'object' || Array.isArray(states)) return;
+      for (const skill of registrationOrder) {
+        const fn = skill.actions && skill.actions.importState;
+        if (typeof fn !== 'function') continue;
+        if (states[skill.id] == null) continue;
+        fn.call(skill, { state: states[skill.id] }, ctx);
+      }
     },
 
     /** 契约/注册信息快照，便于诊断与测试断言。 */
@@ -8506,6 +9155,25 @@ function createBoomSkill(ctx) {
         ctx.state.previewEls = [];
         ctx.state.previewCenter = null;
         state.armed = false;
+      },
+      exportState: () => ({
+        usedCount: state.usedCount,
+        chargeClicks: state.chargeClicks,
+        tier: state.tier,
+        tierUses: state.tierUses,
+        threshold: state.threshold
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        const threshold = int(s.threshold, 5, BOOM_MAX_THRESHOLD, 5);
+        state.usedCount = int(s.usedCount, 0, 1000000, 0);
+        state.tier = int(s.tier, 1, 3, 1);
+        state.tierUses = int(s.tierUses, 0, BOOM_UPGRADE_NEED, 0);
+        state.threshold = threshold;
+        state.chargeClicks = Math.min(int(s.chargeClicks, 0, threshold, 0), threshold);
+        state.armed = false;
+        ctx.state.previewCenter = null;
       }
     },
     hooks: {
@@ -8718,6 +9386,33 @@ function createSweepSkill(ctx) {
         state.previewEls = [];
         state.hoverIdx = null;
         state.armed = false;
+      },
+      exportState: () => ({
+        level: state.level,
+        charges: state.charges,
+        unlockedI: state.unlockedI,
+        unlockedII: state.unlockedII,
+        usedI: state.usedI,
+        usedII: state.usedII
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        if(state.previewEls && state.previewEls.length){
+          for(const i of state.previewEls){ const node = ctx.state.els[i]; if(node) node.classList.remove('sweep-preview','sweep-center'); }
+        }
+        state.previewEls = [];
+        state.armed = false;
+        state.hoverIdx = null;
+        state.unlockedI = !!s.unlockedI;
+        state.unlockedII = !!s.unlockedII;
+        let level = int(s.level, 0, 2, 0);
+        if(state.unlockedII) level = 2;
+        else if(state.unlockedI && level < 1) level = 1;
+        state.level = level;
+        state.charges = level > 0 ? int(s.charges, 0, 1, 0) : 0;
+        state.usedI = !!s.usedI;
+        state.usedII = !!s.usedII;
       }
     },
     hooks: {
@@ -8895,6 +9590,29 @@ function createGuessSkill(ctx) {
       threshold: () => threshold(),
       cached: () => analyzeCached(),
       clearTransient: () => {
+        state.active = false;
+        state.cacheKey = '';
+        state.cachedResult = null;
+      },
+      exportState: () => ({
+        usedCount: state.usedCount,
+        creditCount: state.creditCount,
+        counted: Array.from(state.counted)
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        state.usedCount = int(s.usedCount, 0, 1000000, 0);
+        state.creditCount = Math.min(int(s.creditCount, 0, 1000000, 0), 2 + state.usedCount);
+        const next = new Set();
+        if(Array.isArray(s.counted)){
+          for(const item of s.counted){
+            if(next.size >= 2500) break;
+            if(typeof item !== 'string' || item.length > 16 || !/^\d{1,6}-\d{1,6}$/.test(item)) continue;
+            next.add(item);
+          }
+        }
+        state.counted = next;
         state.active = false;
         state.cacheKey = '';
         state.cachedResult = null;
@@ -9088,7 +9806,24 @@ function createImmortalSkill(ctx) {
       advanceCharge: () => advanceCharge(),
       breakStreak: () => breakStreak(),
       detectRectangle: () => detectClosedRectangleOpening(),
-      grantByRect: (payload) => grantByRect(payload.rect)
+      grantByRect: (payload) => grantByRect(payload.rect),
+      exportState: () => ({
+        usedCount: state.usedCount,
+        chargeClicks: state.chargeClicks,
+        freeUse: state.freeUse,
+        maxUses: state.maxUses,
+        rectBonus: state.rectBonus
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        state.rectBonus = !!s.rectBonus;
+        state.maxUses = state.rectBonus ? 2 : 1;
+        state.usedCount = Math.min(int(s.usedCount, 0, 2, 0), state.maxUses);
+        state.freeUse = Math.min(int(s.freeUse, 0, 1, 0), Math.max(0, state.maxUses - state.usedCount));
+        state.chargeClicks = int(s.chargeClicks, 0, IMMORTAL_NEED, 0);
+        state.armed = false;
+      }
     },
     hooks: {
       onSafeReveal: () => { advanceCharge(); },
@@ -9194,7 +9929,30 @@ function createReviveSkill(ctx) {
       isActive: () => !!state.active,
       registerFlag: (payload) => creditCorrectFlag(payload.idx),
       tryPassiveRevive: (payload) => triggerPassiveRevive(payload.idx),
-      finish: () => completeRevive()
+      finish: () => completeRevive(),
+      exportState: () => ({
+        charges: state.charges,
+        flagProgress: state.flagProgress,
+        correctFlags: state.correctFlags,
+        credited: Array.from(state.credited)
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        if(state.timerId){ clearTimeout(state.timerId); state.timerId = 0; }
+        state.active = false;
+        state.charges = int(s.charges, 0, 100000, 0);
+        state.flagProgress = int(s.flagProgress, 0, REVIVE_FLAG_NEED - 1, 0);
+        // 以棋盘格上的 reviveCounted 标记为权威重建已计入集合，避免重复插旗再次充能。
+        const credited = new Set();
+        const cells = ctx.state.cells || [];
+        const total = ctx.state.totalCells || 0;
+        for(let i = 0; i < total; i++){
+          if(cells[i] && cells[i].reviveCounted) credited.add(i);
+        }
+        state.credited = credited;
+        state.correctFlags = credited.size;
+      }
     },
     hooks: {
       onMinesPlaced: (payload) => {
@@ -9522,6 +10280,24 @@ function createSkyEyeSkill(ctx) {
         state.hoverIdx = null;
         clearFlashDom();
         state.active = false;
+      },
+      exportState: () => ({
+        progress: state.charge >= 1 ? NEED : state.progress,
+        charge: state.charge >= 1 ? 1 : 0,
+        totalUses: state.totalUses
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        clearPreviewClasses();
+        clearFlashDom();
+        state.armed = false;
+        state.hoverIdx = null;
+        state.active = false;
+        const charge = int(s.charge, 0, 1, 0);
+        state.charge = charge;
+        state.progress = charge ? NEED : int(s.progress, 0, NEED - 1, 0);
+        state.totalUses = int(s.totalUses, 0, 1000000, 0);
       }
     },
     hooks: {
@@ -9596,6 +10372,12 @@ S.skyeye = SkillRegistry.getState('skyeye', SkillContext);
 /* <skills-module:end> */
 
 init();
+
+Cloud.canSaveUnfinishedGame = canSaveUnfinishedGame;
+Cloud.serializeUnfinishedGame = serializeUnfinishedGame;
+Cloud.validateUnfinishedGame = validateUnfinishedGame;
+Cloud.applyUnfinishedGame = applyUnfinishedGame;
+Cloud.unfinishedSummary = unfinishedSummary;
 
 // 便于调试 / 自动化测试的只读入口（不参与界面逻辑）
 window.NeonMines = Object.freeze({

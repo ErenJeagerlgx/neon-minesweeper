@@ -81,7 +81,30 @@ function createReviveSkill(ctx) {
       isActive: () => !!state.active,
       registerFlag: (payload) => creditCorrectFlag(payload.idx),
       tryPassiveRevive: (payload) => triggerPassiveRevive(payload.idx),
-      finish: () => completeRevive()
+      finish: () => completeRevive(),
+      exportState: () => ({
+        charges: state.charges,
+        flagProgress: state.flagProgress,
+        correctFlags: state.correctFlags,
+        credited: Array.from(state.credited)
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        if(state.timerId){ clearTimeout(state.timerId); state.timerId = 0; }
+        state.active = false;
+        state.charges = int(s.charges, 0, 100000, 0);
+        state.flagProgress = int(s.flagProgress, 0, REVIVE_FLAG_NEED - 1, 0);
+        // 以棋盘格上的 reviveCounted 标记为权威重建已计入集合，避免重复插旗再次充能。
+        const credited = new Set();
+        const cells = ctx.state.cells || [];
+        const total = ctx.state.totalCells || 0;
+        for(let i = 0; i < total; i++){
+          if(cells[i] && cells[i].reviveCounted) credited.add(i);
+        }
+        state.credited = credited;
+        state.correctFlags = credited.size;
+      }
     },
     hooks: {
       onMinesPlaced: (payload) => {

@@ -299,6 +299,24 @@ function createSkyEyeSkill(ctx) {
         state.hoverIdx = null;
         clearFlashDom();
         state.active = false;
+      },
+      exportState: () => ({
+        progress: state.charge >= 1 ? NEED : state.progress,
+        charge: state.charge >= 1 ? 1 : 0,
+        totalUses: state.totalUses
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        clearPreviewClasses();
+        clearFlashDom();
+        state.armed = false;
+        state.hoverIdx = null;
+        state.active = false;
+        const charge = int(s.charge, 0, 1, 0);
+        state.charge = charge;
+        state.progress = charge ? NEED : int(s.progress, 0, NEED - 1, 0);
+        state.totalUses = int(s.totalUses, 0, 1000000, 0);
       }
     },
     hooks: {

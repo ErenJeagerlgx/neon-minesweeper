@@ -159,6 +159,29 @@ function createGuessSkill(ctx) {
         state.active = false;
         state.cacheKey = '';
         state.cachedResult = null;
+      },
+      exportState: () => ({
+        usedCount: state.usedCount,
+        creditCount: state.creditCount,
+        counted: Array.from(state.counted)
+      }),
+      importState: (payload) => {
+        const s = (payload && payload.state && typeof payload.state === 'object') ? payload.state : {};
+        const int = (v, min, max, fallback) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : fallback; };
+        state.usedCount = int(s.usedCount, 0, 1000000, 0);
+        state.creditCount = Math.min(int(s.creditCount, 0, 1000000, 0), 2 + state.usedCount);
+        const next = new Set();
+        if(Array.isArray(s.counted)){
+          for(const item of s.counted){
+            if(next.size >= 2500) break;
+            if(typeof item !== 'string' || item.length > 16 || !/^\d{1,6}-\d{1,6}$/.test(item)) continue;
+            next.add(item);
+          }
+        }
+        state.counted = next;
+        state.active = false;
+        state.cacheKey = '';
+        state.cachedResult = null;
       }
     },
     hooks: {

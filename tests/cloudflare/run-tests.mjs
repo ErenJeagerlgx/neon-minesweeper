@@ -45,6 +45,7 @@ function d1Query(sql) {
 const RESET_SQL = `
 DELETE FROM scores;
 DELETE FROM bests;
+DELETE FROM unfinished_games;
 DELETE FROM sessions;
 DELETE FROM users;
 DELETE FROM rate_limits;

@@ -2,13 +2,14 @@
 // 独立账号 + D1 云端战绩 + Turnstile + 分级限流 + 异常监控与注册开关
 import {
   APP_NAME, SESSION_COOKIE, SESSION_TTL_MS, MAX_BODY_SINGLE, MAX_BODY_SYNC, MAX_BODY_MERGE,
+  MAX_BODY_UNFINISHED, MAX_UNFINISHED_JSON_CHARS,
   MAX_RECORDS_PER_SYNC, MAX_RECORDS_PER_MERGE, DEFAULTS, envInt, envNumber
 } from './config.js';
 import {
   AppError, nowMs, jsonResponse, errorResponse, allowedOrigins, getClientIp, hashIp, hashUserAgent,
   sha256Hex, constantTimeEqual, buildSessionCookie, clearSessionCookie, hourKey
 } from './util.js';
-import { readJsonBody, sanitizeRecord } from './validate.js';
+import { readJsonBody, sanitizeRecord, sanitizeUnfinishedGame } from './validate.js';
 import {
   hashPassword, verifyPassword, dummyPasswordCheck, createSession, getSessionUser,
   destroySessionByRequest, publicUser, buildSnapshot
@@ -69,6 +70,8 @@ function routeKeyFor(pathname, method) {
   if (pathname === '/api/scores' && method === 'POST') return 'scores_post';
   if (pathname === '/api/scores/sync') return 'scores_sync';
   if (pathname === '/api/scores/merge') return 'scores_merge';
+  if (pathname === '/api/unfinished' && method === 'POST') return 'unfinished_save';
+  if (pathname === '/api/unfinished/discard' && method === 'POST') return 'unfinished_discard';
   if (pathname === '/api/admin/metrics') return 'admin_metrics';
   if (pathname === '/api/admin/registration') return 'admin_registration';
   return 'unknown';
@@ -153,6 +156,12 @@ async function handleRequest(request, env, ctx) {
     } else if (url.pathname === '/api/scores/merge' && method === 'POST') {
       requireClientHeader(request);
       response = await handleScoresMerge(request, env, now, ipHash);
+    } else if (url.pathname === '/api/unfinished' && method === 'POST') {
+      requireClientHeader(request);
+      response = await handleUnfinishedSave(request, env, now, ipHash);
+    } else if (url.pathname === '/api/unfinished/discard' && method === 'POST') {
+      requireClientHeader(request);
+      response = await handleUnfinishedDiscard(request, env, now, ipHash);
     } else if (url.pathname === '/api/admin/metrics' && method === 'GET') {
       response = await handleAdminMetrics(request, env, now, ipHash, url);
     } else if (url.pathname === '/api/admin/registration' && method === 'POST') {
@@ -529,6 +538,40 @@ async function handleScoresMerge(request, env, now, ipHash) {
     duplicates: result.duplicates,
     bestsRefreshed: result.bestsRefreshed
   }, snapshot));
+}
+
+/* ---------- 未完成对局暂存（每个账号单槽） ---------- */
+async function handleUnfinishedSave(request, env, now, ipHash) {
+  const user = await requireUser(env, request, now);
+  await enforceUserRate(env, 'unfinished_save:user:', user.id, envInt(env, 'UNFINISHED_SAVE_PER_MIN', DEFAULTS.UNFINISHED_SAVE_PER_MIN), 60 * 1000, now, 'too_many_requests', 'unfinished');
+  const body = await readJsonBody(request, MAX_BODY_UNFINISHED);
+  const raw = (body.game && typeof body.game === 'object' && !Array.isArray(body.game)) ? body.game : body;
+  const game = sanitizeUnfinishedGame(raw, now);
+  if (!game) throw new AppError(400, 'invalid_unfinished_game');
+  const gameJson = JSON.stringify(game);
+  if (gameJson.length > MAX_UNFINISHED_JSON_CHARS) throw new AppError(413, 'payload_too_large');
+  await env.DB.prepare(`
+    INSERT INTO unfinished_games (user_id, game_json, mode, difficulty, size, elapsed_sec, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET
+      game_json = excluded.game_json,
+      mode = excluded.mode,
+      difficulty = excluded.difficulty,
+      size = excluded.size,
+      elapsed_sec = excluded.elapsed_sec,
+      updated_at = excluded.updated_at
+  `).bind(user.id, gameJson, game.mode, game.difficulty, game.size, game.elapsedSec, now).run();
+  await recordDbWrites(env, 1, 'unfinished_upsert');
+  return jsonResponse(200, { ok: true, unfinished: game });
+}
+
+async function handleUnfinishedDiscard(request, env, now, ipHash) {
+  const user = await requireUser(env, request, now);
+  await enforceUserRate(env, 'unfinished_discard:user:', user.id, envInt(env, 'UNFINISHED_DISCARD_PER_MIN', DEFAULTS.UNFINISHED_DISCARD_PER_MIN), 60 * 1000, now, 'too_many_requests', 'unfinished');
+  const result = await env.DB.prepare('DELETE FROM unfinished_games WHERE user_id = ?').bind(user.id).run();
+  const changes = Number(result && result.meta && result.meta.changes) || 0;
+  if (changes > 0) await recordDbWrites(env, changes, 'unfinished_delete');
+  return jsonResponse(200, { ok: true, discarded: changes > 0 });
 }
 
 /* ---------- 管理员接口 ---------- */

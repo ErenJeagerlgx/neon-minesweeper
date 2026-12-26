@@ -148,6 +148,27 @@ function createSkillRegistry(options = {}) {
       return out;
     },
 
+    /** 导出所有技能的持久状态快照（技能可选实现 exportState；未实现的技能自动跳过）。 */
+    exportStates(ctx) {
+      const out = {};
+      for (const skill of registrationOrder) {
+        const fn = skill.actions && skill.actions.exportState;
+        if (typeof fn === 'function') out[skill.id] = fn.call(skill, {}, ctx);
+      }
+      return out;
+    },
+
+    /** 从持久状态快照恢复各技能（技能可选实现 importState；瞬态瞄准/动画/定时器一律清理）。 */
+    importStates(states, ctx) {
+      if (!states || typeof states !== 'object' || Array.isArray(states)) return;
+      for (const skill of registrationOrder) {
+        const fn = skill.actions && skill.actions.importState;
+        if (typeof fn !== 'function') continue;
+        if (states[skill.id] == null) continue;
+        fn.call(skill, { state: states[skill.id] }, ctx);
+      }
+    },
+
     /** 契约/注册信息快照，便于诊断与测试断言。 */
     snapshotMeta() {
       return {

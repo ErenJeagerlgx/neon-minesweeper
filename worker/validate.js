@@ -8,6 +8,12 @@ import {
   MAX_FUTURE_SKEW_MS, MAX_SKILL_COUNTER, isValidGameConfig
 } from './config.js';
 
+export const UNFINISHED_SCHEMA_VERSION = 1;
+const UNFINISHED_STAT_FIELDS = [
+  'clicks', 'flags', 'boomUsed', 'boomMines', 'sweepUsed', 'sweepMines',
+  'guessUsed', 'guessMines', 'immortalUsed', 'immortalSaves', 'reviveUsed', 'reviveSaves'
+];
+
 export async function readJsonBody(request, maxBytes) {
   const contentType = (request.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('application/json')) {
@@ -110,6 +116,180 @@ export function parseBestKey(key) {
   const [mode, difficulty, size] = parts;
   if (!isValidGameConfig(mode, difficulty, size)) return null;
   return { mode, difficulty, size };
+}
+
+/* ---------- 未完成对局暂存校验 ---------- */
+function plainObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+function intIn(value, min, max, fallback) {
+  const n = strictInt(value, min, max);
+  return n == null ? fallback : n;
+}
+function boolIn(value, fallback) {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function sanitizeUnfinishedSkills(raw, mode, difficulty, size, totalCells) {
+  if (mode !== 'skill') return {};
+  if (raw == null) raw = {};
+  if (!plainObject(raw)) return null;
+  const boomR = plainObject(raw.boom) ? raw.boom : {};
+  const threshold = intIn(boomR.threshold, 5, 70, 5);
+  const boom = {
+    usedCount: intIn(boomR.usedCount, 0, MAX_SKILL_COUNTER, 0),
+    chargeClicks: Math.min(intIn(boomR.chargeClicks, 0, MAX_SKILL_COUNTER, 0), threshold),
+    tier: intIn(boomR.tier, 1, 3, 1),
+    tierUses: intIn(boomR.tierUses, 0, 3, 0),
+    threshold
+  };
+
+  const sweepR = plainObject(raw.sweep) ? raw.sweep : {};
+  const unlockedI = boolIn(sweepR.unlockedI, false);
+  const unlockedII = boolIn(sweepR.unlockedII, false);
+  let level = intIn(sweepR.level, 0, 2, 0);
+  if (unlockedII) level = 2;
+  else if (unlockedI && level < 1) level = 1;
+  const sweep = {
+    level,
+    charges: level > 0 ? intIn(sweepR.charges, 0, 1, 0) : 0,
+    unlockedI,
+    unlockedII,
+    usedI: boolIn(sweepR.usedI, false),
+    usedII: boolIn(sweepR.usedII, false)
+  };
+
+  const guessR = plainObject(raw.guess) ? raw.guess : {};
+  const guessUsed = intIn(guessR.usedCount, 0, MAX_SKILL_COUNTER, 0);
+  const counted = [];
+  const seenKeys = new Set();
+  if (Array.isArray(guessR.counted)) {
+    for (const item of guessR.counted) {
+      if (counted.length >= 2500) break;
+      if (typeof item !== 'string' || item.length > 16 || !/^\d{1,6}-\d{1,6}$/.test(item)) continue;
+      if (seenKeys.has(item)) continue;
+      seenKeys.add(item);
+      counted.push(item);
+    }
+  }
+  const guess = {
+    usedCount: guessUsed,
+    creditCount: Math.min(intIn(guessR.creditCount, 0, MAX_SKILL_COUNTER, 0), 2 + guessUsed),
+    counted
+  };
+
+  const immR = plainObject(raw.immortal) ? raw.immortal : {};
+  const rectBonus = boolIn(immR.rectBonus, false);
+  const maxUses = rectBonus ? 2 : 1;
+  const usedImm = Math.min(intIn(immR.usedCount, 0, 2, 0), maxUses);
+  const immortal = {
+    usedCount: usedImm,
+    chargeClicks: intIn(immR.chargeClicks, 0, 20, 0),
+    freeUse: Math.min(intIn(immR.freeUse, 0, 1, 0), Math.max(0, maxUses - usedImm)),
+    maxUses,
+    rectBonus
+  };
+
+  const reviveEligible = (difficulty === 'hard' || difficulty === 'hell') && (size === 'xl' || size === 'xxl');
+  let revive;
+  if (reviveEligible) {
+    const revR = plainObject(raw.revive) ? raw.revive : {};
+    const credited = [];
+    const seenIdx = new Set();
+    if (Array.isArray(revR.credited)) {
+      for (const idx of revR.credited) {
+        if (credited.length >= totalCells) break;
+        const v = strictInt(idx, 0, totalCells - 1);
+        if (v == null || seenIdx.has(v)) continue;
+        seenIdx.add(v);
+        credited.push(v);
+      }
+    }
+    revive = {
+      charges: intIn(revR.charges, 0, 100000, 0),
+      flagProgress: intIn(revR.flagProgress, 0, 49, 0),
+      correctFlags: credited.length,
+      credited
+    };
+  } else {
+    revive = { charges: 0, flagProgress: 0, correctFlags: 0, credited: [] };
+  }
+
+  const skyR = plainObject(raw.skyeye) ? raw.skyeye : {};
+  const skyCharge = intIn(skyR.charge, 0, 1, 0);
+  const skyeye = {
+    progress: skyCharge ? 3 : intIn(skyR.progress, 0, 2, 0),
+    charge: skyCharge,
+    totalUses: intIn(skyR.totalUses, 0, MAX_SKILL_COUNTER, 0)
+  };
+
+  return { boom, sweep, guess, immortal, revive, skyeye };
+}
+
+/**
+ * 校验并规范化“未完成对局”暂存数据；不合法返回 null。
+ * 服务端只接受白名单字段，不信任客户端上报的行列/雷数/棋盘编码。
+ */
+export function sanitizeUnfinishedGame(raw, now = Date.now()) {
+  if (!plainObject(raw)) return null;
+  if (raw.v !== UNFINISHED_SCHEMA_VERSION) return null;
+  const mode = String(raw.mode || '');
+  const difficulty = String(raw.difficulty || '');
+  const size = String(raw.size || '');
+  if (!isValidGameConfig(mode, difficulty, size)) return null;
+  const board = BOARD_CONFIGS[difficulty][size];
+  if (strictInt(raw.rows, 1, 200) !== board.rows) return null;
+  if (strictInt(raw.cols, 1, 200) !== board.cols) return null;
+  if (strictInt(raw.mines, 0, 20000) !== board.mines) return null;
+  const elapsedSec = strictInt(raw.elapsedSec, 0, MAX_ELAPSED_SEC);
+  if (elapsedSec == null) return null;
+
+  const totalCells = board.rows * board.cols;
+  if (typeof raw.board !== 'string' || raw.board.length !== totalCells * 2 || !/^[0-9a-fA-F]+$/.test(raw.board)) return null;
+  const boardHex = raw.board.toLowerCase();
+  let mineCount = 0;
+  let revealedSafe = 0;
+  for (let i = 0; i < totalCells; i++) {
+    const byte = parseInt(boardHex.slice(i * 2, i * 2 + 2), 16);
+    if (byte & 1) mineCount++;
+    else if (byte & 2) revealedSafe++;
+  }
+  const totalSafe = totalCells - board.mines;
+  if (mineCount !== board.mines) return null;
+  if (revealedSafe < 1 || revealedSafe >= totalSafe) return null;
+
+  if (raw.stats != null && !plainObject(raw.stats)) return null;
+  const statsRaw = plainObject(raw.stats) ? raw.stats : {};
+  const stats = {};
+  for (const field of UNFINISHED_STAT_FIELDS) {
+    stats[field] = intIn(statsRaw[field], 0, 1000000, 0);
+  }
+  if (stats.boomMines > board.mines || stats.sweepMines > board.mines || stats.guessMines > board.mines) return null;
+  const reviveEligible = (difficulty === 'hard' || difficulty === 'hell') && (size === 'xl' || size === 'xxl');
+  if (stats.reviveUsed > 0 && !reviveEligible) return null;
+
+  const skills = sanitizeUnfinishedSkills(raw.skills, mode, difficulty, size, totalCells);
+  if (skills === null) return null;
+
+  const zoomRaw = Number(raw.zoom);
+  const zoom = Number.isFinite(zoomRaw) ? Math.round(Math.min(3, Math.max(1, zoomRaw)) * 100) / 100 : 1;
+
+  return {
+    v: UNFINISHED_SCHEMA_VERSION,
+    savedAt: new Date(now).toISOString(),
+    mode,
+    difficulty,
+    size,
+    rows: board.rows,
+    cols: board.cols,
+    mines: board.mines,
+    elapsedSec,
+    board: boardHex,
+    flagMode: boolIn(raw.flagMode, false),
+    zoom,
+    stats,
+    skills
+  };
 }
 
 export { clampInt };

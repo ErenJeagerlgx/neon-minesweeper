@@ -7,6 +7,12 @@
 ## [Unreleased]
 
 ### Added
+- **未完成对局云端暂存与恢复**（开发分支 `feat/unfinished-game-save`，尚未合并发布）：
+  - 云端已登录用户在游戏已开始但未结束时关闭网页，会先出现浏览器原生离开确认；留在页面后弹出保存选择弹窗（保存并离开 / 不保存并离开 / 继续游戏），直接确认离开则在卸载前自动保存。下次打开网页并登录且尚未开局时，会弹出恢复提示并展示对局摘要，可继续上次对局或放弃存档。
+  - 保存内容涵盖棋盘格状态、难度 / 尺寸 / 模式、已用时、12 项统计、缩放 / 插旗模式及六个技能状态；恢复后继续计时与结算，支持技能模式与极端 XXL 棋盘。每账号单槽覆盖；离线时写入按用户隔离的本地待补传草稿，联网登录后自动补传；明确不保存的存档不会复活。
+  - 新增 `migrations/0002_unfinished_games.sql` 新建 `unfinished_games` 表（不修改既有表与用户数据）；新增仅接受 POST 的 `POST /api/unfinished` 与 `POST /api/unfinished/discard`，均带 CSRF / Origin / 登录校验、服务端白名单规范化与用户级限流；`GET /api/state` 与登录 / 注册快照仅新增可选 `unfinished` 字段，旧客户端忽略，向后兼容。
+  - 技能注册中心新增可选 `exportStates / importStates` 与六个技能的 `exportState / importState`；不改变技能规则、数值、文案、动画、音效、结算顺序，不新增 `window` 全局或 `NeonMines` 顶层键。
+  - 新增专项 API 测试 8 项与专项浏览器 E2E 6 项，并新增三张界面截图；`npm run check` 58/58、`node tests/run-all.mjs` 11/11 步通过、`npm run build:cn` 与 `npm run test:cn` 通过。详见 `docs/phase3/01-未完成对局云端暂存与恢复.md`。
 - 根目录工程规范文档：`ARCHITECTURE.md`、`DEVELOPMENT.md`、`API.md` 与 `.gitignore`（`.env`、`data/`、SQLite、依赖、日志、ZIP、验收 PNG 不入库）。
 - `docs/项目审计报告.md`（逐文件与逐子系统审计、耦合与风险清单、5 个架构问题回答）。
 - `docs/模块化架构与迁移路线图.md`（目标目录、依赖规则、Phase 0–8 每阶段七要素与回滚方案）。

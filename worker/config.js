@@ -7,6 +7,8 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_BODY_SINGLE = 8 * 1024;        // 单条战绩 / 登录 / 注册
 export const MAX_BODY_SYNC = 128 * 1024;        // 常规同步（最多 200 条）
 export const MAX_BODY_MERGE = 256 * 1024;       // 游客合并（最多 500 条）
+export const MAX_BODY_UNFINISHED = 48 * 1024;   // 未完成对局暂存（最大 XXL 棋盘 5000 格紧凑编码约 11KB）
+export const MAX_UNFINISHED_JSON_CHARS = 48 * 1024;
 export const MAX_RECORDS_PER_SYNC = 200;
 export const MAX_RECORDS_PER_MERGE = 500;
 export const MAX_ELAPSED_SEC = 7 * 24 * 60 * 60;
@@ -65,6 +67,8 @@ export const DEFAULTS = {
   MERGE_PER_HOUR: 10,
   MERGE_IP_PER_HOUR: 30,
   STATE_PER_MIN: 240,
+  UNFINISHED_SAVE_PER_MIN: 30,
+  UNFINISHED_DISCARD_PER_MIN: 120,
   ADMIN_PER_MIN: 60,
   AUTO_CLOSE_REG_SUCCESS_10M: 30,
   AUTO_CLOSE_REG_FAILURES_10M: 100,

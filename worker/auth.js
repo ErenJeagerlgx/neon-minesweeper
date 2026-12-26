@@ -135,6 +135,21 @@ function mapScoreRow(row) {
 
 export function bestKey(mode, difficulty, size) { return mode + ':' + difficulty + ':' + size; }
 
+async function loadUnfinishedGame(env, userId) {
+  try {
+    const row = await env.DB.prepare('SELECT game_json FROM unfinished_games WHERE user_id = ?').bind(userId).first();
+    if (!row || typeof row.game_json !== 'string') return null;
+    const parsed = JSON.parse(row.game_json);
+    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+  } catch (err) {
+    // 兼容尚未执行 0002 迁移的旧库：缺少表时按“无暂存对局”处理，不影响原有接口。
+    const message = String(err && err.message || err);
+    if (/no such table/i.test(message)) return null;
+    console.error('[unfinished_load]', message);
+    return null;
+  }
+}
+
 export async function buildSnapshot(env, user, limit = 100, now = Date.now()) {
   const regState = await getRegistrationState(env, now);
   const cloud = {
@@ -156,6 +171,7 @@ export async function buildSnapshot(env, user, limit = 100, now = Date.now()) {
       bests: {},
       records: [],
       totals: { games: 0, wins: 0, losses: 0, bestCount: 0 },
+      unfinished: null,
       cloud
     };
   }
@@ -170,6 +186,7 @@ export async function buildSnapshot(env, user, limit = 100, now = Date.now()) {
       FROM scores WHERE user_id = ?
     `).bind(user.id)
   ]);
+  const unfinished = await loadUnfinishedGame(env, user.id);
   const bestRows = (results[0] && results[0].results) || [];
   const scoreRows = (results[1] && results[1].results) || [];
   const totalRow = (results[2] && results[2].results && results[2].results[0]) || { games: 0, wins: 0, losses: 0 };
@@ -188,6 +205,7 @@ export async function buildSnapshot(env, user, limit = 100, now = Date.now()) {
       losses: Number(totalRow.losses || 0),
       bestCount: Object.keys(bests).length
     },
+    unfinished,
     cloud
   };
 }
