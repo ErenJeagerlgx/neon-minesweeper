@@ -7,6 +7,7 @@ import {
   randomToken, sha256Hex, constantTimeEqual, parseCookies
 } from './util.js';
 import { getRegistrationState } from './guards.js';
+import { decodeUnfinishedRow } from './unfinished-store.js';
 
 function toBase64(bytes) {
   let bin = '';
@@ -137,10 +138,12 @@ export function bestKey(mode, difficulty, size) { return mode + ':' + difficulty
 
 async function loadUnfinishedGame(env, userId) {
   try {
-    const row = await env.DB.prepare('SELECT game_json FROM unfinished_games WHERE user_id = ?').bind(userId).first();
+    const row = await env.DB.prepare(
+      'SELECT game_json, mode, difficulty, size, elapsed_sec, updated_at FROM unfinished_games WHERE user_id = ?'
+    ).bind(userId).first();
     if (!row || typeof row.game_json !== 'string') return null;
-    const parsed = JSON.parse(row.game_json);
-    return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : null;
+    // 紧凑落库体（f=2）按表列元数据还原完整快照；旧版完整 JSON 无 f 字段，原样返回以兼容存量数据。
+    return decodeUnfinishedRow(row);
   } catch (err) {
     // 兼容尚未执行 0002 迁移的旧库：缺少表时按“无暂存对局”处理，不影响原有接口。
     const message = String(err && err.message || err);

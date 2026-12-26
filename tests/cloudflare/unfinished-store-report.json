@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "ranAt": "2026-12-26T08:05:40.700Z",
+  "tests": [
+    {
+      "name": "01 普通模式 8×8：去重元数据后往返一致并明显缩小",
+      "ok": true,
+      "ms": 2.05
+    },
+    {
+      "name": "02 极端 XXL 技能真实上限（955 雷 credited + 2500 二选一记录）：往返一致，体积约减半",
+      "ok": true,
+      "ms": 10.85
+    },
+    {
+      "name": "03 服务端白名单理论极端：仍能无损往返且低于 48KB 存储上限",
+      "ok": true,
+      "ms": 12.16
+    },
+    {
+      "name": "04 旧版完整 JSON 原样兼容读取；损坏/截断的紧凑数据返回 null",
+      "ok": true,
+      "ms": 1.74
+    },
+    {
+      "name": "05 非规范 counted 键（前导零）回退旧格式，保持原有键字符串不被改写",
+      "ok": true,
+      "ms": 0.8
+    },
+    {
+      "name": "06 极端 XXL 编解码耗时（记录用于性能检查）",
+      "ok": true,
+      "ms": 64.22
+    }
+  ],
+  "metrics": [
+    {
+      "scene": "普通 easy S（8×8）",
+      "legacyChars": 494,
+      "compactChars": 130
+    },
+    {
+      "scene": "技能 hell XXL（credited 955 / counted 2500）",
+      "legacyChars": 45421,
+      "compactChars": 22715
+    },
+    {
+      "scene": "技能 hell XXL（credited 5000 / counted 2500 六位数）",
+      "legacyChars": 74750,
+      "compactChars": 40030
+    },
+    {
+      "scene": "编解码平均耗时（极端 XXL）",
+      "avgMs": 3.07
+    }
+  ]
+}

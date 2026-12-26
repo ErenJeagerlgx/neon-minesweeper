@@ -74,6 +74,8 @@ process.on('SIGINT', () => { cleanup(false); process.exit(130); });
 try {
   // 1) 静态检查（含 AudioFX 模块源同步、全局污染、关键标记）
   if (!runStep('静态检查 npm run check', ['scripts/check-syntax.mjs'], { timeout: 120000 })) throw new Error('静态检查失败');
+  // 1.5) 未完成对局紧凑存储编解码单元测试（纯 Node，无需 Worker）
+  if (!runStep('未完成对局紧凑存储单元测试 6 项', ['tests/cloudflare/unfinished-store.test.mjs'], { timeout: 60000 })) throw new Error('未完成对局紧凑存储单元测试失败');
   // 2) 构建
   if (!runStep('构建静态站点 dist/', ['scripts/build-site.mjs'], { timeout: 60000 })) throw new Error('构建失败');
   // 3) 第一阶段前端对照回归 + 与基线对比

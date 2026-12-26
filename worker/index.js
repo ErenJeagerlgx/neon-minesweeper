@@ -10,6 +10,7 @@ import {
   sha256Hex, constantTimeEqual, buildSessionCookie, clearSessionCookie, hourKey
 } from './util.js';
 import { readJsonBody, sanitizeRecord, sanitizeUnfinishedGame } from './validate.js';
+import { encodeUnfinishedStorage } from './unfinished-store.js';
 import {
   hashPassword, verifyPassword, dummyPasswordCheck, createSession, getSessionUser,
   destroySessionByRequest, publicUser, buildSnapshot
@@ -548,7 +549,8 @@ async function handleUnfinishedSave(request, env, now, ipHash) {
   const raw = (body.game && typeof body.game === 'object' && !Array.isArray(body.game)) ? body.game : body;
   const game = sanitizeUnfinishedGame(raw, now);
   if (!game) throw new AppError(400, 'invalid_unfinished_game');
-  const gameJson = JSON.stringify(game);
+  const compactJson = encodeUnfinishedStorage(game);
+  const gameJson = compactJson != null ? compactJson : JSON.stringify(game);
   if (gameJson.length > MAX_UNFINISHED_JSON_CHARS) throw new AppError(413, 'payload_too_large');
   await env.DB.prepare(`
     INSERT INTO unfinished_games (user_id, game_json, mode, difficulty, size, elapsed_sec, updated_at)

@@ -9,7 +9,7 @@ import {
 } from './config.js';
 
 export const UNFINISHED_SCHEMA_VERSION = 1;
-const UNFINISHED_STAT_FIELDS = [
+export const UNFINISHED_STAT_FIELDS = [
   'clicks', 'flags', 'boomUsed', 'boomMines', 'sweepUsed', 'sweepMines',
   'guessUsed', 'guessMines', 'immortalUsed', 'immortalSaves', 'reviveUsed', 'reviveSaves'
 ];
