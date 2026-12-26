@@ -387,7 +387,8 @@ async function main() {
     assert.match(preRestore.summary, /28×28|28×28/);
     assert.match(preRestore.summary, /137/);
     assert.equal(preRestore.continueText, '继续上次对局');
-    assert.equal(preRestore.discardText, '放弃存档');
+    assert.equal(preRestore.discardText, '重新开始');
+    await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(shotDir, 'unfinished-02-restore-modal.png') });
 
     await page.click('#unfinishedRestoreBtn');
@@ -429,10 +430,11 @@ async function main() {
     const elapsedAfter = await page.evaluate(() => Math.floor((Date.now() - window.NeonMines.state.clockStart) / 1000));
     assert.ok(elapsedAfter >= elapsedBefore + 1, `timer should continue: ${elapsedBefore} -> ${elapsedAfter}`);
 
-    // 恢复后服务端暂存应被清除
-    await waitServerUnfinishedCleared(context, 8000);
-    const cloudAfterRestore = await page.evaluate(() => ({ unfinished: window.NeonMines.cloud.unfinished, pending: localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + window.NeonMines.cloud.user.id) }));
-    assert.equal(cloudAfterRestore.unfinished, null);
+    // 恢复后保留云端单槽存档（不立即清空），后续自动保存/手动保存继续覆盖同一槽位
+    const keptAfterRestore = await waitServerUnfinished(context, (u) => u && u.board === saved.board, 5000);
+    assert.equal(keptAfterRestore.board, saved.board);
+    const cloudAfterRestore = await page.evaluate((u) => ({ unfinished: !!window.NeonMines.cloud.unfinished, pending: localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u) }), uid);
+    assert.equal(cloudAfterRestore.unfinished, true);
     assert.equal(cloudAfterRestore.pending, null);
 
     // 继续把本局安全格全部翻开并胜利结算，验证恢复的棋盘/技能可正常完成、战绩上传、剩余雷数为 0
@@ -458,6 +460,8 @@ async function main() {
     assert.equal(settled.resultVisible, true);
     assert.equal(settled.mineCount, '000', 'remaining mines HUD must be 000 after settlement');
     assert.equal(settled.mineNegative, false);
+    assert.equal(settled.cloudUnfinished, null, 'settled round must clear in-memory unfinished save');
+    await waitServerUnfinishedCleared(context, 8000);
     await page.waitForFunction(() => window.NeonMines.cloud.syncState === 'synced' && Number(window.NeonMines.cloud.totals.games) >= 1 && !window.NeonMines.cloud.syncing, null, { timeout: 20000 });
     const afterSync = await page.evaluate(() => ({ games: Number(window.NeonMines.cloud.totals.games), records: window.NeonMines.cloud.records.length, pending: JSON.parse(localStorage.getItem('neon-minesweeper-pending-v1:user:' + window.NeonMines.cloud.user.id) || '[]').length }));
     assert.ok(afterSync.games >= 1 && afterSync.records >= 1);
@@ -497,7 +501,7 @@ async function main() {
     assertNoConsoleErrors(consoleErrors, '03');
   });
 
-  await run('04 pagehide 默认自动保存（直接关闭兜底）→ 全新浏览器上下文英文界面登录提示并放弃存档', async () => {
+  await run('04 pagehide 默认自动保存（直接关闭兜底）→ 全新浏览器上下文英文界面登录，选择「重新开始」清空云端存档并为新对局让出单槽', async () => {
     await startNormalEasy(page);
     await page.evaluate(() => {
       const nm = window.NeonMines, S = nm.state;
@@ -541,8 +545,9 @@ async function main() {
     assert.match(en.summary, /Normal Mode/);
     assert.match(en.summary, /Board 8×8/);
     assert.equal(en.cont, 'Continue Game');
-    assert.equal(en.discard, 'Discard Save');
+    assert.equal(en.discard, 'Start New Game');
     assert.match(en.note, /Continuing restores the board/);
+    assert.match(en.note, /clears the cloud save/);
     assert.deepEqual(en.localPending, [], 'fresh context should not have local pending keys');
     await p2.click('#unfinishedDiscardBtn');
     await p2.waitForSelector('#unfinishedRestoreModal', { state: 'hidden', timeout: 5000 });
@@ -550,14 +555,35 @@ async function main() {
     const afterDiscard = await p2.evaluate(() => ({ cloudUnfinished: window.NeonMines.cloud.unfinished, status: window.NeonMines.state.status }));
     assert.equal(afterDiscard.cloudUnfinished, null);
     assert.equal(afterDiscard.status, 'ready');
+
+    // 选择重新开始后旧槽位已清空；新开一局并切到后台，立即写入新的单槽存档
+    await startNormalEasy(p2);
+    const newExpected = await p2.evaluate(() => window.NeonMines.cloud.serializeUnfinishedGame());
+    await p2.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+    });
+    const newSaved = await waitServerUnfinished(ctx2, (u) => u && u.mode === 'normal' && u.size === 's' && u.board === newExpected.board, 8000);
+    assert.equal(newSaved.board, newExpected.board);
+    assert.equal(newSaved.mode, 'normal');
+    assert.equal(newSaved.difficulty, 'easy');
+    // 清理：刷新弹出恢复提示，选择重新开始清空新槽位
+    await p2.reload({ waitUntil: 'domcontentloaded' });
+    await waitCloudReady(p2);
+    await p2.waitForFunction(() => window.NeonMines.cloud.user && window.NeonMines.cloud.user.id, null, { timeout: 20000 });
+    await p2.waitForSelector('#unfinishedRestoreModal:not(.hidden)', { timeout: 15000 });
+    await p2.click('#unfinishedDiscardBtn');
+    await p2.waitForSelector('#unfinishedRestoreModal', { state: 'hidden', timeout: 5000 });
+    await waitServerUnfinishedCleared(ctx2, 8000);
+    await p2.waitForFunction(() => localStorage.getItem('neon-minesweeper-unfinished-discard-v1:user:' + window.NeonMines.cloud.user.id) === null, null, { timeout: 8000 });
     assertNoConsoleErrors(errs2, 'cross-browser EN');
     await ctx2.close();
     assertNoConsoleErrors(consoleErrors, '04');
   });
 
   await run('05 离线保存兜底：云端失败写本地待上传 → 恢复联网刷新自动补传并恢复', async () => {
-    // 清理主页面内存中的自动保存草稿并新开一局
-    await page.evaluate(() => { window.NeonMines.cloud.unfinished = null; });
+    // 直接新开一局：startNewGame 会清空上一局遗留的云端单槽
     await startNormalEasy(page);
     await page.evaluate(() => {
       const nm = window.NeonMines, S = nm.state;
@@ -566,7 +592,7 @@ async function main() {
     });
     const expected = await page.evaluate(() => window.NeonMines.cloud.serializeUnfinishedGame());
     const uid = await page.evaluate(() => window.NeonMines.cloud.user.id);
-    await waitServerUnfinishedCleared(context, 4000).catch(() => {});
+    await waitServerUnfinishedCleared(context, 6000);
 
     await context.setOffline(true);
     assert.equal(await syntheticBeforeUnload(page), true);
@@ -600,13 +626,15 @@ async function main() {
     assert.equal(restored.mode, 'normal');
     assert.ok(restored.elapsedSec >= expected.elapsedSec && restored.elapsedSec <= expected.elapsedSec + 8, `${expected.elapsedSec} -> ${restored.elapsedSec}`);
     await page.waitForFunction((u) => localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u) === null, uid, { timeout: 8000 });
-    await waitServerUnfinishedCleared(context, 8000);
+    // 恢复后仍保留云端单槽存档，直到重新开始或结算
+    const keptAfterOfflineRestore = await waitServerUnfinished(context, (u) => u && u.board === expected.board, 5000);
+    assert.equal(keptAfterOfflineRestore.board, expected.board);
     await page.evaluate(() => {
       const nm = window.NeonMines, S = nm.state;
       S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
       nm.startNewGame('cleanup');
-      nm.cloud.unfinished = null;
     });
+    await waitServerUnfinishedCleared(context, 8000);
     assertNoConsoleErrors(consoleErrors, '05');
   });
 
@@ -642,10 +670,108 @@ async function main() {
       const nm = window.NeonMines, S = nm.state;
       S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
       nm.startNewGame('cleanup');
-      nm.cloud.unfinished = null;
     });
+    await waitServerUnfinishedCleared(context, 6000);
+    await page.waitForFunction((u) => localStorage.getItem('neon-minesweeper-unfinished-discard-v1:user:' + u) === null, uid, { timeout: 8000 }).catch(() => {});
     assert.equal(await syntheticBeforeUnload(page), false, 'ready after cleanup must not warn');
     assertNoConsoleErrors(consoleErrors, '06');
+  });
+
+  await run('07 对局中每 10 秒自动保存、切后台立即保存且不弹窗；手动保存覆盖同一单槽', async () => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await startNormalEasy(page);
+    const firstExpected = await page.evaluate(() => window.NeonMines.cloud.serializeUnfinishedGame());
+    // 等待定时自动保存（最多 12.5 秒）
+    const firstSaved = await waitServerUnfinished(context, (u) => u && u.mode === 'normal' && u.size === 's' && u.board === firstExpected.board, 13000);
+    assert.equal(firstSaved.board, firstExpected.board);
+    const uiAfterAuto = await page.evaluate(() => ({
+      status: window.NeonMines.state.status,
+      timerRunning: !!window.NeonMines.state.timerId,
+      leaveHidden: document.querySelector('#unfinishedLeaveModal').classList.contains('hidden'),
+      restoreHidden: document.querySelector('#unfinishedRestoreModal').classList.contains('hidden'),
+      cloudUnfinished: !!window.NeonMines.cloud.unfinished
+    }));
+    assert.equal(uiAfterAuto.status, 'playing', 'auto-save must not interrupt the round');
+    assert.equal(uiAfterAuto.timerRunning, true, 'timer continues during auto-save');
+    assert.equal(uiAfterAuto.leaveHidden, true, 'auto-save must not open leave modal');
+    assert.equal(uiAfterAuto.restoreHidden, true, 'auto-save must not open restore modal');
+    assert.equal(uiAfterAuto.cloudUnfinished, true);
+
+    // 自动保存后关闭确认仍保留，用户仍能选择保存 / 不保存
+    assert.equal(await syntheticBeforeUnload(page), true, 'auto-save must not suppress close-save choice');
+    await page.waitForSelector('#unfinishedLeaveModal:not(.hidden)', { timeout: 5000 });
+    await page.click('#unfinishedContinueBtn');
+    await page.waitForSelector('#unfinishedLeaveModal', { state: 'hidden', timeout: 5000 });
+
+    // 第二次定时自动保存：覆盖同一个云端单槽（用时更新）
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 23000;
+      nm.syncAll();
+    });
+    const secondSaved = await waitServerUnfinished(context, (u) => u && u.mode === 'normal' && u.board === firstExpected.board && u.elapsedSec >= 23 && u.elapsedSec <= 42, 13000);
+    assert.ok(secondSaved.elapsedSec >= 23, 'second 10s auto-save should overwrite elapsed: ' + secondSaved.elapsedSec);
+    assert.equal(await page.locator('#unfinishedLeaveModal').evaluate((n) => n.classList.contains('hidden')), true);
+    assert.equal(await page.locator('#unfinishedRestoreModal').evaluate((n) => n.classList.contains('hidden')), true);
+
+    // 切到后台 visibilitychange 立即保存最新进度
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 47000;
+      nm.syncAll();
+    });
+    const hiddenAt = Date.now();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+    });
+    const hiddenSaved = await waitServerUnfinished(context, (u) => u && u.mode === 'normal' && u.board === firstExpected.board && u.elapsedSec >= 47 && u.elapsedSec <= 65, 5000);
+    assert.ok(hiddenSaved.elapsedSec >= 47, 'visibilitychange hidden should save immediately: ' + hiddenSaved.elapsedSec);
+    assert.ok(Date.now() - hiddenAt < 5000);
+    assert.equal(await page.evaluate(() => window.NeonMines.state.status), 'playing');
+    assert.equal(await page.locator('#unfinishedLeaveModal').evaluate((n) => n.classList.contains('hidden')), true);
+    assert.equal(await page.locator('#unfinishedRestoreModal').evaluate((n) => n.classList.contains('hidden')), true);
+
+    // 手动保存覆盖自动保存的同一槽位
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 61000;
+      nm.syncAll();
+    });
+    const manualExpected = await page.evaluate(() => window.NeonMines.cloud.serializeUnfinishedGame());
+    assert.equal(await syntheticBeforeUnload(page), true);
+    await page.waitForSelector('#unfinishedLeaveModal:not(.hidden)', { timeout: 5000 });
+    await page.click('#unfinishedSaveBtn');
+    await page.waitForSelector('#unfinishedLeaveModal', { state: 'hidden', timeout: 8000 });
+    const manualSaved = await waitServerUnfinished(context, (u) => u && u.board === manualExpected.board && u.elapsedSec >= 61, 8000);
+    assert.equal(manualSaved.board, manualExpected.board);
+    assert.ok(manualSaved.elapsedSec >= 61);
+    const serverState = await apiStateWithCookie(await sessionCookie(context));
+    assert.equal(Array.isArray(serverState.data.unfinished), false, 'server must expose exactly one unfinished slot');
+    assert.equal(serverState.data.unfinished.board, manualExpected.board);
+
+    // 清理：对局有新动作后「不保存并离开」清空单槽，重新开始后不残留
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      const idx = S.cells.findIndex((c) => !c.revealed && !c.mine);
+      if (idx >= 0) nm.handleLeftClick(idx);
+    });
+    await page.waitForFunction(() => window.NeonMines.state.status === 'playing', null, { timeout: 5000 });
+    assert.equal(await syntheticBeforeUnload(page), true);
+    await page.waitForSelector('#unfinishedLeaveModal:not(.hidden)', { timeout: 5000 });
+    await page.click('#unfinishedDiscardLeaveBtn');
+    await page.waitForSelector('#unfinishedLeaveModal', { state: 'hidden', timeout: 5000 });
+    const uid = await page.evaluate(() => window.NeonMines.cloud.user.id);
+    await page.waitForFunction((u) => localStorage.getItem('neon-minesweeper-unfinished-discard-v1:user:' + u) === null, uid, { timeout: 8000 });
+    await waitServerUnfinishedCleared(context, 8000);
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
+      nm.startNewGame('cleanup');
+    });
+    await waitServerUnfinishedCleared(context, 6000);
+    assertNoConsoleErrors(consoleErrors, '07');
   });
 
   await context.close();

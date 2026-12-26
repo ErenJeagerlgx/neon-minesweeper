@@ -106,7 +106,7 @@ try {
     if (!runStep('本地 Worker API/安全测试 15 项（会重置本地 D1）', ['tests/cloudflare/run-tests.mjs'], { timeout: 300000 })) throw new Error('本地 API/安全测试失败');
     if (!runStep('本地浏览器 E2E 10 项（Edge headless + mock Turnstile）', ['tests/cloudflare/run-e2e.mjs'], { timeout: 300000 })) throw new Error('本地 E2E 失败');
     if (!runStep('未完成对局云暂存 API/安全专项 8 项', ['tests/cloudflare/run-unfinished-api.mjs'], { timeout: 300000 })) throw new Error('未完成对局 API 专项失败');
-    if (!runStep('未完成对局保存/恢复浏览器 E2E 6 项', ['tests/cloudflare/run-unfinished-e2e.mjs'], { timeout: 300000 })) throw new Error('未完成对局 E2E 失败');
+    if (!runStep('未完成对局保存/恢复与自动保存浏览器 E2E 7 项', ['tests/cloudflare/run-unfinished-e2e.mjs'], { timeout: 300000 })) throw new Error('未完成对局 E2E 失败');
     cleanup(argv.includes('--keep-logs'));
     procs.length = 0;
   }

@@ -2059,7 +2059,7 @@ kbd{
     <p class="unfinished-note" id="unfinishedRestoreNote"></p>
     <div class="unfinished-actions">
       <button class="primary-btn" id="unfinishedRestoreBtn" type="button">继续上次对局</button>
-      <button class="ghost-btn danger" id="unfinishedDiscardBtn" type="button">放弃存档</button>
+      <button class="ghost-btn danger" id="unfinishedDiscardBtn" type="button">重新开始</button>
     </div>
   </div>
 </div>
@@ -4931,6 +4931,7 @@ function recordFinishedGame(result) {
     cloudWritePending(Cloud.user.id, list);
     renderCloudUI();
     cloudScheduleSync();
+    cloudHandleRoundEnded();
   } else {
     const hist = cloudReadGuestHistory();
     hist.unshift(rec);
@@ -4961,7 +4962,8 @@ function cloudMergeRecords(primary, secondary) {
   });
 }
 
-/* ---------- 未完成对局：云暂存 / 本地兜底 / 关闭前选择 / 恢复提示 ---------- */
+/* ---------- 未完成对局：单槽云端暂存 / 每 10 秒自动保存 / 关闭前选择 / 恢复提示 ---------- */
+const CLOUD_UNFINISHED_AUTOSAVE_MS = 10000;
 const CloudUnfinishedState = {
   leaveTimer: 0,
   restoreTimer: 0,
@@ -4970,7 +4972,13 @@ const CloudUnfinishedState = {
   savedUid: '',
   savedDigest: '',
   skipUid: '',
-  skipDigest: ''
+  skipDigest: '',
+  autoTimer: 0,
+  slotQueue: Promise.resolve(),
+  slotPending: 0,
+  discardSeq: 0,
+  lastAutoSaveAt: 0,
+  lastAutoSaveSource: ''
 };
 function cloudUnfinishedKey(uid) { return CLOUD_LS_UNFINISHED_PREFIX + uid; }
 function cloudUnfinishedDiscardKey(uid) { return CLOUD_LS_UNFINISHED_DISCARD_PREFIX + uid; }
@@ -5018,6 +5026,87 @@ function cloudShouldWarnUnfinished() {
   if (Cloud.disabled || !Cloud.user) return false;
   if (!canSaveUnfinishedGame()) return false;
   return !cloudUnfinishedLeaveHandled();
+}
+function cloudEnqueueUnfinishedWrite(task) {
+  CloudUnfinishedState.slotPending++;
+  const prev = CloudUnfinishedState.slotQueue || Promise.resolve();
+  const run = prev.catch(() => {}).then(() => task());
+  const settled = run.finally(() => {
+    CloudUnfinishedState.slotPending = Math.max(0, CloudUnfinishedState.slotPending - 1);
+  });
+  CloudUnfinishedState.slotQueue = settled.catch(() => {});
+  return settled;
+}
+function cloudAutoSaveUnfinished(source) {
+  if (Cloud.disabled || !Cloud.user) return Promise.resolve(false);
+  if (CloudUnfinishedState.saveBusy) return Promise.resolve(false);
+  if (!canSaveUnfinishedGame()) return Promise.resolve(false);
+  const uid = Cloud.user.id;
+  const seq = CloudUnfinishedState.discardSeq;
+  return cloudEnqueueUnfinishedWrite(async () => {
+    if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid) return false;
+    if (CloudUnfinishedState.discardSeq !== seq) return false;
+    if (!canSaveUnfinishedGame()) return false;
+    const game = serializeUnfinishedGame();
+    if (!game) return false;
+    try {
+      const data = await cloudApi('/api/unfinished', { method: 'POST', body: { game: game }, timeout: 8000 });
+      const normalized = data && data.unfinished ? validateUnfinishedGame(data.unfinished) : null;
+      if (!normalized) return false;
+      if (!Cloud.user || Cloud.user.id !== uid || CloudUnfinishedState.discardSeq !== seq) return false;
+      Cloud.unfinished = normalized;
+      cloudClearLocalUnfinished(uid);
+      safeRemove(cloudUnfinishedDiscardKey(uid));
+      CloudUnfinishedState.lastAutoSaveAt = Date.now();
+      CloudUnfinishedState.lastAutoSaveSource = source || 'interval';
+      return true;
+    } catch (err) { return false; }
+  }).catch(() => false);
+}
+function cloudStartUnfinishedAutoSaveTimer() {
+  if (CloudUnfinishedState.autoTimer) return;
+  CloudUnfinishedState.autoTimer = setInterval(() => {
+    cloudAutoSaveUnfinished('interval');
+  }, CLOUD_UNFINISHED_AUTOSAVE_MS);
+}
+function cloudHandleNewGameStart(reason) {
+  if (reason === 'restore') return;
+  if (Cloud.disabled || !Cloud.user) return;
+  const uid = Cloud.user.id;
+  // 重新开始 / 换配置 / 再来一局：先清空旧云端存档，为这一局后续自动保存让出单槽
+  Cloud.unfinished = null;
+  CloudUnfinishedState.savedUid = ''; CloudUnfinishedState.savedDigest = '';
+  CloudUnfinishedState.skipUid = ''; CloudUnfinishedState.skipDigest = '';
+  cloudClearLocalUnfinished(uid);
+  const seq = ++CloudUnfinishedState.discardSeq;
+  safeSet(cloudUnfinishedDiscardKey(uid), '1');
+  cloudEnqueueUnfinishedWrite(async () => {
+    if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid) return false;
+    try {
+      await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 8000 });
+      if (CloudUnfinishedState.discardSeq === seq && !cloudReadLocalUnfinished(uid) && Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
+      return true;
+    } catch (err) { return false; }
+  }).catch(() => false);
+}
+function cloudHandleRoundEnded() {
+  if (Cloud.disabled || !Cloud.user) return;
+  const uid = Cloud.user.id;
+  // 已结算的对局不再是可以恢复的“未完成对局”，立即清空单槽
+  Cloud.unfinished = null;
+  CloudUnfinishedState.savedUid = ''; CloudUnfinishedState.savedDigest = '';
+  CloudUnfinishedState.skipUid = ''; CloudUnfinishedState.skipDigest = '';
+  cloudClearLocalUnfinished(uid);
+  const seq = ++CloudUnfinishedState.discardSeq;
+  safeSet(cloudUnfinishedDiscardKey(uid), '1');
+  cloudEnqueueUnfinishedWrite(async () => {
+    if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid) return false;
+    try {
+      await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 10000 });
+      if (CloudUnfinishedState.discardSeq === seq && !cloudReadLocalUnfinished(uid) && Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
+      return true;
+    } catch (err) { return false; }
+  }).catch(() => false);
 }
 function cloudScheduleUnfinishedRestorePrompt(delay) {
   clearTimeout(CloudUnfinishedState.restoreTimer);
@@ -5073,20 +5162,20 @@ function cloudOpenUnfinishedRestoreModal(game) {
   if (el.unfinishedRestoreKicker) el.unfinishedRestoreKicker.textContent = T('云端暂存', 'CLOUD SAVE FOUND');
   if (el.unfinishedRestoreTitle) el.unfinishedRestoreTitle.textContent = T('发现未完成对局', 'Unfinished Game Found');
   if (el.unfinishedRestoreText) el.unfinishedRestoreText.textContent = T(
-    '检测到你上次关闭网页前保存了尚未结束的对局，可以继续上次的进度。',
-    'You saved an unfinished round before closing the page last time. Continue where you left off?'
+    '检测到有一局尚未结束的对局，可以继续上次的进度。',
+    'An unfinished round was saved to your account. Continue where you left off?'
   );
   if (el.unfinishedRestoreSummary) el.unfinishedRestoreSummary.textContent = unfinishedSummary(valid);
   if (el.unfinishedRestoreNote) el.unfinishedRestoreNote.textContent = T(
-    '继续后将恢复棋盘、已用时间与技能状态；选择放弃存档会删除这份暂存并开始新对局。',
-    'Continuing restores the board, elapsed time and skill states. Discarding removes this save and starts fresh.'
+    '继续后将恢复棋盘、已用时间与技能状态；选择「重新开始」会直接清空云端存档，为新的对局做准备。',
+    'Continuing restores the board, elapsed time and skill states. “Start New Game” clears the cloud save and prepares a fresh round.'
   );
   if (el.unfinishedRestoreBtn) {
     el.unfinishedRestoreBtn.textContent = T('继续上次对局', 'Continue Game');
     el.unfinishedRestoreBtn.disabled = false;
   }
   if (el.unfinishedDiscardBtn) {
-    el.unfinishedDiscardBtn.textContent = T('放弃存档', 'Discard Save');
+    el.unfinishedDiscardBtn.textContent = T('重新开始', 'Start New Game');
     el.unfinishedDiscardBtn.disabled = false;
   }
   el.unfinishedRestoreModal.classList.remove('hidden');
@@ -5101,12 +5190,17 @@ function cloudCloseUnfinishedRestoreModal() {
 async function cloudPurgeUnfinishedForUser(uid, opts) {
   if (!uid) return false;
   cloudClearLocalUnfinished(uid);
+  const seq = ++CloudUnfinishedState.discardSeq;
   safeSet(cloudUnfinishedDiscardKey(uid), '1');
   try {
-    await cloudApi('/api/unfinished/discard', {
-      method: 'POST', body: {}, timeout: 10000, keepalive: !!(opts && opts.keepalive)
+    await cloudEnqueueUnfinishedWrite(async () => {
+      if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid) throw new Error('not_signed_in');
+      await cloudApi('/api/unfinished/discard', {
+        method: 'POST', body: {}, timeout: 10000, keepalive: !!(opts && opts.keepalive)
+      });
+      if (CloudUnfinishedState.discardSeq === seq && !cloudReadLocalUnfinished(uid) && Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
+      return true;
     });
-    if (!cloudReadLocalUnfinished(uid)) safeRemove(cloudUnfinishedDiscardKey(uid));
     return true;
   } catch (err) { return false; }
 }
@@ -5114,30 +5208,32 @@ async function cloudAcceptUnfinishedRestore() {
   if (!Cloud.user || !Cloud.unfinished) { cloudCloseUnfinishedRestoreModal(); return; }
   const uid = Cloud.user.id;
   const game = Cloud.unfinished;
-  Cloud.unfinished = null;
   if (el.unfinishedRestoreBtn) el.unfinishedRestoreBtn.disabled = true;
   const ok = applyUnfinishedGame(game);
   cloudCloseUnfinishedRestoreModal();
   cloudClearLocalUnfinished(uid);
   if (!ok) {
+    Cloud.unfinished = null;
     await cloudPurgeUnfinishedForUser(uid);
     showToast(BI('未完成对局存档无法恢复，已开始新对局', 'Saved game could not be restored; starting fresh.'), 'warn', 3200);
     return;
   }
-  safeSet(cloudUnfinishedDiscardKey(uid), '1');
-  try {
-    await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 10000 });
-    if (!cloudReadLocalUnfinished(uid) && Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
-  } catch (err) { /* 保留待清理标记，下次登录或保存新草稿时处理 */ }
+  // 恢复后保留云端单槽存档，后续自动保存/手动保存继续覆盖同一槽位；直到结算或玩家选择重新开始才清空
+  Cloud.unfinished = game;
+  safeRemove(cloudUnfinishedDiscardKey(uid));
+  CloudUnfinishedState.savedUid = ''; CloudUnfinishedState.savedDigest = '';
+  CloudUnfinishedState.skipUid = ''; CloudUnfinishedState.skipDigest = '';
 }
 async function cloudDiscardUnfinishedSave() {
   if (!Cloud.user) { cloudCloseUnfinishedRestoreModal(); return; }
   const uid = Cloud.user.id;
   Cloud.unfinished = null;
+  CloudUnfinishedState.savedUid = ''; CloudUnfinishedState.savedDigest = '';
+  CloudUnfinishedState.skipUid = ''; CloudUnfinishedState.skipDigest = '';
   if (el.unfinishedDiscardBtn) el.unfinishedDiscardBtn.disabled = true;
   cloudCloseUnfinishedRestoreModal();
   await cloudPurgeUnfinishedForUser(uid);
-  showToast(BI('已放弃上次未完成的对局存档', 'Unfinished save discarded'), 'info', 2600);
+  showToast(BI('已清空云端存档，可以开始新对局', 'Cloud save cleared — ready for a new game'), 'info', 2600);
 }
 function cloudOpenLeaveChoiceModal() {
   if (!el || !el.unfinishedLeaveModal || Cloud.disabled) return;
@@ -5175,25 +5271,38 @@ async function cloudSaveAndLeave() {
   if (CloudUnfinishedState.saveBusy) return;
   if (!Cloud.user) { cloudCloseLeaveChoiceModal(); return; }
   const uid = Cloud.user.id;
-  const game = serializeUnfinishedGame();
-  if (!game) { cloudCloseLeaveChoiceModal(); return; }
+  const seq = CloudUnfinishedState.discardSeq;
   CloudUnfinishedState.saveBusy = true;
   if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.disabled = true;
-  cloudWriteLocalUnfinished(uid, game);
-  Cloud.unfinished = game;
+  let game = null;
   let saved = false;
+  let aborted = false;
   try {
-    const data = await cloudApi('/api/unfinished', { method: 'POST', body: { game: game }, timeout: 12000 });
-    const normalized = data && data.unfinished ? validateUnfinishedGame(data.unfinished) : null;
-    if (normalized) {
-      Cloud.unfinished = normalized;
-      cloudClearLocalUnfinished(uid);
-      safeRemove(cloudUnfinishedDiscardKey(uid));
-      saved = true;
-    }
-  } catch (err) { saved = false; }
-  CloudUnfinishedState.saveBusy = false;
-  if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.disabled = false;
+    await cloudEnqueueUnfinishedWrite(async () => {
+      if (!Cloud.user || Cloud.user.id !== uid || CloudUnfinishedState.discardSeq !== seq) { aborted = true; return; }
+      const current = serializeUnfinishedGame();
+      if (!current) { aborted = true; return; }
+      game = current;
+      cloudWriteLocalUnfinished(uid, current);
+      Cloud.unfinished = current;
+      try {
+        const data = await cloudApi('/api/unfinished', { method: 'POST', body: { game: current }, timeout: 12000 });
+        const normalized = data && data.unfinished ? validateUnfinishedGame(data.unfinished) : null;
+        if (normalized) {
+          Cloud.unfinished = normalized;
+          cloudClearLocalUnfinished(uid);
+          safeRemove(cloudUnfinishedDiscardKey(uid));
+          saved = true;
+        }
+      } catch (err) { saved = false; }
+    });
+  } catch (err) {
+    aborted = true;
+  } finally {
+    CloudUnfinishedState.saveBusy = false;
+    if (el.unfinishedSaveBtn) el.unfinishedSaveBtn.disabled = false;
+  }
+  if (!game || aborted) { cloudCloseLeaveChoiceModal(); return; }
   CloudUnfinishedState.savedUid = uid;
   CloudUnfinishedState.savedDigest = cloudUnfinishedDigest(game);
   CloudUnfinishedState.skipUid = '';
@@ -5215,12 +5324,7 @@ async function cloudDiscardAndLeave() {
   CloudUnfinishedState.savedDigest = '';
   Cloud.unfinished = null;
   cloudCloseLeaveChoiceModal();
-  cloudClearLocalUnfinished(uid);
-  safeSet(cloudUnfinishedDiscardKey(uid), '1');
-  try {
-    await cloudApi('/api/unfinished/discard', { method: 'POST', body: {}, timeout: 8000 });
-    if (Cloud.user && Cloud.user.id === uid) safeRemove(cloudUnfinishedDiscardKey(uid));
-  } catch (err) { /* 下次登录重试清理 */ }
+  await cloudPurgeUnfinishedForUser(uid);
   showToast(BI('已选择不保存本局，可以直接关闭网页', 'Chose not to save this round — you can close the page.'), 'info', 3000);
 }
 function cloudPersistUnfinishedForUnload() {
@@ -5287,6 +5391,7 @@ function cloudBindUnfinishedFlow() {
   if (el.unfinishedContinueBtn) el.unfinishedContinueBtn.addEventListener('click', () => { AudioFX.click(); cloudCloseLeaveChoiceModal(); });
   window.addEventListener('beforeunload', cloudHandleBeforeUnload);
   window.addEventListener('pagehide', cloudHandlePageHide);
+  cloudStartUnfinishedAutoSaveTimer();
 }
 
 function cloudApplySnapshot(snapshot, opts) {
@@ -5939,7 +6044,13 @@ function cloudBindUI() {
     else { cloudCloseRecordsModal(); cloudOpenAccountModal(); }
   });
   window.addEventListener('online', () => { if (Cloud.user) cloudScheduleSync(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.user && cloudReadPending(Cloud.user.id).length) cloudScheduleSync(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (Cloud.user) cloudAutoSaveUnfinished('visibility');
+    } else if (Cloud.user && cloudReadPending(Cloud.user.id).length) {
+      cloudScheduleSync();
+    }
+  });
   cloudBindUnfinishedFlow();
 }
 
@@ -5948,6 +6059,7 @@ function cloudBindUI() {
    ============================================================ */
 function startNewGame(reason, opts){
   reason = reason || ''; opts = opts || {};
+  if(reason !== 'restore' && typeof cloudHandleNewGameStart === 'function') cloudHandleNewGameStart(reason);
   if(Afterglow.isActive()) Afterglow.abort();
   freezeTimer();
   hideResultModal();
