@@ -150,6 +150,7 @@ async function main() {
     assert.equal(reqLog.wechat, 0);
     assert.equal(await page.locator('#board .cell').count() > 0, true, 'board should render');
     assert.equal(await page.locator('#localSavesBtn').evaluate((n) => n.classList.contains('hidden') && getComputedStyle(n).display === 'none'), true, 'local saves button must stay hidden in the Cloudflare edition');
+    assert.equal(await page.locator('#unfinishedUploadBtn').evaluate((n) => n.classList.contains('hidden') && getComputedStyle(n).display === 'none'), true, 'guest upload button stays hidden until sign-in');
     assert.equal(await page.evaluate(() => localStorage.getItem('neon-minesweeper-local-saves-v1')), null, 'cloud edition must not create domestic local saves');
     const state = await page.evaluate(() => ({ available: window.NeonMines.cloud.available, user: window.NeonMines.cloud.user, config: window.NeonMines.cloud.config }));
     assert.equal(state.available, true);

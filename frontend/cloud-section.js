@@ -296,6 +296,7 @@ const CloudUnfinishedState = {
   restoreTimer: 0,
   leavePromptAt: 0,
   saveBusy: false,
+  manualUploadBusy: false,
   savedUid: '',
   savedDigest: '',
   skipUid: '',
@@ -395,6 +396,86 @@ function cloudStartUnfinishedAutoSaveTimer() {
   CloudUnfinishedState.autoTimer = setInterval(() => {
     cloudAutoSaveUnfinished('interval');
   }, CLOUD_UNFINISHED_AUTOSAVE_MS);
+}
+function cloudRenderUnfinishedUploadBtn() {
+  if (!el || !el.unfinishedUploadBtn) return;
+  if (Cloud.disabled || !Cloud.user) {
+    el.unfinishedUploadBtn.classList.add('hidden');
+    el.unfinishedUploadBtn.setAttribute('aria-hidden', 'true');
+    el.unfinishedUploadBtn.tabIndex = -1;
+    return;
+  }
+  el.unfinishedUploadBtn.classList.remove('hidden');
+  el.unfinishedUploadBtn.removeAttribute('aria-hidden');
+  el.unfinishedUploadBtn.tabIndex = 0;
+  const busy = !!CloudUnfinishedState.manualUploadBusy;
+  el.unfinishedUploadBtn.disabled = busy;
+  el.unfinishedUploadBtn.classList.toggle('uploading', busy);
+  el.unfinishedUploadBtn.textContent = busy
+    ? T('☁️ 上传中…', '☁️ Uploading…')
+    : T('☁️ 上传对局', '☁️ Upload Round');
+  let title = '';
+  if (busy) title = T('正在上传当前未完成对局…', 'Uploading the current unfinished round…');
+  else if (!canSaveUnfinishedGame()) title = T('开局并翻开第一格后可上传未完成对局', 'Start a round and reveal the first cell to upload an unfinished round');
+  else title = T('手动上传当前未完成对局到云端（覆盖该账号唯一的云端存档）', 'Upload the current unfinished round to the cloud (overwrites your account’s single cloud save)');
+  el.unfinishedUploadBtn.title = title;
+  el.unfinishedUploadBtn.setAttribute('aria-label', title);
+}
+async function cloudManualUploadUnfinished() {
+  if (Cloud.disabled) return false;
+  if (!Cloud.user) {
+    showToast(BI('请先登录账号，再上传未完成对局', 'Please sign in to upload an unfinished round.'), 'info', 3000);
+    cloudOpenAccountModal();
+    return false;
+  }
+  if (CloudUnfinishedState.manualUploadBusy) return false;
+  if (!canSaveUnfinishedGame()) {
+    let msg = BI('尚未开局：开始并翻开第一格后可上传', 'Not started yet: begin a round and reveal the first cell to upload.');
+    if (Afterglow.isActive() || Afterglow.isPending()) msg = BI('结算演出进行中，稍后即可上传', 'Post-round presentation is running; please upload shortly.');
+    else if (S.status === 'won' || S.status === 'lost') msg = BI('当前对局已结算，不能上传未完成对局', 'This round has ended and cannot be uploaded as an unfinished round.');
+    showToast(msg, 'info', 3000);
+    return false;
+  }
+  const uid = Cloud.user.id;
+  const seq = CloudUnfinishedState.discardSeq;
+  CloudUnfinishedState.manualUploadBusy = true;
+  cloudRenderUnfinishedUploadBtn();
+  let saved = false;
+  let aborted = false;
+  try {
+    await cloudEnqueueUnfinishedWrite(async () => {
+      if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid || CloudUnfinishedState.discardSeq !== seq) { aborted = true; return; }
+      const game = serializeUnfinishedGame();
+      if (!game) { aborted = true; return; }
+      // 先写本地待补传草稿：即使上传请求失败，下次联网登录也能补传并恢复
+      cloudWriteLocalUnfinished(uid, game);
+      Cloud.unfinished = game;
+      try {
+        const data = await cloudApi('/api/unfinished', { method: 'POST', body: { game: game }, timeout: 12000 });
+        const normalized = data && data.unfinished ? validateUnfinishedGame(data.unfinished) : null;
+        if (!normalized) return;
+        if (Cloud.disabled || !Cloud.user || Cloud.user.id !== uid || CloudUnfinishedState.discardSeq !== seq) { aborted = true; return; }
+        Cloud.unfinished = normalized;
+        cloudClearLocalUnfinished(uid);
+        safeRemove(cloudUnfinishedDiscardKey(uid));
+        CloudUnfinishedState.lastAutoSaveAt = Date.now();
+        CloudUnfinishedState.lastAutoSaveSource = 'manual';
+        CloudUnfinishedState.savedUid = uid;
+        CloudUnfinishedState.savedDigest = cloudUnfinishedDigest(game);
+        CloudUnfinishedState.skipUid = '';
+        CloudUnfinishedState.skipDigest = '';
+        saved = true;
+      } catch (err) { saved = false; }
+    });
+  } catch (err) { aborted = true; }
+  CloudUnfinishedState.manualUploadBusy = false;
+  cloudRenderUnfinishedUploadBtn();
+  if (aborted) return false;
+  showToast(saved
+    ? BI('当前对局已上传到云端，下次登录后可继续', 'Current round uploaded to the cloud. Sign in again to continue.')
+    : BI('网络异常，本局已暂存在本机；下次联网打开并登录后会补传', 'Network issue: saved on this device; it will upload next time you open the page online.'),
+    saved ? 'success' : 'warn', 3200);
+  return saved;
 }
 function cloudHandleNewGameStart(reason) {
   if (reason === 'restore') return;
@@ -1426,6 +1507,7 @@ function renderCloudUI() {
     el.accountBtn.classList.add('hidden');
     el.accountBtn.setAttribute('aria-hidden', 'true');
     el.accountBtn.tabIndex = -1;
+    cloudRenderUnfinishedUploadBtn();
     localSavesRefreshUI();
     if (el.recordsModal && !el.recordsModal.classList.contains('hidden')) renderRecordsModal();
     return;
@@ -1458,6 +1540,7 @@ function renderCloudUI() {
   el.accountBtn.title = Cloud.user
     ? T('已登录：' + name + ' · 点击管理账号与云同步', 'Signed in: ' + name + ' · Click to manage account and cloud sync')
     : T('登录或注册账号 · 云端同步战绩', 'Sign in or register · Cloud record sync');
+  cloudRenderUnfinishedUploadBtn();
   if (el.accountModal && !el.accountModal.classList.contains('hidden')) renderAccountModal();
   if (el.recordsModal && !el.recordsModal.classList.contains('hidden')) renderRecordsModal();
 }
@@ -1702,6 +1785,7 @@ function cloudRefreshRecords() {
 }
 function cloudBindUI() {
   if (el.accountBtn) el.accountBtn.addEventListener('click', () => { AudioFX.click(); cloudOpenAccountModal(); });
+  if (el.unfinishedUploadBtn) el.unfinishedUploadBtn.addEventListener('click', () => { AudioFX.click(); cloudManualUploadUnfinished(); });
   if (el.recordsBtn) el.recordsBtn.addEventListener('click', () => { AudioFX.click(); cloudOpenRecordsModal(); });
   if (el.accountClose) el.accountClose.addEventListener('click', cloudCloseAccountModal);
   if (el.recordsClose) el.recordsClose.addEventListener('click', cloudCloseRecordsModal);

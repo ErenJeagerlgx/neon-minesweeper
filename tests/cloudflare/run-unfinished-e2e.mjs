@@ -232,6 +232,16 @@ async function main() {
     gp.on('pageerror', (e) => gErrs.push('pageerror: ' + e.message));
     await gp.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(gp);
+    const guestUploadHidden = await gp.evaluate(() => {
+      const b = document.getElementById('unfinishedUploadBtn');
+      const l = document.getElementById('localSavesBtn');
+      return {
+        hidden: !b || b.classList.contains('hidden') || getComputedStyle(b).display === 'none',
+        localHidden: !!l && l.classList.contains('hidden')
+      };
+    });
+    assert.equal(guestUploadHidden.hidden, true, 'guest has no cloud upload target; upload button stays hidden');
+    assert.equal(guestUploadHidden.localHidden, true, 'domestic local saves button must stay hidden in the Cloudflare edition');
     await startNormalEasy(gp);
     assert.equal(await syntheticBeforeUnload(gp), false, 'guest must not trigger cloud unfinished warning');
     await syntheticPageHide(gp);
@@ -776,6 +786,164 @@ async function main() {
     });
     await waitServerUnfinishedCleared(context, 6000);
     assertNoConsoleErrors(consoleErrors, '07');
+  });
+
+  await run('08 国际版「上传对局」按钮：手动上传/覆盖同一单槽/未开局与已结算保护/离线本地兜底', async () => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const uid = await page.evaluate(() => window.NeonMines.cloud.user.id);
+    const btnState = await page.evaluate(() => {
+      const b = document.getElementById('unfinishedUploadBtn');
+      const l = document.getElementById('localSavesBtn');
+      return {
+        visible: !!b && !b.classList.contains('hidden') && getComputedStyle(b).display !== 'none',
+        text: b ? b.textContent : '',
+        title: b ? b.title : '',
+        disabled: b ? b.disabled : true,
+        localHidden: !!l && l.classList.contains('hidden')
+      };
+    });
+    assert.equal(btnState.visible, true, 'manual upload button must be visible in the Cloudflare edition');
+    assert.match(btnState.text, /上传对局/);
+    assert.match(btnState.title, /未完成对局/);
+    assert.equal(btnState.disabled, false);
+    assert.equal(btnState.localHidden, true, 'domestic local saves button must stay hidden in the Cloudflare edition');
+
+    // 未开局点击：提示且不上传
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
+      nm.startNewGame('upload-ready');
+    });
+    await page.waitForFunction(() => window.NeonMines.state.status === 'ready', null, { timeout: 5000 });
+    await waitServerUnfinishedCleared(context, 6000);
+    await page.evaluate(() => { const w = document.getElementById('toastWrap'); if (w) w.innerHTML = ''; });
+    await page.click('#unfinishedUploadBtn');
+    await page.waitForFunction(() => document.getElementById('toastWrap').innerText.includes('尚未开局'), null, { timeout: 4000 });
+    assert.equal(await waitServerUnfinished(context, (u) => u == null, 1300).catch(() => 'not-null'), null, 'ready round must not upload');
+
+    // 进行中点击上传：保存到云端，保留进行中状态与计时器
+    await startNormalEasy(page);
+    const expected1 = await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 70000;
+      nm.syncAll();
+      return nm.cloud.serializeUnfinishedGame();
+    });
+    await page.evaluate(() => { const w = document.getElementById('toastWrap'); if (w) w.innerHTML = ''; });
+    await page.click('#unfinishedUploadBtn');
+    const saved1 = await waitServerUnfinished(context, (u) => u && u.mode === 'normal' && u.size === 's' && u.board === expected1.board && u.elapsedSec >= 70, 8000);
+    assert.equal(saved1.board, expected1.board);
+    await page.waitForFunction(() => document.getElementById('toastWrap').innerText.includes('已上传到云端'), null, { timeout: 5000 });
+    const after1 = await page.evaluate((u) => ({
+      text: document.getElementById('unfinishedUploadBtn').textContent,
+      disabled: document.getElementById('unfinishedUploadBtn').disabled,
+      status: window.NeonMines.state.status,
+      timerRunning: !!window.NeonMines.state.timerId,
+      cloudUnfinished: !!window.NeonMines.cloud.unfinished,
+      pending: localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u),
+      leaveHidden: document.querySelector('#unfinishedLeaveModal').classList.contains('hidden'),
+      restoreHidden: document.querySelector('#unfinishedRestoreModal').classList.contains('hidden')
+    }), uid);
+    assert.equal(after1.text, '☁️ 上传对局');
+    assert.equal(after1.disabled, false);
+    assert.equal(after1.status, 'playing');
+    assert.equal(after1.timerRunning, true, 'manual upload must not interrupt the round timer');
+    assert.equal(after1.cloudUnfinished, true);
+    assert.equal(after1.pending, null);
+    assert.equal(after1.leaveHidden, true);
+    assert.equal(after1.restoreHidden, true);
+    assert.equal(await syntheticBeforeUnload(page), false, 'manual upload should mark the current state as saved');
+    await syntheticPageHide(page);
+    await page.waitForTimeout(300);
+
+    // 局面变化后再次手动上传：覆盖同一云端单槽
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 95000;
+      S.flagMode = true;
+      nm.syncAll();
+    });
+    assert.equal(await syntheticBeforeUnload(page), true, 'changed round state should require save choice again');
+    await page.waitForSelector('#unfinishedLeaveModal:not(.hidden)', { timeout: 5000 });
+    await page.click('#unfinishedContinueBtn');
+    await page.waitForSelector('#unfinishedLeaveModal', { state: 'hidden', timeout: 5000 });
+    const expected2 = await page.evaluate(() => window.NeonMines.cloud.serializeUnfinishedGame());
+    await page.evaluate(() => { const w = document.getElementById('toastWrap'); if (w) w.innerHTML = ''; });
+    await page.click('#unfinishedUploadBtn');
+    const saved2 = await waitServerUnfinished(context, (u) => u && u.board === expected2.board && u.flagMode === true && u.elapsedSec >= 95, 8000);
+    assert.equal(saved2.board, expected2.board);
+    assert.equal(saved2.flagMode, true);
+    await page.waitForFunction(() => document.getElementById('toastWrap').innerText.includes('已上传到云端'), null, { timeout: 5000 });
+    const serverState = await apiStateWithCookie(await sessionCookie(context));
+    assert.equal(Array.isArray(serverState.data.unfinished), false, 'server must expose exactly one unfinished slot');
+    assert.equal(serverState.data.unfinished.board, expected2.board);
+    assert.equal(serverState.data.unfinished.flagMode, true);
+    assert.equal(await syntheticBeforeUnload(page), false, 'second manual upload should mark the updated state as saved');
+
+    // 踩雷结算后：云端单槽清空，按钮提示已结算且不再上传
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.flagMode = false;
+      nm.syncAll();
+      const mine = S.cells.findIndex((c) => c.mine && !c.revealed && !c.flagged);
+      if (mine < 0) throw new Error('no unrevealed mine for upload-end test');
+      nm.handleLeftClick(mine);
+    });
+    await page.waitForFunction(() => window.NeonMines.state.status === 'lost', null, { timeout: 5000 });
+    await waitServerUnfinishedCleared(context, 8000);
+    await page.click('#resultInspect');
+    await page.waitForSelector('#resultModal', { state: 'hidden', timeout: 5000 });
+    await page.evaluate(() => { const w = document.getElementById('toastWrap'); if (w) w.innerHTML = ''; });
+    await page.click('#unfinishedUploadBtn');
+    await page.waitForFunction(() => document.getElementById('toastWrap').innerText.includes('已结算'), null, { timeout: 4000 });
+    assert.equal(await waitServerUnfinished(context, (u) => u == null, 1300).catch(() => 'not-null'), null, 'ended round must not upload');
+
+    // 离线手动上传：写入本机待补传草稿并提示，联网后清理
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
+      nm.startNewGame('upload-cleanup');
+    });
+    await waitServerUnfinishedCleared(context, 8000);
+    await startNormalEasy(page);
+    const offlineExpected = await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.clockStart = Date.now() - 120000;
+      nm.syncAll();
+      return nm.cloud.serializeUnfinishedGame();
+    });
+    await waitServerUnfinishedCleared(context, 6000);
+    await context.setOffline(true);
+    await page.evaluate(() => { const w = document.getElementById('toastWrap'); if (w) w.innerHTML = ''; });
+    await page.click('#unfinishedUploadBtn');
+    await page.waitForFunction((u) => !!localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u), uid, { timeout: 6000 });
+    await page.waitForFunction(() => document.getElementById('toastWrap').innerText.includes('本机'), null, { timeout: 5000 });
+    const offlineState = await page.evaluate((u) => {
+      const local = JSON.parse(localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u));
+      const b = document.getElementById('unfinishedUploadBtn');
+      return {
+        board: local.board,
+        status: window.NeonMines.state.status,
+        cloudUnfinished: !!window.NeonMines.cloud.unfinished,
+        disabled: b.disabled,
+        text: b.textContent
+      };
+    }, uid);
+    assert.equal(offlineState.board, offlineExpected.board);
+    assert.equal(offlineState.status, 'playing');
+    assert.equal(offlineState.cloudUnfinished, true);
+    assert.equal(offlineState.disabled, false);
+    assert.equal(offlineState.text, '☁️ 上传对局');
+    assert.equal(await waitServerUnfinished(context, (u) => u == null, 1500).catch(() => 'server-has-draft'), null);
+    await context.setOffline(false);
+    await page.evaluate(() => {
+      const nm = window.NeonMines, S = nm.state;
+      S.mode = 'normal'; S.difficulty = 'easy'; S.size = 's';
+      nm.startNewGame('upload-offline-cleanup');
+    });
+    await waitServerUnfinishedCleared(context, 8000);
+    await page.waitForFunction((u) => localStorage.getItem('neon-minesweeper-unfinished-v1:user:' + u) === null, uid, { timeout: 8000 });
+    assertNoConsoleErrors(consoleErrors, '08');
   });
 
   await context.close();

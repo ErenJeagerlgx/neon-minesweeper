@@ -60,6 +60,7 @@ async function main() {
       cloudAvailable: !!nm.cloud.available,
       cloudReady: !!nm.cloud.ready,
       accountDisplay: style ? style.display : 'missing',
+      uploadHidden: (() => { const u = document.getElementById('unfinishedUploadBtn'); return !u || u.classList.contains('hidden') || getComputedStyle(u).display === 'none'; })(),
       footer: (document.querySelector('.site-foot') || {}).textContent || '',
       boardCells: document.querySelectorAll('#board .cell').length
     };
@@ -68,6 +69,7 @@ async function main() {
   assert.equal(boot.cloudAvailable, false, 'Cloud.available should be false');
   assert.equal(boot.cloudReady, true, 'Cloud.ready should be true');
   assert.equal(boot.accountDisplay, 'none', 'account button should be hidden');
+  assert.equal(boot.uploadHidden, true, 'cloud upload button should stay hidden in cn-direct');
   assert.match(boot.footer, /国内直连版/, 'footer should mention 国内直连版');
   assert.ok(boot.boardCells > 0, 'board should render');
 
