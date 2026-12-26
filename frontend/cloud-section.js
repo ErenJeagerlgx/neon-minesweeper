@@ -721,6 +721,353 @@ function cloudBindUnfinishedFlow() {
   cloudStartUnfinishedAutoSaveTimer();
 }
 
+/* ---------- 国内直连版：本地未完成对局存档（多存档、不设数量上限） ---------- */
+const LOCAL_SAVES_LS_KEY = 'neon-minesweeper-local-saves-v1';
+const LocalSavesState = {
+  list: [],
+  loaded: false,
+  bound: false,
+  openConfirmClear: false,
+  confirmTimer: 0,
+  bootTimer: 0
+};
+function localSavesAvailable() {
+  return typeof Cloud !== 'undefined' && Cloud.disabled === true;
+}
+function localSavesNewId() {
+  let id = '';
+  try { if (window.crypto && typeof window.crypto.randomUUID === 'function') id = window.crypto.randomUUID(); } catch (err) {}
+  if (!id) id = 'ls-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  return id;
+}
+function localSavesNormalizeEntry(raw, seenIds) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const game = validateUnfinishedGame(raw.game);
+  if (!game) return null;
+  let id = (typeof raw.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(raw.id)) ? raw.id : '';
+  if (!id || (seenIds && seenIds.has(id))) id = localSavesNewId();
+  if (seenIds) seenIds.add(id);
+  const savedAt = (typeof raw.savedAt === 'string' && raw.savedAt.length <= 64)
+    ? raw.savedAt
+    : (game.savedAt || new Date().toISOString());
+  return { id: id, savedAt: savedAt, game: game };
+}
+function localSavesReadStorage() {
+  const raw = safeGet(LOCAL_SAVES_LS_KEY);
+  if (raw == null || raw === '') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    const rows = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.saves) ? parsed.saves : []);
+    const seen = new Set();
+    const out = [];
+    for (const item of rows) {
+      const entry = localSavesNormalizeEntry(item, seen);
+      if (entry) out.push(entry);
+    }
+    return out;
+  } catch (err) { return []; }
+}
+function localSavesWriteStorage(list) {
+  try { localStorage.setItem(LOCAL_SAVES_LS_KEY, JSON.stringify(list || [])); return true; }
+  catch (err) { return false; }
+}
+function localSavesLoad() {
+  const raw = safeGet(LOCAL_SAVES_LS_KEY);
+  const list = localSavesReadStorage();
+  LocalSavesState.list = list;
+  LocalSavesState.loaded = true;
+  if (raw != null && raw !== '') localSavesWriteStorage(list);
+  return list;
+}
+function localSavesEnsure() {
+  if (!LocalSavesState.loaded) localSavesLoad();
+  return LocalSavesState.list;
+}
+function localSavesCanSaveCurrent() {
+  if (!localSavesAvailable()) return false;
+  return S.status === 'playing' && S.minesPlaced === true &&
+    S.totalCells > 0 && S.cells.length === S.totalCells &&
+    !Afterglow.isActive() && !Afterglow.isPending();
+}
+function localSavesFormatDate(iso) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function localSavesDescribeGame(game) {
+  const diffInfo = DIFFS[game.difficulty];
+  const z = SIZES[game.size];
+  const diff = diffInfo ? diffInfo.label : String(game.difficulty || '-');
+  const sizeLabel = z ? (z.label + ' ' + z.code) : String(game.size || '-');
+  const modeLabel = game.mode === 'skill' ? T('技能模式', 'Skill Mode') : T('普通模式', 'Normal Mode');
+  const totalSafe = Math.max(0, (Number(game.rows) || 0) * (Number(game.cols) || 0) - (Number(game.mines) || 0));
+  let revealedSafe = 0;
+  if (typeof game.board === 'string' && /^[0-9a-fA-F]+$/.test(game.board)) {
+    const totalCells = Math.min((Number(game.rows) || 0) * (Number(game.cols) || 0), Math.floor(game.board.length / 2));
+    for (let i = 0; i < totalCells; i++) {
+      const b = parseInt(game.board.slice(i * 2, i * 2 + 2), 16);
+      if (!(b & 1) && (b & 2)) revealedSafe++;
+    }
+  }
+  return {
+    diff: diff, sizeLabel: sizeLabel, modeLabel: modeLabel,
+    rows: game.rows, cols: game.cols, mines: game.mines,
+    revealedSafe: revealedSafe, totalSafe: totalSafe,
+    elapsed: formatTime(game.elapsedSec || 0), flagMode: !!game.flagMode
+  };
+}
+function localSavesCreateCurrentEntry() {
+  if (!localSavesCanSaveCurrent()) return { ok: false, reason: 'not_saveable' };
+  let game = null;
+  try { game = validateUnfinishedGame(serializeUnfinishedGame()); } catch (err) { game = null; }
+  if (!game) return { ok: false, reason: 'invalid' };
+  const entry = { id: localSavesNewId(), savedAt: new Date().toISOString(), game: game };
+  const next = [entry].concat(localSavesEnsure());
+  if (!localSavesWriteStorage(next)) return { ok: false, reason: 'quota' };
+  LocalSavesState.list = next;
+  LocalSavesState.openConfirmClear = false;
+  return { ok: true, entry: entry, count: next.length };
+}
+function localSavesFindSameDigest(game) {
+  const digest = cloudUnfinishedDigest(game);
+  if (!digest) return false;
+  return localSavesEnsure().some((entry) => cloudUnfinishedDigest(entry.game) === digest);
+}
+function localSavesOnSaveClick() {
+  const res = localSavesCreateCurrentEntry();
+  if (!res.ok) {
+    if (res.reason === 'quota') {
+      showToast(BI('浏览器本地存储空间不足，保存失败；请删除部分旧存档后重试', 'Browser storage is full — save failed. Delete some old saves and try again.'), 'warn', 3800);
+    } else {
+      showToast(BI('当前没有可保存的进行中对局', 'No in-progress round to save.'), 'info', 2400);
+    }
+    localSavesRefreshUI();
+    return;
+  }
+  showToast(BI('已保存到本地存档（共 ' + res.count + ' 个存档）', 'Saved locally (' + res.count + ' ' + (res.count === 1 ? 'save' : 'saves') + ' total).'), 'success', 2800);
+  localSavesRefreshUI();
+}
+function localSavesContinue(id) {
+  if (!localSavesAvailable()) return;
+  const list = localSavesEnsure();
+  const entry = list.find((item) => item.id === id);
+  if (!entry) {
+    showToast(BI('该本地存档不存在或已损坏', 'That local save is missing or invalid.'), 'warn', 2800);
+    localSavesRefreshUI();
+    return;
+  }
+  // 读取另一份存档前，若当前有未结束的对局且内容与已有存档都不同，先自动存一份，避免进度丢失
+  if (localSavesCanSaveCurrent()) {
+    let current = null;
+    try { current = validateUnfinishedGame(serializeUnfinishedGame()); } catch (err) { current = null; }
+    if (current && cloudUnfinishedDigest(current) !== cloudUnfinishedDigest(entry.game) && !localSavesFindSameDigest(current)) {
+      const res = localSavesCreateCurrentEntry();
+      if (!res.ok) {
+        showToast(res.reason === 'quota'
+          ? BI('浏览器本地存储空间不足，当前对局无法自动保存；请先删除旧存档再继续此局', 'Browser storage is full: the current round could not be auto-saved. Delete an old save before continuing.')
+          : BI('当前对局无法保存，已取消读取该存档', 'The current round could not be saved; loading that save was cancelled.'), 'warn', 3800);
+        localSavesRefreshUI();
+        return;
+      }
+      showToast(BI('当前对局已自动保存为本地存档', 'Current round was auto-saved locally.'), 'info', 2400);
+    }
+  }
+  const ok = applyUnfinishedGame(entry.game);
+  if (!ok) {
+    showToast(BI('本地存档无法恢复，已保留该存档', 'Saved game could not be restored; the save was kept.'), 'warn', 3200);
+    localSavesRefreshUI();
+    return;
+  }
+  localSavesCloseModal();
+}
+function localSavesDelete(id) {
+  const list = localSavesEnsure();
+  const next = list.filter((item) => item.id !== id);
+  if (next.length === list.length) return;
+  if (!localSavesWriteStorage(next)) {
+    showToast(BI('本地存储写入失败，未能删除存档', 'Could not update local storage.'), 'warn', 2800);
+    return;
+  }
+  LocalSavesState.list = next;
+  LocalSavesState.openConfirmClear = false;
+  localSavesRefreshUI();
+  showToast(BI('已删除该本地存档', 'Local save deleted.'), 'info', 2000);
+}
+function localSavesClearAll() {
+  const list = localSavesEnsure();
+  if (!list.length) return;
+  if (!localSavesWriteStorage([])) {
+    showToast(BI('本地存储写入失败，未能清空存档', 'Could not update local storage.'), 'warn', 2800);
+    return;
+  }
+  LocalSavesState.list = [];
+  LocalSavesState.openConfirmClear = false;
+  localSavesRefreshUI();
+  showToast(BI('已清空全部本地存档', 'All local saves cleared.'), 'info', 2400);
+}
+function localSavesRenderButton() {
+  if (!el || !el.localSavesBtn || !localSavesAvailable()) return;
+  const n = localSavesEnsure().length;
+  el.localSavesBtn.classList.remove('hidden');
+  el.localSavesBtn.textContent = n > 0 ? T('💾 本地存档 (' + n + ')', '💾 Local Saves (' + n + ')') : T('💾 本地存档', '💾 Local Saves');
+  el.localSavesBtn.title = T('保存当前未完成对局，或读取本地存档（无数量上限）', 'Save the current unfinished round or load local saves (no save limit)');
+}
+function localSavesRenderModal() {
+  if (!el || !el.localSavesModal || !localSavesAvailable()) return;
+  const list = localSavesEnsure();
+  if (el.localSavesTitle) el.localSavesTitle.textContent = T('本地存档', 'Local Saves');
+  if (el.localSavesLead) el.localSavesLead.textContent = T(
+    '国内直连版：未完成对局保存在此浏览器中，存档数量不设上限。',
+    'China Direct Edition: unfinished rounds are stored in this browser with no limit on the number of saves.'
+  );
+  if (el.localSavesClose) {
+    el.localSavesClose.setAttribute('aria-label', T('关闭本地存档', 'Close local saves'));
+    el.localSavesClose.title = T('关闭本地存档', 'Close local saves');
+  }
+  if (el.localSaveCurrentLabel) el.localSaveCurrentLabel.textContent = T('当前对局', 'CURRENT ROUND');
+  const canSave = localSavesCanSaveCurrent();
+  if (el.localSaveCurrentSummary) {
+    let summary = '';
+    if (canSave) {
+      let cur = null;
+      try { cur = validateUnfinishedGame(serializeUnfinishedGame()); } catch (err) { cur = null; }
+      if (cur) {
+        const info = localSavesDescribeGame(cur);
+        summary = T(
+          info.diff + ' · ' + info.sizeLabel + ' · ' + info.modeLabel + ' · 已翻开 ' + info.revealedSafe + ' / ' + info.totalSafe + ' 个安全格 · 用时 ' + info.elapsed,
+          info.diff + ' · ' + info.sizeLabel + ' · ' + info.modeLabel + ' · ' + info.revealedSafe + ' / ' + info.totalSafe + ' safe cells revealed · Time ' + info.elapsed
+        );
+      } else {
+        summary = T('当前对局暂时无法保存', 'The current round cannot be saved right now.');
+      }
+    } else if (Afterglow.isActive() || Afterglow.isPending()) {
+      summary = T('结算演出进行中，稍后即可保存。', 'Post-round presentation is running; you can save shortly.');
+    } else if (S.status === 'won' || S.status === 'lost') {
+      summary = T('当前对局已结算，不能保存；可在下方继续其他未完成对局。', 'This round has ended and cannot be saved; continue another saved round below.');
+    } else {
+      summary = T('尚未开局：开始并翻开第一格后可保存。', 'Not started yet: begin a round and reveal the first cell to save.');
+    }
+    el.localSaveCurrentSummary.textContent = summary;
+  }
+  if (el.localSaveNowBtn) {
+    el.localSaveNowBtn.textContent = T('保存当前对局', 'Save Current Round');
+    el.localSaveNowBtn.disabled = !canSave;
+  }
+  if (el.localSavesSectionLabel) el.localSavesSectionLabel.textContent = T('已保存对局', 'Saved Rounds');
+  if (el.localSavesCount) el.localSavesCount.textContent = T('共 ' + list.length + ' 个', list.length + ' ' + (list.length === 1 ? 'SAVE' : 'SAVES'));
+  if (el.localSavesNote) el.localSavesNote.textContent = T(
+    '存档仅保存在此浏览器；点击「继续此局」可恢复棋盘、已用时间与技能状态。',
+    'Saves stay in this browser only. Click “Continue” to restore the board, elapsed time and skill states.'
+  );
+  if (el.localSavesClearAllBtn) {
+    el.localSavesClearAllBtn.classList.toggle('hidden', list.length === 0);
+    el.localSavesClearAllBtn.textContent = LocalSavesState.openConfirmClear
+      ? T('确认清空 (' + list.length + ')', 'Confirm Clear (' + list.length + ')')
+      : T('清空全部', 'Clear All');
+  }
+  if (!el.localSavesList) return;
+  if (!list.length) {
+    el.localSavesList.innerHTML = '<div class="records-empty">' + T(
+      '还没有本地存档。进行中的对局点击「保存当前对局」后会出现在这里；存档数量不设上限。',
+      'No local saves yet. Save an in-progress round and it will appear here — no limit on saves.'
+    ) + '</div>';
+    return;
+  }
+  el.localSavesList.innerHTML = list.map((entry) => {
+    const info = localSavesDescribeGame(entry.game);
+    const title = info.diff + ' · ' + info.sizeLabel + ' · ' + info.cols + '×' + info.rows + ' · ' + info.mines + T(' 雷', ' mines');
+    const meta = info.modeLabel + ' · ' +
+      T('已翻开 ' + info.revealedSafe + ' / ' + info.totalSafe + ' 个安全格', info.revealedSafe + ' / ' + info.totalSafe + ' safe cells revealed') + ' · ' +
+      T('用时 ' + info.elapsed, 'Time ' + info.elapsed) + (info.flagMode ? T(' · 标记模式', ' · Flag Mode') : '');
+    const saved = T('保存于 ', 'Saved ') + (localSavesFormatDate(entry.savedAt) || '-');
+    return '<div class="local-save-item" data-save-id="' + esc(entry.id) + '">' +
+      '<div class="local-save-info">' +
+        '<div class="local-save-title">' + esc(title) + '</div>' +
+        '<div class="local-save-meta">' + esc(meta) + '</div>' +
+        '<div class="local-save-date">' + esc(saved) + '</div>' +
+      '</div>' +
+      '<div class="local-save-actions">' +
+        '<button class="primary-btn local-save-load-btn" type="button" data-local-save-action="load" data-save-id="' + esc(entry.id) + '">' + T('继续此局', 'Continue') + '</button>' +
+        '<button class="ghost-btn danger local-save-del-btn" type="button" data-local-save-action="delete" data-save-id="' + esc(entry.id) + '">' + T('删除', 'Delete') + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+function localSavesRefreshUI() {
+  if (!localSavesAvailable()) return;
+  localSavesRenderButton();
+  if (el && el.localSavesModal && !el.localSavesModal.classList.contains('hidden')) localSavesRenderModal();
+}
+function localSavesOpenModal() {
+  if (!localSavesAvailable() || !el || !el.localSavesModal) return;
+  localSavesEnsure();
+  LocalSavesState.openConfirmClear = false;
+  localSavesRenderModal();
+  el.localSavesModal.classList.remove('hidden');
+  syncBodyLock();
+  try { if (el.localSavesClose) el.localSavesClose.focus({ preventScroll: true }); } catch (err) {}
+}
+function localSavesCloseModal() {
+  if (!el || !el.localSavesModal) return;
+  el.localSavesModal.classList.add('hidden');
+  LocalSavesState.openConfirmClear = false;
+  clearTimeout(LocalSavesState.confirmTimer);
+  LocalSavesState.confirmTimer = 0;
+  syncBodyLock();
+}
+function localSavesBindUI() {
+  if (!localSavesAvailable() || !el || LocalSavesState.bound) return;
+  LocalSavesState.bound = true;
+  if (el.localSavesBtn) el.localSavesBtn.addEventListener('click', () => { AudioFX.click(); localSavesOpenModal(); });
+  if (el.localSavesClose) el.localSavesClose.addEventListener('click', localSavesCloseModal);
+  if (el.localSavesModal) el.localSavesModal.addEventListener('click', (e) => { if (e.target === el.localSavesModal) localSavesCloseModal(); });
+  if (el.localSaveNowBtn) el.localSaveNowBtn.addEventListener('click', () => { AudioFX.click(); localSavesOnSaveClick(); });
+  if (el.localSavesList) el.localSavesList.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-local-save-action]') : null;
+    if (!btn || !el.localSavesList.contains(btn)) return;
+    const id = btn.getAttribute('data-save-id') || '';
+    const action = btn.getAttribute('data-local-save-action');
+    AudioFX.click();
+    if (action === 'load') localSavesContinue(id);
+    else if (action === 'delete') localSavesDelete(id);
+  });
+  if (el.localSavesClearAllBtn) el.localSavesClearAllBtn.addEventListener('click', () => {
+    AudioFX.click();
+    const list = localSavesEnsure();
+    if (!list.length) return;
+    if (!LocalSavesState.openConfirmClear) {
+      LocalSavesState.openConfirmClear = true;
+      localSavesRenderModal();
+      clearTimeout(LocalSavesState.confirmTimer);
+      LocalSavesState.confirmTimer = setTimeout(() => {
+        LocalSavesState.confirmTimer = 0;
+        LocalSavesState.openConfirmClear = false;
+        if (el && el.localSavesModal && !el.localSavesModal.classList.contains('hidden')) localSavesRenderModal();
+      }, 3500);
+      return;
+    }
+    clearTimeout(LocalSavesState.confirmTimer);
+    LocalSavesState.confirmTimer = 0;
+    localSavesClearAll();
+  });
+}
+function localSavesInit() {
+  if (!localSavesAvailable()) return;
+  localSavesLoad();
+  localSavesBindUI();
+  localSavesRenderButton();
+  if (LocalSavesState.list.length) {
+    clearTimeout(LocalSavesState.bootTimer);
+    LocalSavesState.bootTimer = setTimeout(() => {
+      LocalSavesState.bootTimer = 0;
+      if (!localSavesAvailable() || !LocalSavesState.list.length) return;
+      if (S.status !== 'ready' || Afterglow.isActive() || Afterglow.isPending() || isModalOpen()) return;
+      localSavesOpenModal();
+    }, 350);
+  }
+}
+
 function cloudApplySnapshot(snapshot, opts) {
   opts = opts || {};
   if (!snapshot) return;
@@ -799,6 +1146,7 @@ async function cloudInit() {
   cloudBindUI();
   if (Cloud.disabled) {
     Cloud.available = false; Cloud.ready = true; Cloud.syncState = 'local'; Cloud.syncError = '';
+    localSavesInit();
     renderCloudUI();
     return Promise.resolve();
   }
@@ -1078,6 +1426,7 @@ function renderCloudUI() {
     el.accountBtn.classList.add('hidden');
     el.accountBtn.setAttribute('aria-hidden', 'true');
     el.accountBtn.tabIndex = -1;
+    localSavesRefreshUI();
     if (el.recordsModal && !el.recordsModal.classList.contains('hidden')) renderRecordsModal();
     return;
   }

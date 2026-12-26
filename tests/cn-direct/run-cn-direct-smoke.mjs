@@ -118,6 +118,249 @@ async function main() {
   assert.match(enFoot, /China Direct Edition/, 'english footer should mention China Direct Edition');
   await page.locator('#langSelect').selectOption('zh');
 
+  // ---------- 国内直连版：本地未完成对局存档（多存档 / 无数量限制 / 刷新后恢复） ----------
+  async function waitCloudReady(p) {
+    await p.waitForFunction(() => window.NeonMines && window.NeonMines.cloud && window.NeonMines.cloud.ready === true, null, { timeout: 20000 });
+  }
+  async function openLocalSaves() {
+    if (!(await page.locator('#localSavesModal').evaluate((n) => n.classList.contains('hidden')))) return;
+    await page.locator('#localSavesBtn').click();
+    await page.waitForSelector('#localSavesModal:not(.hidden)', { timeout: 3000 });
+  }
+  async function closeLocalSaves() {
+    if (await page.locator('#localSavesModal').evaluate((n) => n.classList.contains('hidden'))) return;
+    await page.locator('#localSavesClose').click();
+    await page.waitForSelector('#localSavesModal', { state: 'hidden', timeout: 3000 });
+  }
+
+  const saveBtnInfo = await page.evaluate(() => {
+    const b = document.getElementById('localSavesBtn');
+    return {
+      visible: !!b && !b.classList.contains('hidden') && getComputedStyle(b).display !== 'none',
+      text: b ? b.textContent : '',
+      title: b ? b.title : ''
+    };
+  });
+  assert.equal(saveBtnInfo.visible, true, 'local saves button should be visible in cn-direct');
+  assert.match(saveBtnInfo.text, /本地存档/);
+  assert.match(saveBtnInfo.title, /无数量上限/);
+
+  // 准备一局有进度的技能模式困难 XL，记录可对比的状态
+  const fixture = await page.evaluate(() => {
+    const nm = window.NeonMines, S = nm.state;
+    S.mode = 'skill'; S.difficulty = 'hard'; S.size = 'xl';
+    nm.startNewGame('cn-local-saves-smoke');
+    nm.handleLeftClick(14 * 28 + 14);
+    for (let i = 0, guard = 0; i < S.cells.length && S.boom.chargeClicks < S.boom.threshold && guard < 900; i++, guard++) {
+      if (S.status !== 'playing') break;
+      if (S.cells[i].revealed || S.cells[i].mine) continue;
+      nm.handleLeftClick(i);
+    }
+    if (S.status !== 'playing') throw new Error('round ended while preparing local save fixture');
+    S.flagMode = true;
+    nm.setZoom(1.25);
+    S.clockStart = Date.now() - 83000;
+    nm.syncAll();
+    const snapshot = nm.cloud.serializeUnfinishedGame();
+    if (!snapshot) throw new Error('serializeUnfinishedGame returned null');
+    return {
+      mode: S.mode, difficulty: S.difficulty, size: S.size, rows: S.rows, cols: S.cols, mines: S.totalMines,
+      board: snapshot.board, skills: snapshot.skills, flagMode: S.flagMode, zoom: S.zoom,
+      revealed: S.cells.filter((c) => c.revealed && !c.mine).length
+    };
+  });
+  assert.ok(fixture.revealed > 0, 'fixture should have revealed safe cells');
+
+  await openLocalSaves();
+  const currentCard = await page.evaluate(() => ({
+    summary: (document.getElementById('localSaveCurrentSummary') || {}).textContent || '',
+    enabled: !(document.getElementById('localSaveNowBtn') || {}).disabled,
+    empty: !!document.querySelector('#localSavesList .records-empty')
+  }));
+  assert.equal(currentCard.enabled, true, 'save current button should be enabled during an in-progress round');
+  assert.match(currentCard.summary, /困难/);
+  assert.match(currentCard.summary, /极限 XL/);
+  assert.match(currentCard.summary, /技能模式/);
+  assert.equal(currentCard.empty, true, 'local save list should start empty');
+
+  // 连续保存 5 次：验证不设数量上限（每次生成独立存档）
+  for (let i = 0; i < 5; i++) {
+    await page.locator('#localSaveNowBtn').click();
+    await page.waitForTimeout(60);
+  }
+  const savedFive = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]');
+    return {
+      count: raw.length,
+      items: document.querySelectorAll('#localSavesList .local-save-item').length,
+      uniqueIds: new Set(raw.map((e) => e.id)).size,
+      btn: document.getElementById('localSavesBtn').textContent,
+      countLabel: document.getElementById('localSavesCount').textContent
+    };
+  });
+  assert.equal(savedFive.count, 5, 'five saves should be stored without any cap');
+  assert.equal(savedFive.items, 5, 'five save rows should be listed');
+  assert.equal(savedFive.uniqueIds, 5, 'each save should have a unique id');
+  assert.match(savedFive.btn, /5/);
+  assert.match(savedFive.countLabel, /5/);
+  await closeLocalSaves();
+
+  // 另开一局普通模式入门 M，保存后刷新页面，验证启动时自动读取本地存档列表
+  await page.evaluate(() => {
+    const nm = window.NeonMines, S = nm.state;
+    S.mode = 'normal'; S.difficulty = 'easy'; S.size = 'm';
+    nm.startNewGame('cn-local-easy-m');
+    nm.handleLeftClick(0);
+    S.clockStart = Date.now() - 42000;
+    nm.syncAll();
+  });
+  await openLocalSaves();
+  await page.locator('#localSaveNowBtn').click();
+  await page.waitForTimeout(100);
+  const savedSix = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]');
+    return { count: raw.length, newest: raw[0] && raw[0].game ? { mode: raw[0].game.mode, difficulty: raw[0].game.difficulty, size: raw[0].game.size } : null };
+  });
+  assert.equal(savedSix.count, 6);
+  assert.deepEqual(savedSix.newest, { mode: 'normal', difficulty: 'easy', size: 'm' });
+  await closeLocalSaves();
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitCloudReady(page);
+  await page.waitForSelector('#localSavesModal:not(.hidden)', { timeout: 6000 });
+  const bootList = await page.evaluate(() => ({
+    title: document.getElementById('localSavesTitle').textContent,
+    items: document.querySelectorAll('#localSavesList .local-save-item').length,
+    btn: document.getElementById('localSavesBtn').textContent,
+    firstTitle: (document.querySelector('#localSavesList .local-save-title') || {}).textContent || '',
+    firstMeta: (document.querySelector('#localSavesList .local-save-meta') || {}).textContent || ''
+  }));
+  assert.equal(bootList.items, 6, 'all six local saves should be listed after reopening the page');
+  assert.match(bootList.btn, /6/);
+  assert.match(bootList.firstTitle, /入门 · 标准 M/);
+  assert.match(bootList.firstMeta, /普通模式/);
+
+  // 点击最新存档「继续此局」：恢复普通模式入门 M 与 42 秒用时
+  await page.locator('#localSavesList .local-save-item').first().locator('.local-save-load-btn').click();
+  await page.waitForSelector('#localSavesModal', { state: 'hidden', timeout: 4000 });
+  const restoredEasy = await page.evaluate(() => {
+    const S = window.NeonMines.state;
+    return { mode: S.mode, difficulty: S.difficulty, size: S.size, status: S.status, elapsed: S.elapsed, rows: S.rows, cols: S.cols, mines: S.totalMines };
+  });
+  assert.equal(restoredEasy.mode, 'normal');
+  assert.equal(restoredEasy.difficulty, 'easy');
+  assert.equal(restoredEasy.size, 'm');
+  assert.equal(restoredEasy.status, 'playing');
+  assert.ok(restoredEasy.elapsed >= 42 && restoredEasy.elapsed <= 48, 'restored elapsed time should continue from 42s, got ' + restoredEasy.elapsed);
+
+  // 改变当前对局（切换标记模式）后读取较早的技能模式 XL 存档：当前对局应自动存成新的本地存档
+  await page.keyboard.press('f');
+  await page.waitForTimeout(80);
+  await openLocalSaves();
+  const beforeSwitch = await page.evaluate(() => JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length);
+  await page.locator('#localSavesList .local-save-item').last().locator('.local-save-load-btn').click();
+  await page.waitForSelector('#localSavesModal', { state: 'hidden', timeout: 4000 });
+  const afterSwitch = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]');
+    const S = window.NeonMines.state;
+    return {
+      count: raw.length,
+      newest: raw[0] ? { mode: raw[0].game.mode, difficulty: raw[0].game.difficulty, size: raw[0].game.size, flagMode: raw[0].game.flagMode } : null,
+      state: { mode: S.mode, difficulty: S.difficulty, size: S.size, rows: S.rows, cols: S.cols, mines: S.totalMines, status: S.status, board: S.cells.map((c) => (c.mine ? 1 : 0) + (c.revealed ? 2 : 0) + (c.flagged ? 4 : 0) + (c.knownMine ? 8 : 0) + (c.bySkill ? 16 : 0) + (c.boom ? 32 : 0) + (c.rebirth ? 64 : 0) + (c.reviveCounted ? 128 : 0)).map((b) => b.toString(16).padStart(2, '0')).join(''), skills: window.NeonMines.cloud.serializeUnfinishedGame().skills, elapsed: S.elapsed, flagMode: S.flagMode, zoom: S.zoom }
+    };
+  });
+  assert.equal(afterSwitch.count, beforeSwitch + 1, 'current round should be auto-saved before loading another save');
+  assert.equal(afterSwitch.newest.mode, 'normal');
+  assert.equal(afterSwitch.newest.flagMode, true, 'auto-saved current round should keep toggled flag mode');
+  assert.equal(afterSwitch.state.mode, 'skill');
+  assert.equal(afterSwitch.state.difficulty, 'hard');
+  assert.equal(afterSwitch.state.size, 'xl');
+  assert.equal(afterSwitch.state.rows, 28);
+  assert.equal(afterSwitch.state.cols, 28);
+  assert.equal(afterSwitch.state.mines, 137);
+  assert.equal(afterSwitch.state.status, 'playing');
+  assert.equal(afterSwitch.state.board, fixture.board, 'restored board must match saved snapshot exactly');
+  assert.deepEqual(afterSwitch.state.skills, fixture.skills, 'restored skill states must match saved snapshot');
+  assert.equal(afterSwitch.state.flagMode, true);
+  assert.equal(afterSwitch.state.zoom, 1.25);
+  assert.ok(afterSwitch.state.elapsed >= 83 && afterSwitch.state.elapsed <= 90, 'restored XL elapsed time should continue from 83s, got ' + afterSwitch.state.elapsed);
+
+  // 双语切换与移动端弹窗适配
+  await page.locator('#langSelect').selectOption('en');
+  await page.waitForTimeout(120);
+  await openLocalSaves();
+  const enModal = await page.evaluate(() => ({
+    title: document.getElementById('localSavesTitle').textContent,
+    saveBtn: document.getElementById('localSaveNowBtn').textContent,
+    btn: document.getElementById('localSavesBtn').textContent,
+    items: document.querySelectorAll('#localSavesList .local-save-item').length
+  }));
+  assert.equal(enModal.title, 'Local Saves');
+  assert.equal(enModal.saveBtn, 'Save Current Round');
+  assert.match(enModal.btn, /Local Saves/);
+  assert.equal(enModal.items, 7);
+  await closeLocalSaves();
+  await page.locator('#langSelect').selectOption('zh');
+  await page.waitForTimeout(120);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(120);
+  await openLocalSaves();
+  const mobile = await page.evaluate(() => {
+    const modal = document.querySelector('#localSavesModal .modal');
+    const rect = modal.getBoundingClientRect();
+    return {
+      docOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      left: rect.left, right: rect.right, top: rect.top, width: window.innerWidth, height: window.innerHeight
+    };
+  });
+  assert.equal(mobile.docOverflow, false, 'mobile local saves modal must not overflow horizontally');
+  assert.ok(mobile.left >= -1 && mobile.right <= mobile.width + 1, 'mobile local saves modal should stay inside viewport');
+  await page.locator('#localSavesClose').click();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForTimeout(120);
+
+  // 删除单个存档与两步确认清空；清空后刷新不再自动弹窗
+  await openLocalSaves();
+  const countBeforeDelete = await page.evaluate(() => JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length);
+  await page.locator('#localSavesList .local-save-del-btn').first().click();
+  await page.waitForTimeout(100);
+  const afterDelete = await page.evaluate(() => ({
+    count: JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length,
+    items: document.querySelectorAll('#localSavesList .local-save-item').length
+  }));
+  assert.equal(afterDelete.count, countBeforeDelete - 1, 'delete should remove one save');
+  assert.equal(afterDelete.items, afterDelete.count);
+  await page.locator('#localSavesClearAllBtn').click();
+  await page.waitForTimeout(80);
+  const confirmText = await page.locator('#localSavesClearAllBtn').textContent();
+  assert.match(confirmText, /确认清空/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length), afterDelete.count, 'first clear click should only ask for confirmation');
+  await page.locator('#localSavesClearAllBtn').click();
+  await page.waitForTimeout(100);
+  const cleared = await page.evaluate(() => ({
+    stored: JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length,
+    items: document.querySelectorAll('#localSavesList .local-save-item').length,
+    empty: !!document.querySelector('#localSavesList .records-empty'),
+    btn: document.getElementById('localSavesBtn').textContent
+  }));
+  assert.equal(cleared.stored, 0);
+  assert.equal(cleared.items, 0);
+  assert.equal(cleared.empty, true);
+  assert.equal(cleared.btn, '💾 本地存档');
+  await closeLocalSaves();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitCloudReady(page);
+  await page.waitForTimeout(700);
+  const afterClearedReload = await page.evaluate(() => ({
+    modalHidden: document.getElementById('localSavesModal').classList.contains('hidden'),
+    btn: document.getElementById('localSavesBtn').textContent,
+    stored: JSON.parse(localStorage.getItem('neon-minesweeper-local-saves-v1') || '[]').length
+  }));
+  assert.equal(afterClearedReload.modalHidden, true, 'no auto-open after all local saves are cleared');
+  assert.equal(afterClearedReload.btn, '💾 本地存档');
+  assert.equal(afterClearedReload.stored, 0);
+
   // 无任何 /api 请求与外部请求
   const apiRequests = requests.filter((r) => r.startsWith('/api/'));
   const externalRequests = requests.filter((r) => !r.startsWith('/'));
