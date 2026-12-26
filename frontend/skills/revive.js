@@ -58,6 +58,8 @@ function createReviveSkill(ctx) {
     ctx.flashScreen('rgba(255,30,60,.58)', p.x / Math.max(1, window.innerWidth) * 100, p.y / Math.max(1, window.innerHeight) * 100);
     if(ctx.dom.board) ctx.restartClass(ctx.dom.board, 'revive-shake', 760);
     ctx.audio.revive();
+    // 仅在真正扣减充能并进入 2 秒复活后播放角色骨骼切入；与既有红闪 / 提示并行，不参与任何规则判定。
+    try { if(ctx.cutin) ctx.cutin.play('revive'); } catch(cutinErr) {}
     breakSafeStreaks();
     if(state.timerId) clearTimeout(state.timerId);
     state.timerId = setTimeout(completeRevive, 2000);

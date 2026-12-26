@@ -119,6 +119,7 @@ function createImmortalSkill(ctx) {
     else { state.chargeClicks = 0; }
     state.usedCount += 1;
     ctx.state.stats.immortalUsed += 1;
+    try { if(ctx.cutin) ctx.cutin.play('immortal'); } catch(cutinErr) {}
     const left = Math.max(0, state.maxUses - state.usedCount);
     const leftTxtZh = left > 0 ? ('剩余 ' + left + ' 次机会') : '本局次数已用尽';
     const leftTxtEn = left > 0 ? (left + ' ' + (left === 1 ? 'use' : 'uses') + ' left') : 'No uses left this round';

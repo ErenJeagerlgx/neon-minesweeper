@@ -106,6 +106,7 @@ function createGuessSkill(ctx) {
     state.usedCount += 1;
     state.creditCount = 0;
     ctx.state.stats.guessUsed += 1;
+    try { if(ctx.cutin) ctx.cutin.play('guess'); } catch(cutinErr) {}
     const nextTh = threshold();
 
     if(c.mine){

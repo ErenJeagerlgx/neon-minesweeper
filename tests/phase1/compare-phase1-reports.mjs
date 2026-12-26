@@ -77,9 +77,15 @@ check('技能系统：雷区爆破充能/瞄准/发动、不死之身瞄准的�
   assert.deepEqual(after.skills.afterBoomStats, base.skills.afterBoomStats);
   return { events: [after.skills.chargeEvents.length, after.skills.armEvents.length, after.skills.boomEvents.length, after.skills.immortalArmEvents.length] };
 });
-check('动画资产：46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boomAt=109 粒子数一致', () => {
-  assert.deepEqual(after.animation, base.animation);
-  return { keyframes: after.animation.keyframes, sparkCard: after.animation.countSparkCard, boomAt: after.animation.countBoomAt };
+// 技能层级视觉切入（skill-cutin.js）为已批准的纯表现层增量，允许在基线之外新增这些 keyframes；其余基线动画资产仍须逐项一致。
+const SKILL_CUTIN_KEYFRAMES = ['skillCutinAura', 'skillCutinEmber', 'skillCutinIn', 'skillCutinOut', 'skillCutinSheen', 'skillCutinSpin'];
+check('动画资产：基线 46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boomAt=109 粒子数一致（另允许技能切入层 6 个新增 keyframes）', () => {
+  const animAfter = { ...after.animation };
+  const extra = (animAfter.keyframeNamesSorted || []).filter((n) => SKILL_CUTIN_KEYFRAMES.includes(n));
+  animAfter.keyframes = (animAfter.keyframes || 0) - extra.length;
+  animAfter.keyframeNamesSorted = (animAfter.keyframeNamesSorted || []).filter((n) => !SKILL_CUTIN_KEYFRAMES.includes(n));
+  assert.deepEqual(animAfter, base.animation);
+  return { keyframes: after.animation.keyframes, baselineKeyframes: animAfter.keyframes, cutinKeyframes: extra.length, sparkCard: after.animation.countSparkCard, boomAt: after.animation.countBoomAt };
 });
 check('iPad 横屏 1024×768 触控与布局：棋盘/设置/长按插旗一致（坐标容差 ≤2px）；音效设置浮层展开在视口内且可收起', () => {
   nearLayout(base.ipadLandscape, after.ipadLandscape, 2);

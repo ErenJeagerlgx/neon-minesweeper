@@ -174,6 +174,7 @@ function createBoomSkill(ctx) {
     ctx.state.previewCenter = null;
     ctx.state.stats.boomUsed += 1;
     ctx.state.stats.boomMines += minesHit;
+    try { if(ctx.cutin) ctx.cutin.play('boom'); } catch(cutinErr) {}
     const nextTh = threshold();
     const canUp = canUpgrade();
     const nextInfo = state.tier < 3 ? BOOM_TIERS[state.tier + 1] : null;

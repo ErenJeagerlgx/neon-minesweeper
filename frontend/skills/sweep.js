@@ -113,6 +113,7 @@ function createSweepSkill(ctx) {
     if(level >= 2) state.usedII = true; else state.usedI = true;
     ctx.state.stats.sweepUsed += 1;
     ctx.state.stats.sweepMines += minesHit;
+    try { if(ctx.cutin) ctx.cutin.play('sweep'); } catch(cutinErr) {}
     const row = Math.floor(center / ctx.state.cols) + 1, col = (center % ctx.state.cols) + 1;
     const label = level >= 2 ? 'II' : 'I';
     const targetTextZh = level >= 2 ? ('第 ' + row + ' 行 + 第 ' + col + ' 列') : ('第 ' + row + ' 行');

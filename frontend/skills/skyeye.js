@@ -236,6 +236,7 @@ function createSkyEyeSkill(ctx) {
     ctx.syncAll();
     startFlashAnims();
     spawnScanOverlay(cells);
+    try { if(ctx.cutin) ctx.cutin.play('skyeye'); } catch(cutinErr) {}
 
     const centerNode = ctx.state.els[center];
     const point = centerNode ? ctx.fx.nodeCenter(centerNode) : null;

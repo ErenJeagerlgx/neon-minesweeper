@@ -5,12 +5,15 @@ const SkillRegistry = createSkillRegistry({
   version: '1.0.0'
 });
 
+const SkillCutin = createSkillCutinService();
+
 const SkillContext = {
   get state(){ return S; },
   get dom(){ return el; },
   get audio(){ return AudioFX; },
   get fx(){ return FX; },
   get registry(){ return SkillRegistry; },
+  get cutin(){ return SkillCutin; },
   bi: BI,
   t: T,
   addLog: addLog,
@@ -40,3 +43,8 @@ SkillRegistry.register(createReviveSkill(SkillContext));
 S.revive = SkillRegistry.getState('revive', SkillContext);
 SkillRegistry.register(createSkyEyeSkill(SkillContext));
 S.skyeye = SkillRegistry.getState('skyeye', SkillContext);
+
+// 技能角色切入层仅订阅生命周期事件清理自身动效，不读取/改动任何技能规则或状态。
+SkillRegistry.subscribe('onRoundEnd', () => { SkillCutin.cancelAll(); });
+SkillRegistry.subscribe('onMinesPlaced', () => { SkillCutin.cancelAll(); });
+['revive', 'boom', 'sweep', 'guess', 'immortal', 'skyeye'].forEach((id) => { SkillCutin.preload(id); });

@@ -11,6 +11,8 @@ export const SKILLS_END = '/* <skills-module:end> */';
 
 export const SKILL_MODULE_FILES = [
   'frontend/skills/contracts.js',
+  'frontend/skills/skill-cutin-assets.js',
+  'frontend/skills/skill-cutin.js',
   'frontend/skills/boom.js',
   'frontend/skills/sweep.js',
   'frontend/skills/guess.js',
