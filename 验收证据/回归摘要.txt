@@ -1,27 +1,36 @@
-回归与双语验收摘要（2026-12-24，3.2.0 最终版，规范入口 index.html）
+回归与验收摘要（2026-12-26，3.7.0 当前版本，main 分支）
 
-一、3.2.0 中英双语专项（tests/test_i18n.js）
-- 结果: RESULT 66/66 passed, exit 0, pageErrors 0, consoleErrors 0
-- 覆盖: 服务端中/英响应与 OAuth 页面、demo 昵称、中文默认→English 切换、localStorage + neon_lang Cookie、HUD/配置/难度/尺寸/guide/log/aria-label、规则弹窗、账号/演示登录、普通与技能模式 win/loss 的 toast/log、技能升级与发动、Revive/Rebirth 覆盖层与浮字英文、英文→中文恢复、实时浮字重绘、战绩弹窗、退出重登恢复 2 局、刷新英文持久化、微信二维码语言切换刷新 state 并完成英文回调、移动端 390×844 与 360×800 无横向溢出且无可见中文
-- 日志: 验收证据/test_i18n.log
+版本状态
+- 仓库 main：3.7.0（feat/unfinished-game-save 已合并 main；发布文档提交见最新 main）
+- 线上生产：仍为 3.6.1；3.7.0 尚未执行远程 D1 迁移、Worker 部署、Cloudflare Pages 发布与国内直连版替换（步骤见 生产部署清单.md）
 
-二、旧玩法与安全回归（全部在 3.2.0 最终 index.html / server.js 上重跑通过）
-- test_core.js        : CORE TESTS 31 PASS 31 FAIL 0 PAGE ERRORS 0
-- test_skills.js      : SKILL BOOM/SWEEP TESTS 16 PASS 16 FAIL 0 PAGE ERRORS 0
-- test_guess.js       : GUESS TESTS 14 PASS 14 FAIL 0 PAGE ERRORS 0
-- test_conflicts.js   : CONFLICTS & FX TESTS 16 PASS 16 FAIL 0 PAGE ERRORS 0 CTX2 ERR 0
-- test_immortal.js    : IMMORTAL TESTS 14 PASS 14 FAIL 0 PAGE ERRORS 0
-- test_revive.js      : REVIVE TESTS 23 PASS 23 FAIL 0 PAGE ERRORS 0
-- test_matrix.js      : MATRIX TESTS 50 PASS 0 FAIL PAGE ERRORS 0
-- test_ipad.js        : IPAD/TOUCH TESTS 10 PASS 10 FAIL 0 PAGE ERRORS 0
-- test_wechat_cloud.js: WECHAT CLOUD TESTS 47 PASS 0 FAIL
-- test_security_audit.js: SECURITY AUDIT 64 PASS, 0 FAIL
-- test_soak.js        : SOAK TEST PASS 720 CYCLES (30+30min accelerated, virtual 60min); avgCycleMs=117.53, worstCycleMs=697.9, pageErrors=[]
-- npm run check       : exit 0（server.js + scripts/selfcheck.js 语法检查）
-- npm run verify      : SELFCHECK 39 PASS, 0 FAIL
-- 日志: 验收证据/旧回归日志/test_core_320.log、test_ipad_320.log、reg2_*.log；验收证据/selfcheck.log
+一、3.7.0 未完成对局云端暂存与恢复 + 紧凑存储
+- 紧凑存储单元测试（tests/cloudflare/unfinished-store.test.mjs）：6/6 PASS
+  - 普通 easy S（8×8）：494 -> 130 字符（-73.7%）
+  - 极端地狱 XXL 技能真实上限（credited 955 + counted 2500）：45421 -> 22715 字符（-50.0%）
+  - 服务端白名单理论极端（credited 5000 + counted 2500 六位数）：74750 -> 40030 字符（-46.4%，低于 48KB）
+  - 旧版完整 JSON 兼容、损坏数据拒绝、非规范 counted 键回退旧格式均通过
+  - 极端 XXL 编解码平均耗时约 3.07ms
+  - 报告：tests/cloudflare/unfinished-store-report.json
+- 未完成对局专项 API / 安全 / 隔离 / 限流测试（tests/cloudflare/run-unfinished-api.mjs）：8/8 PASS
+  - 报告：tests/cloudflare/unfinished-api-report.json
+- 未完成对局专项浏览器 E2E（tests/cloudflare/run-unfinished-e2e.mjs）：7/7 PASS
+  - 覆盖：未开局/游客不触发；技能模式保存并离开 -> 刷新恢复逐字段一致 -> 继续完成并结算上传；不保存清空；pagehide 兜底 + 英文「重新开始」清空单槽；离线待补传；继续游戏与移动端 390×844；真实等待两次 10 秒自动保存、visibilitychange 立即保存、手动保存覆盖同一单槽
+  - 报告：tests/cloudflare/unfinished-e2e-report.json
+- 本地 D1 实测：unfinished_games 落库为紧凑格式 {"f":2,...}，普通对局一行 145 字符
 
-三、3.1.0 历史证据（仍保留在 验收证据/ 与 旧回归日志/）
-- 3.1.0 基线: 真实运行验收 30/30；旧玩法日志 test_*_final.log；旧截图 accept_01..08。
+二、静态检查、构建与全量回归
+- npm run check：通过（60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记；含 0002 迁移、云端段同步、AudioFX / 技能 / 界面演出模块同步）
+- npm run build:site：通过（dist/index.html 558588 字节）
+- npm run build:cn 与 npm run test:cn：通过（dist-cn/index.html 558839 字节；CN_DIRECT_SMOKE_PASS，无 /api 请求，声音设置 3 条滑杆正常）
+- node tests/run-all.mjs：12/12 步通过（约 4 分钟）
+  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能、游戏前端烟测 6/6、既有本地 Worker API/安全 15/15、既有本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 7/7
 
-说明：回归脚本位于开发会话测试目录，属于验收工具，不是项目运行时依赖。全部脚本的 FILE 常量均指向 index.html。
+三、本轮同时修复的工具问题
+- Windows core.autocrlf=true 下 index.html 工作区为 CRLF，模块同步检查脚本按 LF 比较会误报 AudioFX / 技能 / afterglow 不同步
+- 已修复 scripts/audiofx-module.mjs、skills-module.mjs、afterglow-module.mjs 与三个 sync 脚本：读取 index.html 后统一归一化为 LF 再比较（不改变仓库文件内容与线上产物）
+- 修复后 npm run check 与完整 12/12 回归通过
+
+四、历史版本证据
+- 3.6.1 及更早版本：docs/phase1/、docs/phase2/、docs/cn-direct/、docs/部署验收报告.md 与 Git 历史
+- 3.2.0（Node.js + SQLite + 微信登录 / 双语）旧验收摘要与 ZIP 记录已归档在 Git 历史；当前版本以本摘要、验收报告.md 与 docs/phase3/01-未完成对局云端暂存与恢复.md 为准

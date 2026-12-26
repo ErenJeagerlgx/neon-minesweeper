@@ -1,15 +1,31 @@
-最终 ZIP 验收记录（2026-12-24，3.2.0 中英双语版）
-- ZIP 名: neon-minesweeper-cloud-3.2.0.zip
-- 解压目录: /tmp/neon-delivery-accept-320/neon-minesweeper-cloud
-- 解压后运行 npm run check && npm run verify: 语法检查通过；SELFCHECK 39 PASS, 0 FAIL
-- 解压后运行真实运行验收 test_delivery_accept.js: DELIVERY ACCEPTANCE 30 PASS, 0 FAIL
-- 3.2.0 双语专项 test_i18n.js: RESULT 66/66 passed, 0 FAIL
-- 旧玩法与安全回归：core 31/31、skills 16/16、guess 14/14、conflicts 16/16、immortal 14/14、revive 23/23、matrix 50、ipad 10/10、wechat_cloud 47/47、security_audit 64/64、soak 720 cycles PASS
-- 运行时文件 SHA-256（解压副本与项目源文件一致）:
-c08da2deb5818feec6cbf0b0619488f494c4154afaa04c058f3213c20bb0bacc  index.html
-5097cffc40b7261ead54f65f7532c2053badc36368318a5a02e71b6d1ed0fb33  server.js
-741213603bab62fa953bfed3137b8751b1b2ba89810f9fd6fe79e9a29c3fd2c9  scripts/selfcheck.js
-8914371685e293f86e7f520f42854dc6fbb58fff5673d04eac5ec77b85669914  package.json
-b8639405a64021a25a71bd6f50c4b78d656a155f33224ad25e8299e07ef25c63  .env.example
-- 文件行数: index.html 7,259 行 / 401,675 字节；server.js 910 行 / 42,268 字节
-- 验收后仅补充了文档（README/修复记录/验收报告/优化报告/本记录）与验收证据截图/日志；index.html、server.js、scripts/selfcheck.js、package.json、.env.example 与已验收解压副本逐字节一致（SHA-256 相同）。
+最终交付验收记录（2026-12-26，3.7.0 当前版本）
+
+交付形态
+- 交付载体：GitHub 仓库 main 分支（非 ZIP 分发包）；线上仍在运行 3.6.1，3.7.0 待按生产部署清单.md 部署
+- 当前版本号：3.7.0（README 标题与当前版本、package.json、package-lock.json 根版本、CHANGELOG.md 最新条目一致）
+- 数据库迁移：新增 migrations/0002_unfinished_games.sql（本地已应用并通过测试；远程 D1 尚未执行，部署时先备份再迁移）
+
+验收命令与结果
+1. npm run check
+   - 通过：60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记（含 0002_unfinished_games.sql、云端段同步、AudioFX / 技能 / afterglow 同步）
+2. node tests/cloudflare/unfinished-store.test.mjs
+   - 6/6 PASS；报告 tests/cloudflare/unfinished-store-report.json
+   - 普通 8×8：494 -> 130 字符；极端 XXL 真实上限：45421 -> 22715 字符；服务端理论极端：74750 -> 40030 字符；平均编解码约 3ms
+3. node tests/run-all.mjs
+   - 12/12 步通过
+   - 包括：第一阶段 11/11 + 对照 11/11；音乐与声音设置 7/7；A/B 性能；游戏烟测 6/6；本地 Worker API/安全 15/15；本地浏览器 E2E 10/10；未完成对局 API 8/8；未完成对局 E2E 7/7
+4. npm run build:site / npm run build:cn / npm run test:cn
+   - 通过；dist/index.html 558588 字节；dist-cn/index.html 558839 字节；CN_DIRECT_SMOKE_PASS
+5. 本地 D1 实测
+   - unfinished_games 单行 game_json 为紧凑格式 {"f":2,...}，普通对局 145 字符；同一账号仅一行（user_id 主键单槽）
+
+关键验收结论
+- 未完成对局：关闭保存弹窗、直接关闭 pagehide 兜底、下次登录恢复、重新开始 / 新开局 / 结算清空、10 秒自动保存、visibilitychange 立即保存、手动保存覆盖同一槽位、离线本地待补传均通过 E2E。
+- 存档体积：D1 每账号单槽，真实对局最大约 22.9KB（22.7KB JSON + 约 0.2KB 表列 / 索引），服务端理论最大约 40.2KB，旧版硬上限约 48KB；API / 前端仍使用完整快照结构，旧版完整 JSON 兼容读取。
+- 既有成果：第一阶段 AudioFX、BGM / 三路音量、第二阶段技能注册中心与六个技能、3.6.1 界面演出均保留，数值 / 规则 / 文案 / 布局 / 音效 / 动画未改动。
+- 工具修复：修复 Windows CRLF 下模块同步检查误报（只归一化比较，不改运行时代码）。
+
+尚未完成 / 验收边界
+- 3.7.0 尚未部署到 Cloudflare 生产环境（远程 D1 0002 迁移、Worker 部署、Pages 手动发布）与国内直连版替换；上线后需按 生产部署清单.md 做真实浏览器冒烟。
+- 浏览器原生离开确认框无法自动化点击；真实 iPad / Safari 与真实线上 Worker 的 3.7.0 未完成对局流程待上线后复验。
+- 历史 3.2.0 ZIP 验收原文已归档在 Git 历史；当前交付不再使用 ZIP 包。
