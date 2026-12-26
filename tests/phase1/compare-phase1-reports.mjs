@@ -78,8 +78,8 @@ check('技能系统：雷区爆破充能/瞄准/发动、不死之身瞄准的�
   return { events: [after.skills.chargeEvents.length, after.skills.armEvents.length, after.skills.boomEvents.length, after.skills.immortalArmEvents.length] };
 });
 // 技能层级视觉切入（skill-cutin.js）为已批准的纯表现层增量，允许在基线之外新增这些 keyframes；其余基线动画资产仍须逐项一致。
-const SKILL_CUTIN_KEYFRAMES = ['skillCutinAura', 'skillCutinEmber', 'skillCutinIn', 'skillCutinOut', 'skillCutinSheen', 'skillCutinSpin'];
-check('动画资产：基线 46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boomAt=109 粒子数一致（另允许技能切入层 6 个新增 keyframes）', () => {
+const SKILL_CUTIN_KEYFRAMES = ['skillCutinAura', 'skillCutinBloom', 'skillCutinEmber', 'skillCutinGround', 'skillCutinIn', 'skillCutinOut', 'skillCutinSheen', 'skillCutinSpin'];
+check('动画资产：基线 46 个 CSS keyframes、FX 接口键、sparkCard=17 与 boomAt=109 粒子数一致（另允许技能切入层表现层 keyframes）', () => {
   const animAfter = { ...after.animation };
   const extra = (animAfter.keyframeNamesSorted || []).filter((n) => SKILL_CUTIN_KEYFRAMES.includes(n));
   animAfter.keyframes = (animAfter.keyframes || 0) - extra.length;

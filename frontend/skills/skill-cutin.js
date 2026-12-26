@@ -21,6 +21,13 @@ function cutinSampleKeys(u, keys) {
   }
   return keys[keys.length - 1][1];
 }
+function cutinHexToRgba(hex, alpha) {
+  const raw = String(hex || '').replace('#', '');
+  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+  const n = parseInt(full, 16);
+  if (full.length !== 6 || !isFinite(n)) return 'rgba(255,255,255,' + alpha + ')';
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+}
 
 // 首个验收角色：起死回生（红金凤凰医疗少女）
 const SKILL_CUTIN_REVIVE_BURST = {
@@ -1174,26 +1181,26 @@ function ensureSkillCutinStyles() {
   style.id = 'skill-cutin-style';
   style.textContent = `
 .skill-cutin-layer{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden;contain:strict;-webkit-user-select:none;user-select:none}
-.skill-cutin-card{--cutin-in-x:64px;--cutin-in-y:12px;--cutin-in-r:1.2deg;--cutin-c1:#ff3d5f;--cutin-c2:#ffb347;--cutin-c3:#ffe7bd;--cutin-panel:rgba(28,8,18,.8);position:absolute;opacity:0;will-change:transform,opacity;isolation:isolate}
+.skill-cutin-card{--cutin-in-x:64px;--cutin-in-y:12px;--cutin-in-r:1.2deg;--cutin-c1:#ff3d5f;--cutin-c2:#ffb347;--cutin-c3:#ffe7bd;--cutin-glow:rgba(255,61,95,.62);--cutin-glow-soft:rgba(255,61,95,.3);position:absolute;opacity:0;will-change:transform,opacity;isolation:isolate}
 .skill-cutin-card.is-in{animation:skillCutinIn .4s cubic-bezier(.17,.84,.28,1) both}
 .skill-cutin-card.is-out{animation:skillCutinOut .44s cubic-bezier(.45,.02,.72,.42) both}
 @keyframes skillCutinIn{0%{opacity:0;transform:translate3d(var(--cutin-in-x),var(--cutin-in-y),0) scale(.93) rotate(var(--cutin-in-r))}62%{opacity:1;transform:translate3d(0,-5px,0) scale(1.012) rotate(0deg)}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
 @keyframes skillCutinOut{0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}100%{opacity:0;transform:translate3d(calc(var(--cutin-in-x) * .45),-18px,0) scale(.965) rotate(calc(var(--cutin-in-r) * -.6))}}
-.skill-cutin-panel{position:absolute;left:-12%;right:-12%;top:8%;bottom:2%;z-index:-2;background:linear-gradient(164deg,var(--cutin-panel) 0%,rgba(8,8,20,.62) 48%,var(--cutin-panel) 100%);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);box-shadow:0 0 50px rgba(0,0,0,.35)}
-.skill-cutin-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.07) 38%,transparent 52%,rgba(255,255,255,.035) 64%,transparent 76%);mix-blend-mode:screen}
-.skill-cutin-aura{position:absolute;z-index:-3;left:50%;top:52%;width:190%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,110,110,.36) 0%,rgba(255,120,90,.2) 26%,rgba(255,70,90,.08) 48%,transparent 68%);filter:blur(10px);pointer-events:none;animation:skillCutinAura 2.2s ease-in-out infinite alternate}
-@keyframes skillCutinAura{0%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
-.skill-cutin-ring{position:absolute;left:50%;top:49%;width:92%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,var(--cutin-c2) 42deg,transparent 108deg,var(--cutin-c1) 190deg,transparent 260deg,var(--cutin-c3) 330deg,transparent 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:.68;animation:skillCutinSpin 7s linear infinite}
-.skill-cutin-ring.r2{width:74%;opacity:.42;animation-duration:10s;animation-direction:reverse}
+.skill-cutin-aura{position:absolute;z-index:-3;left:50%;top:52%;width:205%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,110,110,.36) 0%,rgba(255,120,90,.2) 26%,rgba(255,70,90,.08) 48%,transparent 68%);filter:blur(18px);pointer-events:none;opacity:.92;animation:skillCutinAura 2.2s ease-in-out infinite alternate}
+@keyframes skillCutinAura{0%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}100%{opacity:.95;transform:translate(-50%,-50%) scale(1.08)}}
+.skill-cutin-ground{position:absolute;z-index:-1;left:50%;bottom:2%;width:82%;height:14%;transform:translateX(-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,var(--cutin-glow) 0%,var(--cutin-glow-soft) 34%,transparent 72%);filter:blur(10px);opacity:.5;animation:skillCutinGround 2.4s ease-in-out infinite alternate}
+@keyframes skillCutinGround{0%{opacity:.32;transform:translateX(-50%) scaleX(.86)}100%{opacity:.58;transform:translateX(-50%) scaleX(1.06)}}
+.skill-cutin-bloom{position:absolute;z-index:-2;left:50%;top:46%;width:136%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.46) 0%,rgba(255,255,255,.16) 22%,transparent 58%);filter:blur(9px);opacity:0;animation:skillCutinBloom 1.9s cubic-bezier(.2,.7,.2,1) .1s both}
+@keyframes skillCutinBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}22%{opacity:.72;transform:translate(-50%,-50%) scale(1.02)}48%{opacity:.36;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.34)}}
+.skill-cutin-ring{position:absolute;left:50%;top:49%;width:96%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0deg,var(--cutin-c2) 42deg,transparent 108deg,var(--cutin-c1) 190deg,transparent 260deg,var(--cutin-c3) 330deg,transparent 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:.64;animation:skillCutinSpin 7s linear infinite}
+.skill-cutin-ring.r2{width:76%;opacity:.38;animation-duration:10s;animation-direction:reverse}
 @keyframes skillCutinSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.skill-cutin-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 9px rgba(255,120,88,.4)) drop-shadow(0 0 30px rgba(255,60,90,.26))}
-.skill-cutin-sheen{position:absolute;inset:-4%;z-index:2;pointer-events:none;background:linear-gradient(108deg,transparent 32%,rgba(255,240,205,.32) 46%,rgba(255,190,130,.12) 52%,transparent 64%);transform:translateX(-130%);animation:skillCutinSheen .95s cubic-bezier(.3,.1,.3,1) .16s both;mix-blend-mode:screen}
-@keyframes skillCutinSheen{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
-.skill-cutin-embers{position:absolute;inset:6% -6% 0 -6%;pointer-events:none;overflow:hidden;z-index:3}
-.skill-cutin-ember{position:absolute;left:var(--ex);bottom:6%;width:var(--es);height:var(--es);border-radius:50%;background:var(--cutin-c2);box-shadow:0 0 7px var(--cutin-c1),0 0 14px rgba(255,120,80,.6);opacity:0;animation:skillCutinEmber var(--ed) cubic-bezier(.18,.6,.35,1) var(--dl) infinite}
+.skill-cutin-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 7px var(--cutin-glow)) drop-shadow(0 0 26px var(--cutin-glow-soft))}
+.skill-cutin-embers{position:absolute;inset:-6% -10% 0 -10%;pointer-events:none;overflow:visible;z-index:3}
+.skill-cutin-ember{position:absolute;left:var(--ex);bottom:6%;width:var(--es);height:var(--es);border-radius:50%;background:var(--cutin-c2);box-shadow:0 0 7px var(--cutin-glow),0 0 16px var(--cutin-glow-soft);opacity:0;animation:skillCutinEmber var(--ed) cubic-bezier(.18,.6,.35,1) var(--dl) infinite}
 @keyframes skillCutinEmber{0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}18%{opacity:.95}70%{opacity:.75}100%{opacity:0;transform:translate3d(var(--ex2),-150px,0) scale(.2)}}
-.skill-cutin-static{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 16px rgba(255,110,80,.4))}
-@media (prefers-reduced-motion: reduce){.skill-cutin-card.is-in,.skill-cutin-card.is-out{transition:opacity .25s ease;animation:none}.skill-cutin-card.is-in{opacity:1}.skill-cutin-card.is-out{opacity:0}.skill-cutin-aura,.skill-cutin-ring,.skill-cutin-sheen,.skill-cutin-ember{animation:none;display:none}}
+.skill-cutin-static{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px var(--cutin-glow)) drop-shadow(0 0 30px var(--cutin-glow-soft))}
+@media (prefers-reduced-motion: reduce){.skill-cutin-card.is-in,.skill-cutin-card.is-out{transition:opacity .25s ease;animation:none}.skill-cutin-card.is-in{opacity:1}.skill-cutin-card.is-out{opacity:0}.skill-cutin-aura,.skill-cutin-ground,.skill-cutin-bloom,.skill-cutin-ring,.skill-cutin-ember{animation:none;display:none}}
 `;
   doc.head.appendChild(style);
   SKILL_CUTIN_STYLE_READY = true;
@@ -1223,6 +1230,7 @@ function createSkillCutinService() {
     if (a.endTimer) clearTimeout(a.endTimer);
     try { if (a.stage) a.stage.destroy(); } catch (e) {}
     try { if (a.onResize) window.removeEventListener('resize', a.onResize); } catch (e) {}
+    try { if (a.layoutObs) a.layoutObs.disconnect(); } catch (e) {}
     try { if (a.layer && a.layer.parentNode) a.layer.parentNode.removeChild(a.layer); } catch (e) {}
   }
 
@@ -1232,50 +1240,46 @@ function createSkillCutinService() {
     const W = window.innerWidth, H = window.innerHeight;
     const card = a.card;
     const board = document.getElementById('board');
-    const playPanel = board && board.closest ? board.closest('.play-panel') : null;
-    const sideCol = document.querySelector ? document.querySelector('.side-col') : null;
+    const scroll = document.getElementById('boardScroll');
     const boardRect = board ? board.getBoundingClientRect() : null;
-    const panelRect = playPanel ? playPanel.getBoundingClientRect() : boardRect;
-    const sideRect = sideCol ? sideCol.getBoundingClientRect() : null;
+    const scrollRect = scroll ? scroll.getBoundingClientRect() : null;
 
-    // 桌面：优先落在棋盘侧边真正空白的区域（棋盘与主面板边框之间，或页面左右留白），不压住棋盘与侧栏。
-    const spaces = [];
-    if (boardRect && panelRect) {
-      spaces.push({ x: panelRect.left, width: boardRect.left - panelRect.left - 14 });
-      spaces.push({ x: boardRect.right + 14, width: panelRect.right - boardRect.right - 14 });
-      spaces.push({ x: 8, width: panelRect.left - 8 });
-      if (sideRect) spaces.push({ x: sideRect.right + 14, width: W - sideRect.right - 22 });
-      else spaces.push({ x: panelRect.right + 14, width: W - panelRect.right - 22 });
+    // 人物固定出现在棋盘可见区域的正中心（大棋盘/缩放时取当前可见棋盘范围），不再躲到旁边空白区。
+    let left = 0, top = 0, right = W, bottom = H;
+    if (boardRect && boardRect.width > 0 && boardRect.height > 0) {
+      left = scrollRect ? Math.max(boardRect.left, scrollRect.left) : boardRect.left;
+      right = scrollRect ? Math.min(boardRect.right, scrollRect.right) : boardRect.right;
+      top = scrollRect ? Math.max(boardRect.top, scrollRect.top) : boardRect.top;
+      bottom = scrollRect ? Math.min(boardRect.bottom, scrollRect.bottom) : boardRect.bottom;
+      if (right - left < 40 || bottom - top < 40) { left = 0; right = W; top = 0; bottom = H; }
     }
-    const desiredW = Math.min(440, Math.max(230, H * 0.58 * 2 / 3));
-    let best = null;
-    if (W >= 1000 && boardRect) {
-      for (const s of spaces) {
-        if (!(s.width >= 190)) continue;
-        if (!best || s.width > best.width) best = s;
-      }
-    }
-    let w, h, x, y, fromX = 64, fromR = 1.25;
-    if (best) {
-      w = Math.min(desiredW, best.width);
-      h = w * 1.5;
-      const maxH = H - 92;
-      if (h > maxH) { h = maxH; w = h / 1.5; }
-      x = best.x + (best.width - w) / 2;
-      y = Math.max(74, (H - h) / 2 - 6);
-      fromX = x + w * 0.5 < W * 0.5 ? -64 : 64;
-      fromR = fromX < 0 ? -1.25 : 1.25;
+    left = Math.max(8, Math.min(W - 48, left));
+    right = Math.min(W - 8, Math.max(48, right));
+    top = Math.max(64, Math.min(H - 80, top));
+    bottom = Math.min(H - 8, Math.max(140, bottom));
+    if (right - left < 80) { left = 8; right = W - 8; }
+    if (bottom - top < 120) { top = 64; bottom = H - 8; }
+    const visW = Math.max(60, right - left);
+    const visH = Math.max(120, bottom - top);
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+
+    let w;
+    if (W >= 760) {
+      const maxH = Math.max(180, Math.min(visH * 0.86, H - 84));
+      w = Math.min(440, maxH / 1.5, visW * 0.62);
+      w = Math.max(170, w);
     } else {
-      // 手机 / iPad / 无侧边空白的窄桌面：缩小到右上角，不遮住棋盘中心与底部技能栏。
-      // 平板/窄桌面比手机略收窄，尽量少压住右侧设置栏。
-      w = Math.max(150, Math.min(W >= 760 ? 204 : 232, W * 0.4));
-      h = w * 1.5;
-      x = W - w - 10;
-      const header = document.querySelector ? document.querySelector('.topbar') : null;
-      const headerBottom = header ? header.getBoundingClientRect().bottom : 58;
-      y = Math.max(58, Math.min(116, Math.max(headerBottom + 8, H * 0.09)));
-      fromX = 42; fromR = 1.1;
+      const maxH = Math.max(160, Math.min(visH * 0.78, H - 120));
+      w = Math.min(236, W * 0.5, maxH / 1.5);
+      w = Math.max(140, w);
     }
+    const h = w * 1.5;
+    const x = Math.max(8, Math.min(W - w - 8, cx - w / 2));
+    const y = Math.max(64, Math.min(H - h - 8, cy - h / 2));
+    const fromX = cx < W * 0.5 ? -64 : 64;
+    const fromR = fromX < 0 ? -1.25 : 1.25;
+
     card.style.left = Math.round(x) + 'px';
     card.style.top = Math.round(y) + 'px';
     card.style.width = Math.round(w) + 'px';
@@ -1303,16 +1307,31 @@ function createSkillCutinService() {
     card.style.setProperty('--cutin-c1', rig.palette.c1);
     card.style.setProperty('--cutin-c2', rig.palette.c2);
     card.style.setProperty('--cutin-c3', rig.palette.c3);
-    card.style.setProperty('--cutin-panel', rig.palette.panel);
+    card.style.setProperty('--cutin-glow', cutinHexToRgba(rig.palette.c1, 0.62));
+    card.style.setProperty('--cutin-glow-soft', cutinHexToRgba(rig.palette.c1, 0.3));
     layer.appendChild(card);
 
-    const panel = doc.createElement('div'); panel.className = 'skill-cutin-panel'; card.appendChild(panel);
+    // 只保留无边界的光影层：柔和背光、中心光晕、脚下光池、旋转光环与光尘，不绘制任何底板或矩形背景。
     const aura = doc.createElement('div'); aura.className = 'skill-cutin-aura'; if (rig.palette.aura) aura.style.background = rig.palette.aura; card.appendChild(aura);
+    const ground = doc.createElement('div'); ground.className = 'skill-cutin-ground'; card.appendChild(ground);
+    const bloom = doc.createElement('div'); bloom.className = 'skill-cutin-bloom';
+    bloom.style.background = 'radial-gradient(circle,rgba(255,255,255,.46) 0%,' + cutinHexToRgba(rig.palette.c2, 0.22) + ' 22%,' + cutinHexToRgba(rig.palette.c1, 0.12) + ' 42%,transparent 64%)';
+    card.appendChild(bloom);
     const ring1 = doc.createElement('div'); ring1.className = 'skill-cutin-ring'; card.appendChild(ring1);
     const ring2 = doc.createElement('div'); ring2.className = 'skill-cutin-ring r2'; card.appendChild(ring2);
 
-    const rec = { token, layer, card, stage: null, exitTimer: 0, endTimer: 0, onResize: null };
+    const rec = { token, layer, card, stage: null, exitTimer: 0, endTimer: 0, onResize: null, layoutObs: null };
     active = rec;
+    // 棋盘尺寸/位置在对局首次排版后仍可能变化（例如冷启动字体/面板稳定），尺寸变化时把人物重新对回可见棋盘中心。
+    if (typeof ResizeObserver === 'function') {
+      try {
+        rec.layoutObs = new ResizeObserver(() => { if (active === rec) layoutActive(); });
+        const boardEl = doc.getElementById('board');
+        const scrollEl = doc.getElementById('boardScroll');
+        if (boardEl) rec.layoutObs.observe(boardEl);
+        if (scrollEl) rec.layoutObs.observe(scrollEl);
+      } catch (e) { rec.layoutObs = null; }
+    }
 
     // 减少动态效果偏好：直接降级为静帧淡入；其余环境优先 WebGL，被禁用时舞台内部自动切 Canvas2D 蒙皮。
     if (reduce) {
@@ -1331,7 +1350,6 @@ function createSkillCutinService() {
     const canvas = doc.createElement('canvas');
     canvas.className = 'skill-cutin-canvas';
     card.appendChild(canvas);
-    const sheen = doc.createElement('div'); sheen.className = 'skill-cutin-sheen'; card.appendChild(sheen);
     const embers = doc.createElement('div'); embers.className = 'skill-cutin-embers'; card.appendChild(embers);
     for (let i = 0; i < 16; i++) {
       // 确定性伪随机：不使用 Math.random，避免打乱游戏/测试既有的随机序列。
