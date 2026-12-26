@@ -270,11 +270,15 @@ async function main() {
       if (S.boom.usedCount < 1) throw new Error('boom was not used');
 
       // 在真实棋盘上插对两面旗（会触发起死回生正确标记计数）
+      // 注意：无解二选一目标 A/B 被游戏设计禁止插旗（插旗不改变逻辑），随机棋盘命中时跳过，避免测试偶发失败
+      const cand = S.candidate;
+      const isGuessTarget = (i) => !!(cand && (i === cand.a || i === cand.b));
       const mineIdxs = [];
       for (let i = 0; i < S.cells.length && mineIdxs.length < 2; i++) {
-        if (S.cells[i].mine && !S.cells[i].revealed && !S.cells[i].flagged) mineIdxs.push(i);
+        if (S.cells[i].mine && !S.cells[i].revealed && !S.cells[i].flagged && !isGuessTarget(i)) mineIdxs.push(i);
       }
       for (const idx of mineIdxs) nm.toggleFlag(idx);
+      if (mineIdxs.length !== 2 || mineIdxs.some((idx) => !S.cells[idx].flagged)) throw new Error('failed to flag two non-guess-target mines');
 
       // 非默认技能持久状态夹具（验证导出/服务端规范化/恢复导入全链路）
       S.boom.chargeClicks = 3;
