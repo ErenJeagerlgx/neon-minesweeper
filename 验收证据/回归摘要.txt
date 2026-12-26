@@ -1,31 +1,31 @@
-回归与验收摘要（2026-12-26，3.8.0 当前版本，main 分支）
+回归与验收摘要（2026-12-26，3.9.0 当前版本，main 分支）
 
 版本与线上状态
-- 仓库 main：3.8.0（feature/cn-direct-local-saves 提交 df06e74 已合并 main；发布文档提交见最新 main）
-- Cloudflare 完整版线上：3.8.0（Worker neon-minesweeper-api Version ID ca52dd2a-7e43-48e9-b372-2d7d45b964ef；Pages Production af653288.neon-minesweeper.pages.dev；远程 D1 已应用 0002_unfinished_games.sql）
-- 国内直连版线上：3.8.0（https://gicp.fun/s/uz0iu2 -> 200，580,482 字节，SHA-256 6b2541fce04f0a15cfcfc1f3e41a7cc13a534562b3699fc2a46f75b10bde3f8d，与 dist-cn/index.html 一致）
+- 仓库 main：3.9.0（功能分支 feat/intl-unfinished-upload-btn 提交 788ed27 已合并；发布文档见最新 main）
+- Cloudflare 完整版线上：3.9.0（Pages 最新 Production 部署 547330cb.neon-minesweeper.pages.dev；Worker 无变更保持 ca52dd2a-7e43-48e9-b372-2d7d45b964ef；D1 未迁移、未写入）
+- 国内直连版线上：3.9.0（https://gicp.fun/s/uz0iu2 -> 200，585,540 字节，SHA-256 b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7，与 dist-cn/index.html 一致）
+- Cloudflare 线上文件：585,289 字节，SHA-256 b171cb1128ba099d7dd0c6c5c30de6626a4766a765a439c51fc6ddf7874c68b8，与本地 dist/index.html 一致
 
 一、本地自动化测试
-- npm run check：通过（60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记；含 0002 迁移、云端段同步、AudioFX / 技能 / 界面演出模块同步）
-- node tests/run-all.mjs：12/12 步通过（225.2 秒）
-  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 15/15、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 7/7
-  - 云端 E2E 新增断言：Cloudflare 完整版 #localSavesBtn 隐藏，且不写入 neon-minesweeper-local-saves-v1
-- npm run build:cn 与 npm run test:cn：通过（dist-cn/index.html 580,482 字节；CN_DIRECT_SMOKE_PASS）
-  - 连续保存 5 次生成 5 条独立存档（无数量上限）；第 6 局保存后刷新自动列出 6 条；点击恢复普通模式入门 M（42 秒计时续接）；切换标记模式后读取技能模式困难 XL 存档，自动保留当前对局（存储 7 条）并逐字段恢复棋盘 / 技能 / 缩放 / 标记模式 / 83 秒计时；中英文面板切换；390×844 移动端不溢出；单条删除；两步确认清空；清空后刷新不再自动弹窗；全程仅 3 次页面请求，无 /api 与外部请求
+- npm run check：通过（60/60 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
+- node tests/run-all.mjs：12/12 步通过（210.5 秒）
+  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 15/15、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
+- npm run build:cn 与 npm run test:cn：通过（dist-cn/index.html 585,540 字节；CN_DIRECT_SMOKE_PASS）
 
-二、3.8.0 国内直连版本地多存档
-- 入口仅国内直连版可见（Cloud.disabled=true）；存储键 localStorage['neon-minesweeper-local-saves-v1']；复用既有快照序列化 / 校验 / 恢复；数量不设应用层上限，仅受浏览器 localStorage 容量限制，容量不足时提示失败并保留原有存档
-- 下次打开页面存在有效存档时自动列出；点击「继续此局」恢复并继续计时、结算与技能逻辑；读取前自动保留内容不同的当前对局；支持单条删除与 3.5 秒内二次确认清空；读取不删除原存档
+二、3.9.0 国际版手动「☁️ 上传对局」功能
+- 仅 Cloudflare 国际版且已登录时显示；游客与国内直连版隐藏，未登录布局保持与 3.8.0 一致（第一阶段布局对照通过，坐标容差 ≤2px）
+- 进行中点击上传：复用 POST /api/unfinished 单账号单槽，覆盖自动保存的同一存档；不弹窗、不打断计时与操作，成功提示「当前对局已上传到云端，下次登录后可继续」
+- 上传成功后当前状态视为已保存，关闭页面不重复提示；局面变化后恢复保存选择提示；再次上传可再次放行
+- 未开局提示「尚未开局：开始并翻开第一格后可上传」；已结算提示「当前对局已结算，不能上传未完成对局」；结算演出中提示稍后上传；均不发起上传
+- 离线 / 网络失败写入本机待补传草稿并提示「网络异常，本局已暂存在本机；下次联网打开并登录后会补传」
+- E2E 08 覆盖：按钮可见与文案 / title、未开局保护、进行中上传保留 playing 与计时器、关闭不重复提示、局面变化恢复提示、二次上传覆盖同一云端单槽（flagMode=true、elapsed>=95）、已结算保护、离线本机草稿与联网清理
+- 国内直连冒烟新增断言 #unfinishedUploadBtn 始终隐藏；Cloudflare 基础 E2E 断言游客态隐藏
 
 三、生产部署实测（2026-12-26）
-- 迁移前 D1 备份：backups/neon-minesweeper-remote-20261226T085138Z.sql（36,785 字节，12 表 / 167 条 INSERT，SHA-256 a4d2ddcd0a1e41401c040a24353332b003b05983e44b3cf2440b941e639476f3）
-- 远程迁移：0002_unfinished_games.sql 已应用；unfinished_games 表与 idx_unfinished_games_updated_at 索引存在；迁移前后 users=3 / scores=19 / bests=4 一致
-- Worker：健康接口 storage=d1，wechatConfigured=false，demoLogin=false；/api/state 返回 unfinished:null；POST /api/unfinished 缺 CSRF 或非法 Origin 返回 403，带 CSRF 与同源 Origin 的未登录请求返回 401；管理员指标接口鉴权通过
-- Cloudflare Pages：自定义域 https://neon.luangaoxiang.ccwu.cc/ 与 https://neon-minesweeper.pages.dev/ 均 200（580,231 字节）；代理 Headless Edge 实测 cloud.ready=true、账号按钮可见、本地存档按钮隐藏、本地存档键为 null；应用代码零错误（Cloudflare 自动注入的 Web Analytics beacon 在本机代理下仍有已知 ERR_SSL_PROTOCOL_ERROR 外部诊断）
-- 国内直连版：花生壳资源 1798117169599095956 更新成功（effective=settled）；无代理 curl 直连 0.608 秒；无代理 Headless Edge 实测 903ms 加载、无跨站请求、零控制台错误、账号入口隐藏；保存技能模式困难 XL（28×28 / 137 雷、65 秒、标记模式）→ 刷新自动弹出本地存档列表（1 条）→ 点击「继续此局」恢复状态逐项一致且棋盘逐格一致（elapsed=65、flagMode=true）
-- 上线后 D1 备份：backups/neon-minesweeper-remote-20261226T085659Z.sql（38,042 字节，13 表 / 172 条 INSERT，SHA-256 40a025e6b8dda3a469707398f11546b3641ced33adcf8193b932ef236cc290d6）
+- Cloudflare Pages：手动发布 Production 547330cb.neon-minesweeper.pages.dev；自定义域 https://neon.luangaoxiang.ccwu.cc/ 与 https://neon-minesweeper.pages.dev/ 均 200（585,289 字节）；HTML 含 #unfinishedUploadBtn 与「☁️ 上传对局」；本机代理 Headless Edge 实测 cloud.ready=true、cloud.disabled=false、账号入口可见、游客态上传按钮隐藏、本地存档按钮隐藏、应用零错误
+- Worker：无代码 / 接口 / 数据库变更，保持 ca52dd2a-7e43-48e9-b372-2d7d45b964ef；/api/health 200（ok=true、storage=d1、environment=production、turnstileConfigured=true）
+- 国内直连版：花生壳资源 1798117169599095956 更新成功（effective=settled）；无代理 curl 直连 0.551 秒返回 200、585,540 字节、SHA-256 与本地一致；无代理 Headless Edge 实测约 1083ms、cloud.disabled=true、cloud.ready=true、上传按钮隐藏、本地存档可见、跨站请求 0、控制台错误 0
 
 四、历史版本证据
-- 3.7.0：未完成对局云端暂存与恢复 + 紧凑存储（见 docs/phase3/01-未完成对局云端暂存与恢复.md、tests/cloudflare/unfinished-*-report.json）
-- 3.6.1 及更早版本：docs/phase1/、docs/phase2/、docs/cn-direct/、docs/部署验收报告.md 与 Git 历史
-- 3.2.0（Node.js + SQLite + 微信登录 / 双语）旧验收摘要与 ZIP 记录已归档在 Git 历史；当前版本以本摘要、验收报告.md 与生产部署清单.md 为准
+- 3.8.0：国内直连版本地多存档、3.7.0 云端未完成对局与紧凑存储、D1 迁移与备份记录见 CHANGELOG.md、docs/部署验收报告.md、docs/cn-direct/国内直连版说明.md、docs/phase3/01-未完成对局云端暂存与恢复.md 与 Git 历史
+- 3.6.1 及更早版本：docs/phase1/、docs/phase2/、docs/ 下基线报告与 Git 历史

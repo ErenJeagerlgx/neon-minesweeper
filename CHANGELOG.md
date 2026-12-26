@@ -6,12 +6,30 @@
 
 ## [Unreleased]
 
+### Planned
+- 观测 24 小时 Cloudflare Workers / D1 免费额度与错误率；继续按 `docs/模块化架构与迁移路线图.md` 推进模块化。
+
+## [3.9.0] - 2026-12-26
+
 ### Added
 - **Cloudflare 国际版手动「上传对局」按钮**：已登录且对局进行中时，点击棋盘工具栏「☁️ 上传对局」可手动把当前未完成对局上传到云端（复用 `POST /api/unfinished` 单账号单槽，覆盖自动保存的同一存档）；上传成功后提示并视为已保存，不打断计时与操作；局面发生变化后再次关闭仍会提示保存选择；未开局、已结算或结算演出进行中时给出提示且不上传；离线时写入本机待补传草稿并提示，下次联网登录自动补传。游客、国内直连版不显示该按钮。
 - 未完成对局浏览器 E2E 扩展至 8 项，新增覆盖：游客不显示按钮、已登录显示按钮、未开局与已结算保护、手动上传并覆盖同一云端单槽、上传后关闭不重复提示、局面变化后恢复提示、离线本机兜底；Cloudflare 基础 E2E 与国内直连冒烟分别断言国际版游客状态隐藏、国内直连版始终隐藏该按钮。
 
-### Planned
-- 观测 24 小时 Cloudflare Workers / D1 免费额度与错误率；继续按 `docs/模块化架构与迁移路线图.md` 推进模块化。
+### Changed
+- 合并功能分支 `feat/intl-unfinished-upload-btn`（提交 `788ed27`）到 `main`，统一更新对外版本号为 **3.9.0**（`README.md` 标题与当前版本、`package.json`、`package-lock.json` 根版本、`CHANGELOG.md` 本条目与 README 文档索引）。
+- 不修改数据库结构、云端 API 契约、Worker 代码、用户数据与既有技能 / 音效 / 文案；手工上传与自动保存共用同一云端单槽。
+
+### Deployed
+- **3.9.0 已部署上线**：
+  - Cloudflare Pages 已手动发布 Production：部署 `547330cb.neon-minesweeper.pages.dev`；自定义域 `https://neon.luangaoxiang.ccwu.cc/` 与 `https://neon-minesweeper.pages.dev/` 均 200（585,289 字节，SHA-256 `b171cb1128ba099d7dd0c6c5c30de6626a4766a765a439c51fc6ddf7874c68b8`，与本地 `dist/index.html` 一致）；本机代理 Headless Edge 实测 `cloud.ready=true`、账号入口可见、游客状态下上传对局按钮隐藏（登录后显示）、本地存档入口隐藏、应用零错误。
+  - Worker `neon-minesweeper-api` 无代码 / 接口 / 数据库变更，保持 Version ID `ca52dd2a-7e43-48e9-b372-2d7d45b964ef`；`/api/health` 200 且 `storage=d1`；未执行 D1 迁移或数据写入。
+  - 国内直连版同步重建并更新花生壳资源 `1798117169599095956`；`https://gicp.fun/s/uz0iu2` 200（585,540 字节，SHA-256 `b1c59e85d28fbf693ca8f5b58d3d75998086f0952f2bc094429fd78af0135db7`，与本地 `dist-cn/index.html` 一致），无代理 Edge 实测加载约 1083ms、无外部请求、零控制台错误、`cloud.disabled=true`、上传对局按钮隐藏、本地存档入口可见。
+
+### Verified
+- `npm run check`：60 个 JS/MJS 文件与配置 / 迁移 / 前端标记检查通过。
+- `node tests/run-all.mjs`：**12/12 步全部通过**（210.5 秒），含静态检查、紧凑存储单测 6/6、构建、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、游戏烟测 6/6、本地 API 15/15、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8。
+- Cloudflare E2E 断言基础游客态 `#unfinishedUploadBtn` 隐藏、完整版本地存档入口隐藏；未完成对局 E2E 覆盖已登录手动上传、覆盖同一云端单槽、上传后关闭不重复提示、局面变化恢复提示、未开局 / 已结算保护、离线本机草稿兜底；国内直连冒烟通过并断言上传对局按钮始终隐藏。
+- 线上验证：Cloudflare 自定义域 / 备用域 200 与字节 / SHA / 按钮文案校验、`/api/health` 200、国内直连 200 与字节 / SHA 校验、无代理 / 代理 Headless Edge 实测通过；未重跑需真实 Turnstile 人工注册的 `run-remote-tests.mjs`。
 
 ## [3.8.0] - 2026-12-26
 
