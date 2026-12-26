@@ -54,6 +54,6 @@ export function computeAudioFXModuleInfo() {
 }
 
 export function isAudioFXInSync() {
-  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8').replace(/\r\n/g, '\n');
   return { inSync: spliceAudioFXIntoHtml(html) === html, html };
 }

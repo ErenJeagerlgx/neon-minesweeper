@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { INDEX_HTML_PATH, spliceSkillsIntoHtml, computeSkillsModuleInfo } from './skills-module.mjs';
 
 const checkOnly = process.argv.includes('--check');
-const before = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+const before = fs.readFileSync(INDEX_HTML_PATH, 'utf8').replace(/\r\n/g, '\n');
 const after = spliceSkillsIntoHtml(before);
 const info = computeSkillsModuleInfo();
 if (checkOnly) {

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { INDEX_HTML_PATH, spliceAudioFXIntoHtml, computeAudioFXModuleInfo } from './audiofx-module.mjs';
 
 const checkOnly = process.argv.includes('--check');
-const before = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+const before = fs.readFileSync(INDEX_HTML_PATH, 'utf8').replace(/\r\n/g, '\n');
 const after = spliceAudioFXIntoHtml(before);
 const info = computeAudioFXModuleInfo();
 if (checkOnly) {

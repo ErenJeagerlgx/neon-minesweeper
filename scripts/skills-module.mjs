@@ -76,6 +76,6 @@ export function computeSkillsModuleInfo() {
 }
 
 export function isSkillsInSync() {
-  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8').replace(/\r\n/g, '\n');
   return { inSync: spliceSkillsIntoHtml(html) === html, html };
 }
