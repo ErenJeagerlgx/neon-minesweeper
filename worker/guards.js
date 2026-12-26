@@ -28,19 +28,20 @@ export async function recordDbWrites(env, count = 1, dim = '') {
   await incMetric(env, 'db_write', dim || 'write', count);
 }
 
-/* ---------- D1 固定窗口限流 ---------- */
-export async function consumeRateLimit(env, bucket, limit, windowMs, now = Date.now()) {
+/* ---------- D1 固定窗口限流（delta 可用于按“条数/次数”累计，默认 1） ---------- */
+export async function consumeRateLimit(env, bucket, limit, windowMs, now = Date.now(), delta = 1) {
   const cutoff = now - windowMs;
+  const amount = Math.max(1, Math.trunc(Number(delta) || 1));
   const row = await env.DB.prepare(`
     INSERT INTO rate_limits(bucket, count, window_start, updated_at)
-    VALUES (?, 1, ?, ?)
+    VALUES (?, ?, ?, ?)
     ON CONFLICT(bucket) DO UPDATE SET
-      count = CASE WHEN rate_limits.window_start <= ? THEN 1 ELSE rate_limits.count + 1 END,
+      count = CASE WHEN rate_limits.window_start <= ? THEN excluded.count ELSE rate_limits.count + excluded.count END,
       window_start = CASE WHEN rate_limits.window_start <= ? THEN ? ELSE rate_limits.window_start END,
       updated_at = ?
     RETURNING count, window_start
-  `).bind(bucket, now, now, cutoff, cutoff, now, now).first();
-  const count = row ? Number(row.count) : 1;
+  `).bind(bucket, amount, now, now, cutoff, cutoff, now, now).first();
+  const count = row ? Number(row.count) : amount;
   const start = row ? Number(row.window_start) : now;
   const allowed = count <= limit;
   return {
@@ -189,30 +190,41 @@ export async function evaluateRegistrationAnomaly(env, now = Date.now()) {
   const state = await getRegistrationState(env, now);
   if (!state.enabled) return { closed: false, alreadyClosed: true };
   const since = now - REG_ANOMALY_WINDOW_MS;
+  // 只统计真正进入注册流程的尝试（被 IP 限流拦下或注册关闭期间的请求不再写事件、不参与判定）。
+  // 失败 / 尝试类异常还要求来自足够多的不同 IP，避免单一来源刷请求把全站注册刷关。
   const row = await env.DB.prepare(`
     SELECT COUNT(*) AS attempts,
            COALESCE(SUM(CASE WHEN outcome = 'success' THEN 1 ELSE 0 END), 0) AS success,
-           COALESCE(SUM(CASE WHEN outcome IN ('failure','turnstile_failed','rate_limited','closed')
-                              AND COALESCE(reason, '') != 'turnstile_unavailable' THEN 1 ELSE 0 END), 0) AS failures
+           COALESCE(SUM(CASE WHEN outcome IN ('failure','turnstile_failed') THEN 1 ELSE 0 END), 0) AS failures,
+           COUNT(DISTINCT CASE WHEN outcome IN ('failure','turnstile_failed') THEN ip_hash END) AS failure_ips,
+           COUNT(DISTINCT ip_hash) AS ip_count
     FROM registration_events
-    WHERE created_at >= ?
+    WHERE created_at >= ? AND outcome IN ('attempt','success','failure','turnstile_failed')
   `).bind(since).first();
   const attempts = Number(row && row.attempts || 0);
   const success = Number(row && row.success || 0);
   const failures = Number(row && row.failures || 0);
+  const failureIps = Number(row && row.failure_ips || 0);
+  const ipCount = Number(row && row.ip_count || 0);
   const maxSuccess = envNumber(env, 'AUTO_CLOSE_REG_SUCCESS_10M', DEFAULTS.AUTO_CLOSE_REG_SUCCESS_10M);
   const maxFailures = envNumber(env, 'AUTO_CLOSE_REG_FAILURES_10M', DEFAULTS.AUTO_CLOSE_REG_FAILURES_10M);
   const maxAttempts = envNumber(env, 'AUTO_CLOSE_REG_ATTEMPTS_10M', DEFAULTS.AUTO_CLOSE_REG_ATTEMPTS_10M);
-  const triggered = success >= maxSuccess || failures >= maxFailures || attempts >= maxAttempts;
-  if (!triggered) return { closed: false, attempts, success, failures };
+  const minIps = envInt(env, 'AUTO_CLOSE_MIN_IPS', DEFAULTS.AUTO_CLOSE_MIN_IPS);
+  const failureBurst = failures >= maxFailures && failureIps >= minIps;
+  const attemptBurst = attempts >= maxAttempts && ipCount >= minIps;
+  const triggered = success >= maxSuccess || failureBurst || attemptBurst;
+  if (!triggered) return { closed: false, attempts, success, failures, failureIps, ipCount };
   const reopenMinutes = envInt(env, 'AUTO_REOPEN_MINUTES', DEFAULTS.AUTO_REOPEN_MINUTES);
   await setRegistrationEnabled(env, false, 'auto_anomaly', now, reopenMinutes * 60 * 1000);
   await recordAnomaly(env, {
     type: 'registration_auto_closed',
-    detail: JSON.stringify({ windowMinutes: 10, attempts, success, failures, thresholds: { maxAttempts, maxSuccess, maxFailures }, reopenMinutes }),
+    detail: JSON.stringify({
+      windowMinutes: 10, attempts, success, failures, failureIps, ipCount,
+      thresholds: { maxAttempts, maxSuccess, maxFailures, minIps }, reopenMinutes
+    }),
     severity: 'critical'
   });
-  return { closed: true, attempts, success, failures };
+  return { closed: true, attempts, success, failures, failureIps, ipCount };
 }
 
 export async function hashUsernameForEvent(usernameNorm) {

@@ -105,7 +105,7 @@ try {
     try { await waitHttp('http://127.0.0.1:8787/api/health', 60000); }
     catch (err) { console.error('[run-all] wrangler dev 启动失败，日志末尾：\n' + tailText(wrLog, 30)); throw err; }
     if (!runStep('游戏前端烟测 6 项（25 配置/技能/XXL/特效/移动端）', ['tests/cloudflare/run-game-smoke.mjs'], { timeout: 300000 })) throw new Error('游戏烟测失败');
-    if (!runStep('本地 Worker API/安全测试 15 项（会重置本地 D1）', ['tests/cloudflare/run-tests.mjs'], { timeout: 300000 })) throw new Error('本地 API/安全测试失败');
+    if (!runStep('本地 Worker API/安全测试 16 项（会重置本地 D1）', ['tests/cloudflare/run-tests.mjs'], { timeout: 360000 })) throw new Error('本地 API/安全测试失败');
     if (!runStep('本地浏览器 E2E 10 项（Edge headless + mock Turnstile）', ['tests/cloudflare/run-e2e.mjs'], { timeout: 300000 })) throw new Error('本地 E2E 失败');
     if (!runStep('未完成对局云暂存 API/安全专项 8 项', ['tests/cloudflare/run-unfinished-api.mjs'], { timeout: 300000 })) throw new Error('未完成对局 API 专项失败');
     if (!runStep('未完成对局保存/恢复与自动保存浏览器 E2E 8 项', ['tests/cloudflare/run-unfinished-e2e.mjs'], { timeout: 300000 })) throw new Error('未完成对局 E2E 失败');

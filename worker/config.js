@@ -64,6 +64,8 @@ export const DEFAULTS = {
   LOGIN_LIMIT_PER_10MIN: 20,
   SCORE_SINGLE_PER_MIN: 120,
   SCORE_SYNC_PER_MIN: 60,
+  SCORE_RECORDS_PER_MIN: 400,   // 成绩写入条数配额（sync）：每用户每分钟最多 400 条
+  SCORE_RECORDS_PER_DAY: 1000,  // 成绩写入条数配额（sync + merge 共用）：每用户每天最多 1000 条
   MERGE_PER_HOUR: 10,
   MERGE_IP_PER_HOUR: 30,
   STATE_PER_MIN: 240,
@@ -73,5 +75,6 @@ export const DEFAULTS = {
   AUTO_CLOSE_REG_SUCCESS_10M: 30,
   AUTO_CLOSE_REG_FAILURES_10M: 100,
   AUTO_CLOSE_REG_ATTEMPTS_10M: 150,
+  AUTO_CLOSE_MIN_IPS: 5,        // 失败/尝试类异常自动关闭至少需要来自多少个不同 IP
   AUTO_REOPEN_MINUTES: 15
 };

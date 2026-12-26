@@ -354,8 +354,9 @@ async function main() {
     assert.equal(fourth.data.error, 'registration_rate_limited');
     assert.ok(Number(fourth.headers.get('retry-after')) > 0);
     assert.equal(fourth.data.limitPerHour, 3);
-    const rows = d1Query("SELECT outcome, reason FROM registration_events WHERE outcome = 'rate_limited' ORDER BY id DESC LIMIT 1;");
-    assert.equal(rows[0].reason, 'ip_hour_limit');
+    // 反滥用加固：被限流拦下的请求不写注册事件、不参与自动关闭判定
+    const rows = d1Query("SELECT COUNT(*) AS c FROM registration_events WHERE outcome = 'rate_limited';");
+    assert.equal(Number(rows[0].c), 0, 'rate-limited requests must not be recorded as registration_events');
   });
 
   await run('06 登录防枚举：未知用户/错误密码/格式错误/禁用账号统一 401 invalid_credentials', async () => {
@@ -861,6 +862,94 @@ async function main() {
     const finalState = await call('/api/state');
     assert.equal(finalState.data.cloud.registrationEnabled, true);
     assert.equal(finalState.data.cloud.registrationLimitPerHour, 3);
+  });
+
+  await run('16 反滥用加固：注册关闭需多来源、被限流请求不计数、成绩写入条数配额与批量写入', async () => {
+    const auth = ctx.adminAuth;
+    // 先清掉前面用例在 10 分钟窗口内留下的注册事件，避免历史成功/失败计数干扰本用例的门槛判定
+    d1Run('DELETE FROM registration_events;');
+
+    // ---------- A. 单 IP 连续被限流的注册请求：不写事件、不触发自动关闭 ----------
+    const spamIp = uniqueIp();
+    for (let i = 0; i < 3; i++) {
+      const r = await call('/api/auth/register', { method: 'POST', ip: spamIp, body: { username: 'ab', password: 'NeonPass!2026', turnstileToken: passToken() } });
+      assert.equal(r.status, 400, 'spam prelude #' + (i + 1));
+    }
+    const eventsBefore = Number(d1Query('SELECT COUNT(*) AS c FROM registration_events;')[0].c);
+    const tSpam = Date.now();
+    for (let i = 0; i < 110; i++) {
+      const r = await call('/api/auth/register', { method: 'POST', ip: spamIp, body: { username: 'valid_spam_' + RUN, password: 'NeonPass!2026', turnstileToken: passToken() } });
+      assert.equal(r.status, 429, 'spam #' + (i + 1) + ' should stay rate limited');
+      assert.equal(r.data.error, 'registration_rate_limited');
+    }
+    const eventsAfter = Number(d1Query('SELECT COUNT(*) AS c FROM registration_events;')[0].c);
+    assert.equal(eventsAfter, eventsBefore, 'rate-limited requests must not write registration_events');
+    const healthAfterSpam = await call('/api/health', { origin: null });
+    assert.equal(healthAfterSpam.data.registrationEnabled, true, 'single-IP rate-limit spam must not auto-close registration');
+    const anomalyAfterSpam = d1Query(`SELECT COUNT(*) AS c FROM anomaly_events WHERE event_type = 'registration_auto_closed' AND created_at >= ${tSpam};`);
+    assert.equal(Number(anomalyAfterSpam[0].c), 0);
+
+    // ---------- B. 失败事件来自单一 IP 不关闭；来自 >=5 个不同 IP 才关闭 ----------
+    const seedNow = Date.now();
+    const seedOneIp = Array.from({ length: 100 }, (_, i) => `(${seedNow - i}, 'seed-one-ip', 'seed', 'turnstile_failed', 'seed_min_ips')`).join(',');
+    d1Run(`INSERT INTO registration_events(created_at, ip_hash, username_hash, outcome, reason) VALUES ${seedOneIp};`);
+    const trig1 = await call('/api/auth/register', { method: 'POST', ip: uniqueIp(), body: { username: 'auto_trigger2', password: 'NeonPass!2026' } });
+    assert.equal(trig1.status, 403);
+    assert.equal(trig1.data.error, 'turnstile_failed');
+    const healthOneIp = await call('/api/health', { origin: null });
+    assert.equal(healthOneIp.data.registrationEnabled, true, 'failures from a single IP must not auto-close registration');
+    const seedMoreIps = Array.from({ length: 4 }, (_, i) => `(${seedNow - i}, 'seed-extra-ip-${i}', 'seed', 'turnstile_failed', 'seed_min_ips')`).join(',');
+    d1Run(`INSERT INTO registration_events(created_at, ip_hash, username_hash, outcome, reason) VALUES ${seedMoreIps};`);
+    const trig2 = await call('/api/auth/register', { method: 'POST', ip: uniqueIp(), body: { username: 'auto_trigger3', password: 'NeonPass!2026' } });
+    assert.equal(trig2.status, 403);
+    const healthMultiIp = await call('/api/health', { origin: null });
+    assert.equal(healthMultiIp.data.registrationEnabled, false, 'failures from >=5 distinct IPs should auto-close registration');
+    const closedMetrics = await call('/api/admin/metrics', { authorization: auth.authorization });
+    assert.equal(closedMetrics.data.registration.reason, 'auto_anomaly');
+    d1Run("DELETE FROM registration_events WHERE reason = 'seed_min_ips';");
+    const reopen = await call('/api/admin/registration', { method: 'POST', authorization: auth.authorization, body: { enabled: true, limitPerHour: 3 } });
+    assert.equal(reopen.data.registration.enabled, true);
+
+    // ---------- C. 满额 200 条批量写入：结果与逐条写入一致（打包批量写） ----------
+    const bulkUser = await registerUser('bulk');
+    assert.equal(bulkUser.res.status, 200);
+    const bulkRecs = Array.from({ length: 200 }, (_, i) => makeRecord({
+      id: 'bulk-' + RUN + '-' + i, result: i % 5 === 0 ? 'lost' : 'won', elapsedSec: 10 + i
+    }));
+    const bulkRes = await call('/api/scores/sync', { method: 'POST', cookie: bulkUser.cookie, body: { records: bulkRecs } });
+    assert.equal(bulkRes.status, 200, JSON.stringify(bulkRes.data).slice(0, 200));
+    assert.equal(bulkRes.data.accepted, 200);
+    assert.equal(bulkRes.data.inserted, 200);
+    assert.equal(bulkRes.data.duplicates, 0);
+    assert.equal(bulkRes.data.bests['normal:easy:s'], 11, 'best should be the minimum elapsed among won records only');
+    assert.equal(bulkRes.data.totals.games, 200);
+    const bulkDup = await call('/api/scores/sync', { method: 'POST', cookie: bulkUser.cookie, body: { records: bulkRecs } });
+    assert.equal(bulkDup.status, 200, JSON.stringify(bulkDup.data).slice(0, 200));
+    assert.equal(bulkDup.data.inserted, 0);
+    assert.equal(bulkDup.data.duplicates, 200);
+    assert.equal(bulkDup.data.totals.games, 200, 'duplicate sync must not duplicate rows');
+
+    // ---------- D. 每分钟 400 条记录配额：200 + 200 通过，第 401 条返回 429 ----------
+    const overMinute = await call('/api/scores/sync', { method: 'POST', cookie: bulkUser.cookie, body: { records: [makeRecord({ id: 'bulk-over-' + RUN, elapsedSec: 5 })] } });
+    assert.equal(overMinute.status, 429, '401st record within the same minute should be rejected');
+    assert.equal(overMinute.data.error, 'too_many_requests');
+    assert.ok(Number(overMinute.headers.get('retry-after')) > 0);
+
+    // ---------- E. 每天 1000 条记录配额：sync 与 merge 共用，超出返回 429 ----------
+    const dayUser = await registerUser('daily');
+    assert.equal(dayUser.res.status, 200);
+    const dayUid = dayUser.res.data.user.id;
+    const daySeedNow = Date.now();
+    d1Run(`INSERT INTO rate_limits(bucket, count, window_start, updated_at) VALUES ('score_records_day:user:${dayUid}', 999, ${daySeedNow}, ${daySeedNow});`);
+    const dayOk = await call('/api/scores/sync', { method: 'POST', cookie: dayUser.cookie, body: { records: [makeRecord({ id: 'daily-1-' + RUN, elapsedSec: 8 })] } });
+    assert.equal(dayOk.status, 200, 'record #1000 of the day should pass: ' + JSON.stringify(dayOk.data).slice(0, 160));
+    const dayOver = await call('/api/scores/sync', { method: 'POST', cookie: dayUser.cookie, body: { records: [makeRecord({ id: 'daily-2-' + RUN, elapsedSec: 8 })] } });
+    assert.equal(dayOver.status, 429, 'record #1001 of the day should be rejected');
+    assert.equal(dayOver.data.error, 'too_many_requests');
+    assert.ok(Number(dayOver.headers.get('retry-after')) > 0, 'daily quota retry-after should be positive');
+    const dayMerge = await call('/api/scores/merge', { method: 'POST', cookie: dayUser.cookie, body: { records: [makeRecord({ id: 'daily-merge-' + RUN, elapsedSec: 8 })] } });
+    assert.equal(dayMerge.status, 429, 'merge shares the daily record quota');
+    assert.equal(dayMerge.data.error, 'too_many_requests');
   });
 
   const passed = results.filter((r) => r.ok).length;

@@ -103,6 +103,30 @@ async function enforceUserRate(env, prefix, userId, limit, windowMs, now, code =
   return rl;
 }
 
+// 成绩写入“按条数”配额：与请求次数限流互补，防止单个账号一次带很多条把 D1 写入额度放大。
+// sync：每分钟 + 每天；merge：只占每天（单次请求本身已限 500 条、每小时 10 次）。
+async function enforceScoreRecordQuota(env, userId, recordCount, now, opts) {
+  const count = Math.max(0, Math.trunc(Number(recordCount) || 0));
+  if (!count) return;
+  const options = opts || {};
+  if (options.perDay) {
+    const perDay = envInt(env, 'SCORE_RECORDS_PER_DAY', DEFAULTS.SCORE_RECORDS_PER_DAY);
+    const day = await consumeRateLimit(env, 'score_records_day:user:' + userId, perDay, 24 * 60 * 60 * 1000, now, count);
+    if (!day.allowed) {
+      await incMetric(env, 'api_rate_limited', 'score_records_day');
+      throw new AppError(429, 'too_many_requests', null, { retryAfter: day.retryAfter });
+    }
+  }
+  if (options.perMinute) {
+    const perMinute = envInt(env, 'SCORE_RECORDS_PER_MIN', DEFAULTS.SCORE_RECORDS_PER_MIN);
+    const minute = await consumeRateLimit(env, 'score_records_min:user:' + userId, perMinute, 60 * 1000, now, count);
+    if (!minute.allowed) {
+      await incMetric(env, 'api_rate_limited', 'score_records_min');
+      throw new AppError(429, 'too_many_requests', null, { retryAfter: minute.retryAfter });
+    }
+  }
+}
+
 async function requireUser(env, request, now) {
   const user = await getSessionUser(env, request, now);
   if (!user) throw new AppError(401, 'unauthorized');
@@ -224,23 +248,19 @@ async function rejectRegistration(env, { ipHash, usernameHash, outcome, reason, 
 
 async function handleRegister(request, env, now, ip, ipHash) {
   let regState = await getRegistrationState(env, now);
-  await incMetric(env, 'registration_attempt', 'register');
 
   // 1) 基于 IP 的原子固定窗口限流：默认每小时 3 次（可通过 env 或管理员设置调整）
+  //    被限流拦下的请求直接返回 429：不写注册事件、不参与自动关闭判定，防止单一来源刷请求把全站注册刷关。
   const rl = await consumeRateLimit(env, 'reg:ip:' + ipHash, regState.limitPerHour, 60 * 60 * 1000, now);
   if (!rl.allowed) {
-    await rejectRegistration(env, {
-      ipHash, usernameHash: '', outcome: 'rate_limited', reason: 'ip_hour_limit',
-      code: 'registration_rate_limited', status: 429, now,
-      extra: { retryAfter: rl.retryAfter, limitPerHour: regState.limitPerHour }
-    });
+    await incMetric(env, 'api_rate_limited', 'auth_register');
+    throw new AppError(429, 'registration_rate_limited', null, { retryAfter: rl.retryAfter, limitPerHour: regState.limitPerHour });
   }
+  // 注册已关闭期间直接返回 503：同样不写事件、不参与异常判定。
   if (!regState.enabled) {
-    await rejectRegistration(env, {
-      ipHash, usernameHash: '', outcome: 'closed', reason: regState.reason || 'registration_closed',
-      code: 'registration_closed', status: 503, now
-    });
+    throw new AppError(503, 'registration_closed');
   }
+  await incMetric(env, 'registration_attempt', 'register');
 
   let body;
   try {
@@ -508,6 +528,8 @@ async function handleScoresSync(request, env, now, ipHash) {
   await enforceUserRate(env, 'score_sync:user:', user.id, envInt(env, 'SCORE_SYNC_PER_MIN', DEFAULTS.SCORE_SYNC_PER_MIN), 60 * 1000, now);
   const body = await readJsonBody(request, MAX_BODY_SYNC);
   const { valid, skipped } = parseRecordsArray(body, MAX_RECORDS_PER_SYNC);
+  // 按“条数”的写入配额：防止单账号用满额数组把 D1 写入放大（每分钟 400 条 + 每天 1000 条）
+  await enforceScoreRecordQuota(env, user.id, valid.length, now, { perDay: true, perMinute: true });
   // 注意：body.bests 被完全忽略，最佳成绩只能由服务端根据合法胜利记录计算。
   const result = await processRecordsBatch(env, user.id, valid, now);
   const snapshot = await buildSnapshot(env, user, 200, now);
@@ -528,6 +550,8 @@ async function handleScoresMerge(request, env, now, ipHash) {
   await enforceIpRate(env, 'merge:ip:', ipHash, ipLimitPerHour, 60 * 60 * 1000, now, 'too_many_requests', 'merge');
   const body = await readJsonBody(request, MAX_BODY_MERGE);
   const { valid, skipped } = parseRecordsArray(body, MAX_RECORDS_PER_MERGE);
+  // 同样占用每天 1000 条的写入配额（单次最多 500 条、每小时 10 次已另有请求级限流）
+  await enforceScoreRecordQuota(env, user.id, valid.length, now, { perDay: true });
   // 游客合并同样不接受客户端自报 bests，不覆盖服务端已有记录（INSERT OR IGNORE）。
   const result = await processRecordsBatch(env, user.id, valid, now);
   const snapshot = await buildSnapshot(env, user, 200, now);
