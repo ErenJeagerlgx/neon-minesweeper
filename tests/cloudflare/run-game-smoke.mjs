@@ -55,7 +55,7 @@ async function main() {
   browser = await chromium.launch({ executablePath: findBrowser(), headless: true, args: ['--no-sandbox'] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
   page = await context.newPage();
-  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.NeonMines && window.NeonMines.cloud && window.NeonMines.cloud.ready === true, null, { timeout: 20000 });
 
   await run('01 25 组权威棋盘配置（5 难度 × 5 尺寸）行/列/雷数与棋盘 DOM 完全一致', async () => {
@@ -162,7 +162,7 @@ async function main() {
   await run('06 移动端 390×844 首页与棋盘布局不超出视口', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'zh-CN' });
     const p = await ctx.newPage();
-    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await p.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.NeonMines && window.NeonMines.cloud && window.NeonMines.cloud.ready === true, null, { timeout: 20000 });
     const st = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, cells: document.querySelectorAll('#board .cell').length }));
     assert.ok(st.cells > 0);

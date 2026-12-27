@@ -19,8 +19,14 @@ const afterPath = path.resolve(root, argOf('--after') || 'dist/index.html');
 const outPath = path.resolve(root, argOf('--out') || 'tests/phase1/evidence/performance-ab.json');
 if (!baselineRef && (!baselinePath || !fs.existsSync(baselinePath))) throw new Error('用法：node tests/phase1/run-perf-ab.mjs --baseline <file> | --baseline-ref <git-ref> [--after dist/index.html]');
 if (!fs.existsSync(afterPath)) throw new Error('after 文件不存在: ' + afterPath);
-const anchor = 'window.NeonMines = Object.freeze({';
-const prepare = (buf) => { const s = buf.toString('utf8'); if (!s.includes(anchor)) throw new Error('HTML 缺少 window.NeonMines 锚点'); return s.replace(anchor, 'window.__phase1AudioFX = AudioFX;\n' + anchor); };
+const anchor = 'window.NeonMines = {';
+const legacyAnchor = 'window.NeonMines = Object.freeze({';
+const prepare = (buf) => {
+  const s = buf.toString('utf8');
+  const a = s.includes(anchor) ? anchor : (s.includes(legacyAnchor) ? legacyAnchor : null);
+  if (!a) throw new Error('HTML 缺少 window.NeonMines 锚点');
+  return s.replace(a, 'window.__phase1AudioFX = AudioFX;\n' + a);
+};
 const baselineBuf = baselineRef ? execFileSync('git', ['show', `${baselineRef}:index.html`], { cwd: root, maxBuffer: 32 * 1024 * 1024 }) : fs.readFileSync(baselinePath);
 const baselineLabel = baselineRef ? `${baselineRef}:index.html` : path.relative(root, baselinePath);
 const afterBuf = fs.readFileSync(afterPath);
@@ -74,7 +80,7 @@ async function measure(kind) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(`${BASE}/${kind}/`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/${kind}/?intro=0`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.NeonMines && window.NeonMines.cloud && window.NeonMines.cloud.ready === true && typeof window.__phase1AudioFX === 'object', null, { timeout: 20000 });
   await page.waitForFunction(() => { const n = document.querySelector('#boardScroll'); return !!n && !!n.style.maxHeight; }, null, { timeout: 8000 });
   const readyMs = await page.evaluate(() => Math.round((performance.now() - window.__perfT0) * 100) / 100);

@@ -30,6 +30,7 @@
     "test:cf-remote": "node tests/cloudflare/run-remote-tests.mjs",
     "test:game-smoke": "node tests/cloudflare/run-game-smoke.mjs",
     "test:e2e": "node tests/cloudflare/run-e2e.mjs",
+    "test:intro": "node tests/cloudflare/run-intro-tests.mjs",
     "check": "node scripts/check-syntax.mjs",
     "verify": "node scripts/selfcheck.js",
     "start:legacy": "node server.js"

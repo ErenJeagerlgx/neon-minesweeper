@@ -25,7 +25,7 @@ if (!fs.existsSync(distIndex)) throw new Error('dist/index.html 不存在，请�
 const distBytes = fs.readFileSync(distIndex);
 const distSha256 = crypto.createHash('sha256').update(distBytes).digest('hex');
 let sourceHtml = distBytes.toString('utf8');
-const HOOK_ANCHOR = 'window.NeonMines = Object.freeze({';
+const HOOK_ANCHOR = 'window.NeonMines = {';
 if (!sourceHtml.includes(HOOK_ANCHOR)) throw new Error('未找到 window.NeonMines 测试锚点');
 if (!/\bconst AudioFX\s*=|\bAudioFX\s*=/.test(sourceHtml)) throw new Error('未找到 AudioFX 定义');
 const servedHtml = sourceHtml.replace(HOOK_ANCHOR, 'window.__phase1AudioFX = AudioFX;\n' + HOOK_ANCHOR);
@@ -176,7 +176,7 @@ async function main() {
       await ctx.addInitScript(AUDIO_PROBE_INIT);
       const p = await openPage(ctx);
       const t0 = nodePerf.now();
-      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await p.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
       await waitReady(p);
       samples.push(A(nodePerf.now() - t0));
       if (i === 0) page = p; else await ctx.close();
@@ -212,7 +212,7 @@ async function main() {
     const sCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-CN' });
     await sCtx.addInitScript(AUDIO_PROBE_INIT);
     const page = await openPage(sCtx);
-    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitReady(page);
     const initial = await page.evaluate(() => {
       const b = document.querySelector('#soundBtn'), p = document.querySelector('#soundPanel');
@@ -527,7 +527,7 @@ async function main() {
     const ipadCtx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'zh-CN' });
     await ipadCtx.addInitScript(AUDIO_PROBE_INIT);
     const p = await openPage(ipadCtx);
-    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await waitReady(p);
+    await p.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' }); await waitReady(p);
     const layout = await p.evaluate(() => {
       const r = (sel) => { const n = document.querySelector(sel); if (!n) return null; const b = n.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
       return { innerWidth: innerWidth, innerHeight: innerHeight, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight, soundBtn: r('#soundBtn'), topbar: r('.topbar') || r('header'), boardScroll: r('#boardScroll'), boardWrap: r('#boardWrap'), skillPanelHidden: document.querySelector('#skillPanel').classList.contains('hidden'), cells: document.querySelectorAll('#board .cell').length };
@@ -576,7 +576,7 @@ async function main() {
     const ipadCtx = await browser.newContext({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, locale: 'zh-CN' });
     await ipadCtx.addInitScript(AUDIO_PROBE_INIT);
     const p = await openPage(ipadCtx);
-    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await waitReady(p);
+    await p.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' }); await waitReady(p);
     const layout = await p.evaluate(() => {
       const r = (sel) => { const n = document.querySelector(sel); if (!n) return null; const b = n.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), right: Math.round(b.right), bottom: Math.round(b.bottom) }; };
       return { innerWidth: innerWidth, innerHeight: innerHeight, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight, soundBtn: r('#soundBtn'), soundVisible: !!document.querySelector('#soundBtn') && document.querySelector('#soundBtn').offsetParent !== null, boardScroll: r('#boardScroll'), difficultyGrid: r('#difficultyGrid'), sizeGrid: r('#sizeGrid'), cells: document.querySelectorAll('#board .cell').length };

@@ -17,7 +17,7 @@ const outPath = path.resolve(root, argOf('--out') || process.env.MUSIC_TEST_OUT 
 const distIndex = path.resolve(root, argOf('--dist') || 'dist/index.html');
 if (!fs.existsSync(distIndex)) throw new Error('dist/index.html 不存在，请先执行 npm run build:site');
 const sourceHtml = fs.readFileSync(distIndex, 'utf8');
-const HOOK_ANCHOR = 'window.NeonMines = Object.freeze({';
+const HOOK_ANCHOR = 'window.NeonMines = {';
 if (!sourceHtml.includes(HOOK_ANCHOR)) throw new Error('未找到 window.NeonMines 测试锚点');
 const servedHtml = sourceHtml.replace(HOOK_ANCHOR, 'window.__phase1AudioFX = AudioFX;\n' + HOOK_ANCHOR);
 
@@ -139,7 +139,7 @@ async function newMockContext(viewport = { width: 1440, height: 900 }, hasTouch 
   const ctx = await browser.newContext({ viewport, locale: 'zh-CN', hasTouch, isMobile: hasTouch, deviceScaleFactor: hasTouch ? 2 : 1 });
   await ctx.addInitScript(MOCK_INIT);
   const page = await openPage(ctx);
-  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
   await waitReady(page);
   return { ctx, page };
 }
@@ -561,7 +561,7 @@ async function main() {
     const before = pageErrors.length;
     const page = await openPage(ctx);
     try {
-      await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
       await waitReady(page);
       await page.locator('.cell[data-i="40"]').click();
       await page.waitForTimeout(600);

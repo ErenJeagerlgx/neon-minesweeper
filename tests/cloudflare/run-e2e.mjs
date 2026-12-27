@@ -140,7 +140,7 @@ async function main() {
   const openModal = async () => { await page.click('#accountBtn'); await page.waitForSelector('#accountModal:not(.hidden)'); };
 
   await run('01 初始加载：无微信入口、未提前加载 Turnstile、基础游戏 UI 可用', async () => {
-    await page.goto(`http://127.0.0.1:${SITE_PORT}/`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`http://127.0.0.1:${SITE_PORT}/?intro=0`, { waitUntil: 'domcontentloaded' });
     await waitCloudReady();
     assert.equal(await page.locator('#accountName').innerText(), '登录 / 注册');
     assert.equal(await page.locator('#accountSub').innerText(), '云端同步战绩');
@@ -350,7 +350,7 @@ async function main() {
     await p2.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: FAKE_TURNSTILE });
     });
-    await p2.goto(`http://127.0.0.1:${SITE_PORT}/`, { waitUntil: 'domcontentloaded' });
+    await p2.goto(`http://127.0.0.1:${SITE_PORT}/?intro=0`, { waitUntil: 'domcontentloaded' });
     await p2.waitForFunction(() => window.NeonMines && window.NeonMines.cloud.ready === true, null, { timeout: 15000 });
     await p2.click('#accountBtn');
     await p2.fill('#loginUsername', userA);
@@ -382,7 +382,7 @@ async function main() {
     await p3.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: FAKE_TURNSTILE });
     });
-    await p3.goto(`http://127.0.0.1:${SITE_PORT}/`, { waitUntil: 'domcontentloaded' });
+    await p3.goto(`http://127.0.0.1:${SITE_PORT}/?intro=0`, { waitUntil: 'domcontentloaded' });
     await p3.waitForFunction(() => window.NeonMines && window.NeonMines.cloud.ready === true, null, { timeout: 15000 });
     await p3.click('#accountBtn');
     await p3.click('#authTabRegister');
@@ -450,7 +450,7 @@ async function main() {
     await pm.route('https://challenges.cloudflare.com/turnstile/v0/api.js**', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: FAKE_TURNSTILE });
     });
-    await pm.goto(`http://127.0.0.1:${SITE_PORT}/`, { waitUntil: 'domcontentloaded' });
+    await pm.goto(`http://127.0.0.1:${SITE_PORT}/?intro=0`, { waitUntil: 'domcontentloaded' });
     await pm.waitForFunction(() => window.NeonMines && window.NeonMines.cloud.ready === true, null, { timeout: 15000 });
     await pm.click('#accountBtn');
     await pm.waitForSelector('#accountModal:not(.hidden)');

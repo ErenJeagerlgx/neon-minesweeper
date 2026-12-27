@@ -208,7 +208,7 @@ async function main() {
   }
 
   await run('01 初始加载与注册：未开局/游客不触发关闭保存保护', async () => {
-    await page.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(ORIGIN + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(page);
     await registerViaUI(page, userMain, passMain, tokenPass(1));
     const uid = await page.evaluate(() => window.NeonMines.cloud.user.id);
@@ -230,7 +230,7 @@ async function main() {
     const gErrs = [];
     gp.on('console', (m) => { if (m.type() === 'error') gErrs.push(m.text()); });
     gp.on('pageerror', (e) => gErrs.push('pageerror: ' + e.message));
-    await gp.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+    await gp.goto(ORIGIN + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(gp);
     const guestUploadHidden = await gp.evaluate(() => {
       const b = document.getElementById('unfinishedUploadBtn');
@@ -537,7 +537,7 @@ async function main() {
     p2.on('console', (m) => { if (m.type() === 'error') errs2.push(m.text()); });
     p2.on('pageerror', (e) => errs2.push('pageerror: ' + e.message));
     await installRoutes(p2);
-    await p2.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' });
+    await p2.goto(ORIGIN + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(p2);
     await p2.click('#langSelect');
     await p2.selectOption('#langSelect', 'en');

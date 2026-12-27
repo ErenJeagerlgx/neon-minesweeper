@@ -78,6 +78,8 @@ try {
   if (!runStep('未完成对局紧凑存储单元测试 6 项', ['tests/cloudflare/unfinished-store.test.mjs'], { timeout: 60000 })) throw new Error('未完成对局紧凑存储单元测试失败');
   // 2) 构建
   if (!runStep('构建静态站点 dist/', ['scripts/build-site.mjs'], { timeout: 60000 })) throw new Error('构建失败');
+  // 2.5) 载入动画专项（默认路径不绕过载入层）
+  if (!runStep('载入动画专项 9 项（≥5s/真实加载+≤3s/跳过/双语/多端/登场顺序）', ['tests/cloudflare/run-intro-tests.mjs'], { timeout: 180000 })) throw new Error('载入动画专项失败');
   // 3) 第一阶段前端对照回归 + 与基线对比
   if (!skipPhase1) {
     if (!runStep('第一阶段前端回归（启动/音效/玩法/技能/动画/性能/iPad）', ['tests/phase1/run-phase1-tests.mjs', '--label', 'after-audiofx-module', '--out', 'tests/phase1/evidence/after-audiofx-module.json'], { timeout: 300000 })) throw new Error('第一阶段前端回归失败');

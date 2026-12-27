@@ -398,7 +398,7 @@ export async function createHarness({ distPath = 'dist/index.html', port = 8796 
   const distBytes = fs.readFileSync(distIndex);
   const distSha256 = crypto.createHash('sha256').update(distBytes).digest('hex');
   let sourceHtml = distBytes.toString('utf8');
-  const ANCHOR = 'window.NeonMines = Object.freeze({';
+  const ANCHOR = 'window.NeonMines = {';
   if (!sourceHtml.includes(ANCHOR)) throw new Error('未找到 window.NeonMines 测试锚点');
   if (!/\bconst AudioFX\s*=|\bAudioFX\s*=/.test(sourceHtml)) throw new Error('未找到 AudioFX 定义');
   const servedHtml = sourceHtml.replace(ANCHOR, 'window.__phase2AudioFX = AudioFX;\nwindow.__phase2FX = FX;\n' + ANCHOR);
@@ -428,7 +428,7 @@ export async function createHarness({ distPath = 'dist/index.html', port = 8796 
     const errors = [];
     page.on('pageerror', (err) => errors.push(String(err && err.stack || err)));
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
-    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.NeonMines && window.NeonMines.cloud && window.NeonMines.cloud.ready === true, null, { timeout: 20000 });
     await page.evaluate(INSTALL_PROBES);
     await page.waitForFunction(() => window.__p2 && typeof window.__p2.snap === 'function');

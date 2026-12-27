@@ -1573,9 +1573,407 @@ kbd{
   .layout{padding-left:max(18px, env(safe-area-inset-left)); padding-right:max(18px, env(safe-area-inset-right))}
   .side-col{gap:11px}
 }
+
+/* ============================================================
+   网页载入动画「六技能集结 · 矩阵启动」
+   所有类名以 ni- 前缀隔离；复用技能系统内嵌纹理，不新增网络资源。
+   ============================================================ */
+html.ni-lock, html.ni-lock body{overflow:hidden !important}
+.ni-screen{
+  position:fixed; inset:0; z-index:2147483000;
+  width:100vw; height:100vh; height:100dvh;
+  overflow:hidden; background:#050714; color:#eef3ff;
+  cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  font-family:var(--font-ui);
+  transition:opacity .68s cubic-bezier(.25,.8,.25,1), filter .68s ease;
+  animation:niCssFallback 0s linear 11.5s forwards;
+}
+.ni-screen.ni-leaving{opacity:0; filter:blur(5px); pointer-events:none}
+.ni-screen.ni-skipping{transition-duration:.28s; transition-timing-function:ease}
+.ni-screen.ni-gone{display:none !important}
+@keyframes niCssFallback{to{opacity:0; visibility:hidden; pointer-events:none}}
+.ni-bg-grid{
+  position:absolute; inset:0; pointer-events:none;
+  background-image:linear-gradient(rgba(110,140,255,.055) 1px, transparent 1px),linear-gradient(90deg, rgba(110,140,255,.055) 1px, transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 76% at 50% 46%,#000 18%,transparent 84%);
+  mask-image:radial-gradient(ellipse 80% 76% at 50% 46%,#000 18%,transparent 84%);
+}
+.ni-orb{position:absolute; border-radius:50%; filter:blur(80px); pointer-events:none; opacity:.75; mix-blend-mode:screen}
+.ni-orb.o1{width:380px; height:380px; left:-110px; top:-130px; background:radial-gradient(circle,rgba(54,231,255,.40),transparent 68%); animation:niOrbDrift 9s ease-in-out infinite alternate}
+.ni-orb.o2{width:430px; height:430px; right:-150px; top:-120px; background:radial-gradient(circle,rgba(166,107,255,.42),transparent 68%); animation:niOrbDrift 11s ease-in-out -3s infinite alternate-reverse}
+.ni-orb.o3{width:520px; height:360px; left:40%; bottom:-230px; background:radial-gradient(circle,rgba(255,91,216,.25),transparent 68%); animation:niOrbDrift 12s ease-in-out -5s infinite alternate}
+@keyframes niOrbDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(26px,18px,0) scale(1.08)}}
+.ni-particle-layer{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1}
+.ni-particle{position:absolute; bottom:-12px; left:var(--x); width:var(--sz); height:var(--sz); border-radius:50%; background:var(--c); box-shadow:0 0 8px var(--c); opacity:0; animation:niRise var(--dur) linear var(--d) infinite}
+@keyframes niRise{0%{transform:translateY(0); opacity:0}10%{opacity:.8}78%{opacity:.45}100%{transform:translateY(-760px); opacity:0}}
+.ni-radar{position:absolute; left:50%; top:46%; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%; pointer-events:none; z-index:1; opacity:.62}
+.ni-radar-ring{position:absolute; border-radius:50%; border:1px solid rgba(54,231,255,.18); inset:0}
+.ni-radar-ring.r2{inset:42px; border-color:rgba(111,147,255,.14)}
+.ni-radar-ring.r3{inset:94px; border-color:rgba(166,107,255,.13)}
+.ni-radar-ring.r4{inset:146px; border-style:dashed; border-color:rgba(54,231,255,.16)}
+.ni-radar-sweep{
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0 72%, rgba(54,231,255,.08) 84%, rgba(54,231,255,.22) 100%);
+  -webkit-mask-image:radial-gradient(circle, transparent 0 28%, #000 68%, transparent 100%);
+  mask-image:radial-gradient(circle, transparent 0 28%, #000 68%, transparent 100%);
+  animation:niRadarSpin 8s linear infinite;
+}
+@keyframes niRadarSpin{to{transform:rotate(360deg)}}
+.ni-radar-cross{position:absolute; inset:0; opacity:.55; background:linear-gradient(90deg,transparent 49.8%,rgba(54,231,255,.16) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,rgba(54,231,255,.16) 50%,transparent 50.2%); -webkit-mask-image:radial-gradient(circle,transparent 0 25%,#000 70%,transparent 100%); mask-image:radial-gradient(circle,transparent 0 25%,#000 70%,transparent 100%)}
+.ni-scanlines{position:absolute; inset:0; pointer-events:none; z-index:4; opacity:.22; background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(0,0,0,.34) 3px 4px); mix-blend-mode:multiply}
+.ni-flash{position:absolute; inset:0; z-index:50; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 56%,rgba(232,255,255,.98),rgba(84,231,255,.42) 30%,transparent 68%); mix-blend-mode:screen}
+.ni-screen.ni-leaving .ni-flash{animation:niExitFlash .72s cubic-bezier(.2,.7,.2,1) both}
+.ni-screen.ni-skipping .ni-flash{animation-duration:.36s}
+@keyframes niExitFlash{0%{opacity:0}24%{opacity:.95}100%{opacity:0}}
+
+.ni-layout{
+  position:relative; z-index:3; width:100%; height:100%;
+  display:flex; flex-direction:column; align-items:center;
+  padding:max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  transition:opacity .34s ease;
+}
+.ni-screen.ni-leaving .ni-layout{opacity:0}
+.ni-brand{position:relative; z-index:6; flex:0 0 auto; display:flex; align-items:center; gap:14px; white-space:nowrap; margin-top:2px}
+.ni-brand-icon{
+  width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:0 0 46px;
+  color:#dffaff; border:1px solid rgba(120,215,255,.4);
+  background:linear-gradient(145deg,rgba(54,231,255,.25),rgba(166,107,255,.24) 62%,rgba(10,15,40,.9));
+  box-shadow:0 0 26px rgba(54,231,255,.22),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.ni-brand-icon svg{width:28px; height:28px; display:block; filter:drop-shadow(0 0 6px rgba(54,231,255,.75))}
+.ni-brand-copy{text-align:left}
+.ni-brand-kicker{font-family:var(--font-display); font-size:8.5px; font-weight:600; letter-spacing:.24em; color:#7f90bf; margin-bottom:4px}
+.ni-brand-title{display:flex; align-items:center; gap:10px}
+.ni-brand-title h1{margin:0; font-size:31px; line-height:1; font-weight:900; letter-spacing:.08em; color:#f4f8ff; text-shadow:0 0 20px rgba(54,231,255,.2); white-space:nowrap}
+.ni-screen.ni-lang-en .ni-brand-title h1{font-family:var(--font-display); font-size:24px; letter-spacing:.05em}
+.ni-brand-badge{font-family:var(--font-display); font-size:8px; font-weight:800; letter-spacing:.13em; color:#9df5ff; padding:5px 8px; border-radius:999px; background:rgba(54,231,255,.11); border:1px solid rgba(54,231,255,.32); text-shadow:0 0 10px rgba(54,231,255,.4)}
+.ni-status-line{position:relative; z-index:6; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:9px; min-height:22px; margin-top:10px; white-space:nowrap; max-width:96vw}
+.ni-status-dot{width:7px; height:7px; border-radius:50%; background:#36e7ff; box-shadow:0 0 12px rgba(54,231,255,.9); animation:niDotPulse 1.1s ease-in-out infinite; flex:0 0 7px}
+@keyframes niDotPulse{0%,100%{opacity:.45; transform:scale(.85)}50%{opacity:1; transform:scale(1.12)}}
+.ni-status-main{font-size:14px; font-weight:700; letter-spacing:.05em; color:#e4f2ff; text-shadow:0 0 14px rgba(54,231,255,.25)}
+.ni-status-sub{font-family:var(--font-display); font-size:8px; font-weight:600; letter-spacing:.16em; color:#6f84b3; margin-left:2px}
+.ni-screen.ni-lang-en .ni-status-sub{display:none}
+.ni-status-line.ni-swap .ni-status-main,.ni-status-line.ni-swap .ni-status-sub{animation:niStatusSwap .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes niStatusSwap{0%{opacity:0; transform:translateY(5px)}100%{opacity:1; transform:none}}
+
+.ni-stage{position:relative; z-index:2; flex:1 1 auto; width:100%; min-height:0; display:flex; align-items:flex-end; justify-content:center; margin-top:2px}
+.ni-platform{
+  position:absolute; left:50%; bottom:42px; width:min(1090px,92vw); height:118px; transform:translateX(-50%);
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(54,231,255,.14),rgba(108,82,255,.08) 44%,transparent 72%);
+  border-top:1px solid rgba(54,231,255,.17);
+  box-shadow:0 -14px 60px rgba(54,231,255,.07);
+}
+.ni-cast{
+  position:relative; z-index:2; width:min(1240px,94vw); min-width:0; height:100%; max-height:min(44vh,420px,28vw);
+  display:flex; align-items:flex-end; justify-content:center; gap:2px;
+}
+.ni-slot{
+  position:relative; flex:1 1 0; min-width:0; max-width:200px; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  z-index:var(--z,2);
+}
+.ni-halo{
+  position:absolute; left:50%; bottom:34px; width:92%; max-width:184px; height:18%; max-height:56px; transform:translateX(-50%);
+  border-radius:50%; background:radial-gradient(ellipse at center,var(--glow),transparent 70%);
+  opacity:0; transition:opacity .5s ease; pointer-events:none;
+}
+.ni-beam{
+  position:absolute; left:50%; bottom:38px; width:75%; max-width:150px; height:calc(100% - 40px); transform:translateX(-50%);
+  background:linear-gradient(to top,var(--glow),transparent 78%);
+  clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);
+  opacity:0; transition:opacity .55s ease; pointer-events:none; mix-blend-mode:screen;
+}
+.ni-art-wrap{position:relative; width:100%; min-width:0; flex:1 1 auto; min-height:0; display:flex; align-items:flex-end; justify-content:center; opacity:0; will-change:transform,opacity,filter}
+.ni-art-wrap::after{
+  content:''; position:absolute; left:8%; right:8%; top:0; height:3px; border-radius:2px; opacity:0; pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  box-shadow:0 0 14px var(--accent);
+}
+.ni-art{
+  height:100%; width:auto; max-width:none; display:block; user-select:none; pointer-events:none;
+  transform-origin:bottom center; transform:translateX(var(--x,0)) scale(var(--s,1));
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 9px var(--glow));
+}
+.ni-slot.on .ni-halo{opacity:1}
+.ni-slot.on .ni-beam{opacity:.95}
+.ni-slot.on .ni-art-wrap{animation:niCharIn .64s cubic-bezier(.18,.82,.22,1) both,niCharBob 3.4s ease-in-out .64s infinite alternate}
+.ni-slot.on .ni-art-wrap::after{animation:niScanSweep .72s cubic-bezier(.2,.7,.2,1) both}
+@keyframes niCharIn{
+  0%{opacity:0; transform:translateY(26px) scale(.9); filter:blur(12px) brightness(1.7) saturate(1.35); clip-path:inset(100% -80px 0 -80px)}
+  55%{opacity:1; filter:blur(3px) brightness(1.22) saturate(1.12); clip-path:inset(-140px -80px 0 -80px)}
+  100%{opacity:1; transform:translateY(0) scale(1); filter:blur(0) brightness(1) saturate(1); clip-path:inset(-140px -80px 0 -80px)}
+}
+@keyframes niCharBob{from{translate:0 0}to{translate:0 -5px}}
+@keyframes niScanSweep{0%{top:0; opacity:0}12%{opacity:.95}88%{opacity:.85}100%{top:100%; opacity:0}}
+.ni-tag{
+  position:relative; flex:0 0 auto; margin-top:4px; margin-bottom:6px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:5px 11px 6px; border-radius:11px; background:rgba(7,11,28,.76);
+  border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);
+  box-shadow:0 0 18px var(--glow),inset 0 1px 0 rgba(255,255,255,.06);
+  opacity:0; transform:translateY(8px); transition:opacity .32s ease .18s,transform .32s ease .18s;
+  white-space:nowrap;
+}
+.ni-slot.on .ni-tag{opacity:1; transform:none}
+.ni-tag-name{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; letter-spacing:.05em; color:#edf4ff; line-height:1.15}
+.ni-tag-name::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent); flex:0 0 5px}
+.ni-tag-code{font-family:var(--font-display); font-size:7px; font-weight:700; letter-spacing:.16em; color:var(--accent); line-height:1; opacity:.92}
+
+.ni-foot{position:relative; z-index:6; flex:0 0 auto; width:min(620px,92vw); transition:opacity .3s ease}
+.ni-screen.ni-leaving .ni-foot{opacity:0}
+.ni-meta{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; font-size:12px; font-weight:600; color:#aebbe0; letter-spacing:.03em}
+.ni-meta-status{color:#dce9ff}
+.ni-meta-count{font-family:var(--font-display); font-size:8.5px; letter-spacing:.1em; color:#7f91bd; white-space:nowrap}
+.ni-track{
+  position:relative; height:12px; border-radius:999px; background:rgba(7,11,28,.95);
+  border:1px solid rgba(105,140,255,.27);
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.25);
+  margin:0 2px;
+}
+.ni-fill{
+  position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px;
+  background:linear-gradient(90deg,#36e7ff 0%,#5b8cff 38%,#a66bff 68%,#ff5bd8 100%);
+  box-shadow:0 0 18px rgba(54,231,255,.6),0 0 6px rgba(166,107,255,.5);
+}
+.ni-sheen{position:absolute; inset:0; border-radius:999px; overflow:hidden; pointer-events:none}
+.ni-sheen::after{
+  content:''; position:absolute; top:0; bottom:0; width:130px; left:-160px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  transform:skewX(-24deg); animation:niBarSheen 1.8s ease-in-out infinite;
+}
+@keyframes niBarSheen{0%{left:-160px}70%,100%{left:110%}}
+.ni-spark{
+  position:absolute; top:50%; left:0%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:4px;
+  transform:rotate(45deg); pointer-events:none;
+  background:#efffff; border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 0 12px #36e7ff,0 0 26px rgba(54,231,255,.8);
+  transition:left .06s linear;
+}
+.ni-tick{position:absolute; top:-4px; width:1px; height:18px; background:rgba(142,166,230,.26); transition:.25s; pointer-events:none; --tc:#79ecff}
+.ni-tick.hit{background:var(--tc,#79ecff); box-shadow:0 0 8px var(--tc,#79ecff); opacity:.9}
+.ni-bottom{display:flex; align-items:flex-end; justify-content:space-between; margin-top:8px}
+.ni-skip{font-size:10px; letter-spacing:.08em; color:#6f80ab; display:inline-flex; align-items:center; gap:6px; padding-bottom:5px}
+.ni-skip::before{content:''; width:18px; height:1px; background:rgba(130,155,220,.5)}
+.ni-pct{display:flex; align-items:baseline; gap:4px; font-family:var(--font-display); line-height:1}
+.ni-pct-num{font-size:31px; font-weight:900; letter-spacing:.02em; color:#f0fdff; text-shadow:0 0 16px rgba(54,231,255,.55)}
+.ni-pct small{font-size:11px; font-weight:700; color:#7befff; letter-spacing:.08em; text-shadow:0 0 10px rgba(54,231,255,.45)}
+
+/* ---------- 手机 / 竖屏平板：3×2 阵容，独立登场顺序 ---------- */
+@media (max-width:820px){
+  .ni-layout{padding:max(20px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))}
+  .ni-brand{gap:10px; margin-top:6px}
+  .ni-brand-icon{width:36px; height:36px; flex-basis:36px; border-radius:11px}
+  .ni-brand-icon svg{width:22px; height:22px}
+  .ni-brand-kicker{font-size:6.5px; letter-spacing:.18em; margin-bottom:3px}
+  .ni-brand-title{gap:7px}
+  .ni-brand-title h1{font-size:23px}
+  .ni-screen.ni-lang-en .ni-brand-title h1{font-size:15px}
+  .ni-brand-badge{font-size:6px; padding:4px 6px}
+  .ni-status-line{margin-top:10px; gap:6px; min-height:20px}
+  .ni-status-dot{width:5px; height:5px; flex-basis:5px}
+  .ni-status-main{font-size:12px}
+  .ni-status-sub{font-size:6.5px}
+  .ni-radar{width:370px; height:370px; margin:-185px 0 0 -185px; top:44%; opacity:.45}
+  .ni-stage{align-items:stretch; margin-top:4px}
+  .ni-platform{width:344px; max-width:92vw; height:92px; bottom:14px}
+  .ni-cast{
+    width:min(560px,84vw); height:100%; max-height:min(56vh,560px);
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:28px 2px; align-items:end;
+  }
+  .ni-slot{max-width:none; width:100%; height:100%}
+  .ni-slot[data-char="boom"]{order:1}
+  .ni-slot[data-char="guess"]{order:2}
+  .ni-slot[data-char="immortal"]{order:3}
+  .ni-slot[data-char="revive"]{order:4}
+  .ni-slot[data-char="skyeye"]{order:5}
+  .ni-slot[data-char="sweep"]{order:6}
+  .ni-halo{width:82%; max-width:118px; bottom:22px; height:14%; max-height:32px}
+  .ni-beam{width:62%; max-width:88px; bottom:24px; height:calc(100% - 28px)}
+  .ni-tag{margin-top:1px; margin-bottom:3px; padding:4px 8px 5px; border-radius:8px; gap:1px}
+  .ni-tag-name{font-size:10px; gap:4px}
+  .ni-tag-name::before{width:4px; height:4px; flex-basis:4px}
+  .ni-tag-code{font-size:5.8px; letter-spacing:.1em}
+  .ni-foot{width:calc(100% - 4px)}
+  .ni-meta{font-size:10px; margin-bottom:8px; gap:6px}
+  .ni-meta-count{font-size:6.5px}
+  .ni-track{height:9px}
+  .ni-spark{width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:3px}
+  .ni-tick{top:-3px; height:14px}
+  .ni-bottom{margin-top:6px}
+  .ni-skip{font-size:8px; padding-bottom:4px}
+  .ni-skip::before{width:12px}
+  .ni-pct-num{font-size:25px}
+  .ni-pct small{font-size:9px}
+  .ni-bg-grid{background-size:28px 28px}
+  .ni-orb{filter:blur(58px); opacity:.65}
+  .ni-orb.o1{width:220px; height:220px; left:-90px; top:-80px}
+  .ni-orb.o2{width:260px; height:260px; right:-100px; top:-90px}
+  .ni-orb.o3{width:300px; height:230px; bottom:-140px}
+}
+
+/* ---------- 横屏矮屏（例如手机横放） ---------- */
+@media (max-height:540px) and (orientation:landscape) and (min-width:821px){
+  .ni-layout{padding:max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left))}
+  .ni-brand{gap:9px; margin-top:0}
+  .ni-brand-icon{width:32px; height:32px; flex-basis:32px; border-radius:10px}
+  .ni-brand-icon svg{width:19px; height:19px}
+  .ni-brand-kicker{display:none}
+  .ni-brand-title h1{font-size:20px}
+  .ni-screen.ni-lang-en .ni-brand-title h1{font-size:16px}
+  .ni-brand-badge{font-size:6px; padding:4px 6px}
+  .ni-status-line{margin-top:2px; min-height:16px}
+  .ni-status-main{font-size:11.5px}
+  .ni-status-sub{font-size:6px}
+  .ni-stage{margin-top:0}
+  .ni-cast{width:min(1080px,94vw); max-height:min(100%,25vw,52vh)}
+  .ni-tag{padding:2px 7px 3px; margin-top:2px; margin-bottom:2px}
+  .ni-tag-name{font-size:9.5px}
+  .ni-tag-code{display:none}
+  .ni-foot{width:min(560px,62vw)}
+  .ni-meta{font-size:9.5px; margin-bottom:5px}
+  .ni-track{height:8px}
+  .ni-bottom{margin-top:3px}
+  .ni-skip{display:none}
+  .ni-pct-num{font-size:19px}
+  .ni-pct small{font-size:8px}
+}
+@media (max-width:820px) and (max-height:540px) and (orientation:landscape){
+  .ni-layout{padding:max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))}
+  .ni-brand{gap:8px; margin-top:0}
+  .ni-brand-icon{width:30px; height:30px; flex-basis:30px; border-radius:9px}
+  .ni-brand-kicker{display:none}
+  .ni-brand-title h1{font-size:18px}
+  .ni-screen.ni-lang-en .ni-brand-title h1{font-size:13px}
+  .ni-status-line{margin-top:2px; min-height:16px}
+  .ni-status-main{font-size:10.5px}
+  .ni-stage{margin-top:0; align-items:flex-end}
+  .ni-cast{
+    display:flex; align-items:flex-end; justify-content:center; width:min(820px,94vw); height:100%; max-height:min(100%,26vw,48vh);
+    grid-template-columns:none; grid-template-rows:none; gap:0 2px;
+  }
+  .ni-slot{flex:1 1 0; max-width:none; width:auto; height:100%}
+  .ni-tag{padding:2px 6px 3px; margin-bottom:1px}
+  .ni-tag-name{font-size:8.5px}
+  .ni-tag-code{display:none}
+  .ni-foot{width:min(560px,84vw)}
+  .ni-meta{font-size:9px; margin-bottom:4px}
+  .ni-track{height:7px}
+  .ni-bottom{margin-top:2px}
+  .ni-skip{display:none}
+  .ni-pct-num{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ni-orb,.ni-particle,.ni-radar-sweep,.ni-status-dot,.ni-sheen::after{animation:none !important}
+  .ni-slot.on .ni-art-wrap{animation:none !important; opacity:1}
+  .ni-slot.on .ni-art-wrap::after{animation:none !important; opacity:0}
+  .ni-screen.ni-leaving .ni-flash{animation:none !important; opacity:.25}
+  .ni-screen{transition-duration:.2s}
+}
 </style>
 </head>
 <body>
+<!-- 网页载入动画「六技能集结 · 矩阵启动」：角色纹理由脚本从 SKILL_CUTIN_ASSETS 注入，无额外网络请求 -->
+<div class="ni-screen" id="neonIntro" role="dialog" aria-modal="true" aria-label="霓虹雷区正在载入" aria-busy="true" data-intro-state="idle">
+  <div class="ni-bg-grid" aria-hidden="true"></div>
+  <div class="ni-orb o1" aria-hidden="true"></div>
+  <div class="ni-orb o2" aria-hidden="true"></div>
+  <div class="ni-orb o3" aria-hidden="true"></div>
+  <div class="ni-particle-layer" id="niParticles" aria-hidden="true"></div>
+  <div class="ni-radar" aria-hidden="true">
+    <div class="ni-radar-ring"></div>
+    <div class="ni-radar-ring r2"></div>
+    <div class="ni-radar-ring r3"></div>
+    <div class="ni-radar-ring r4"></div>
+    <div class="ni-radar-cross"></div>
+    <div class="ni-radar-sweep"></div>
+  </div>
+
+  <div class="ni-layout">
+    <div class="ni-brand">
+      <div class="ni-brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M12 2.4v3.7M12 17.9v3.7M2.4 12h3.7M17.9 12h3.7M5.2 5.2l2.6 2.6M16.2 16.2l2.6 2.6M18.8 5.2l-2.6 2.6M7.8 16.2l-2.6 2.6"/>
+          </g>
+          <circle cx="12" cy="12" r="5.3" fill="currentColor" stroke="rgba(255,255,255,.65)" stroke-width=".9"/>
+          <circle cx="10.2" cy="10.2" r="1.5" fill="#fff" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="ni-brand-copy">
+        <div class="ni-brand-kicker">NEON MINESWEEPER // SKILL EDITION</div>
+        <div class="ni-brand-title"><h1 id="niBrandTitle">霓虹雷区</h1><span class="ni-brand-badge">LOADING</span></div>
+      </div>
+    </div>
+
+    <div class="ni-status-line" id="niStatusLine" aria-live="polite">
+      <span class="ni-status-dot" aria-hidden="true"></span>
+      <span class="ni-status-main" id="niStageText">系统启动中</span>
+      <span class="ni-status-sub" id="niStageSub">SYSTEM BOOT</span>
+    </div>
+
+    <div class="ni-stage">
+      <div class="ni-platform" aria-hidden="true"></div>
+      <div class="ni-cast" id="niCast" role="img" aria-label="六位技能角色集结">
+        <div class="ni-slot" data-char="boom" style="--accent:#ff9040;--glow:rgba(255,138,61,.34);--s:1.08;--x:-4px;--z:2">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="boom" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">雷区爆破</span><span class="ni-tag-code">01 / BOOM</span></div>
+        </div>
+        <div class="ni-slot" data-char="immortal" style="--accent:#4be39a;--glow:rgba(75,227,154,.30);--s:1.28;--x:2px;--z:3">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="immortal" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">不死之身</span><span class="ni-tag-code">02 / IMMORTAL</span></div>
+        </div>
+        <div class="ni-slot" data-char="guess" style="--accent:#7fd7ff;--glow:rgba(127,215,255,.28);--s:1.00;--x:-2px;--z:4">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="guess" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">无伤猜测</span><span class="ni-tag-code">03 / GUESS</span></div>
+        </div>
+        <div class="ni-slot" data-char="revive" style="--accent:#ff6b6b;--glow:rgba(255,96,96,.34);--s:1.30;--x:0px;--z:5">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="revive" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">起死回生</span><span class="ni-tag-code">04 / REVIVE</span></div>
+        </div>
+        <div class="ni-slot" data-char="skyeye" style="--accent:#b38bff;--glow:rgba(179,139,255,.32);--s:1.06;--x:0px;--z:3">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="skyeye" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">天眼窥视</span><span class="ni-tag-code">05 / SKYEYE</span></div>
+        </div>
+        <div class="ni-slot" data-char="sweep" style="--accent:#36e7ff;--glow:rgba(54,231,255,.30);--s:1.14;--x:8px;--z:2">
+          <div class="ni-halo"></div><div class="ni-beam"></div>
+          <div class="ni-art-wrap"><img class="ni-art" data-char="sweep" alt="" draggable="false" decoding="async"></div>
+          <div class="ni-tag"><span class="ni-tag-name">横扫千军</span><span class="ni-tag-code">06 / SWEEP</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ni-foot">
+      <div class="ni-meta">
+        <span class="ni-meta-status" id="niMetaStatus">正在接入雷区矩阵</span>
+        <span class="ni-meta-count" id="niMetaCount">0 / 6 角色就位</span>
+      </div>
+      <div class="ni-track" id="niTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="ni-fill" id="niFill"></div>
+        <div class="ni-sheen"></div>
+        <span class="ni-tick" data-p="18" style="left:18%;--tc:#ff9040"></span>
+        <span class="ni-tick" data-p="32" style="left:32%;--tc:#4be39a"></span>
+        <span class="ni-tick" data-p="46" style="left:46%;--tc:#7fd7ff"></span>
+        <span class="ni-tick" data-p="60" style="left:60%;--tc:#ff6b6b"></span>
+        <span class="ni-tick" data-p="74" style="left:74%;--tc:#b38bff"></span>
+        <span class="ni-tick" data-p="88" style="left:88%;--tc:#36e7ff"></span>
+        <div class="ni-spark" id="niSpark"></div>
+      </div>
+      <div class="ni-bottom">
+        <span class="ni-skip" id="niSkip">轻点任意位置 → 跳过载入</span>
+        <span class="ni-pct"><span class="ni-pct-num" id="niPct">000</span><small>%</small></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ni-scanlines" aria-hidden="true"></div>
+  <div class="ni-flash" id="niFlash" aria-hidden="true"></div>
+</div>
 <div class="bg-grid" aria-hidden="true"></div>
 <div class="orb orb-one" aria-hidden="true"></div>
 <div class="orb orb-two" aria-hidden="true"></div>
@@ -9280,6 +9678,8 @@ function bindEvents(){
 /* ============================================================
    启动
    ============================================================ */
+let NeonIntro = null;
+
 function init(){
   collectDom();
   initStaticI18n();
@@ -9296,8 +9696,10 @@ function init(){
   updateVolumeUI();
   bindEvents();
   renderLogs();
+  if (NeonIntro) NeonIntro.mark('ui');
   startNewGame('', {});
   cloudInit();
+  if (NeonIntro) NeonIntro.mark('init');
 }
 
 /* <skills-module:start> */
@@ -12761,6 +13163,456 @@ SkillRegistry.subscribe('onMinesPlaced', () => { SkillCutin.cancelAll(); });
 ['revive', 'boom', 'sweep', 'guess', 'immortal', 'skyeye'].forEach((id) => { SkillCutin.preload(id); });
 /* <skills-module:end> */
 
+/* ============================================================
+   网页载入动画控制器「六技能集结 · 矩阵启动」
+   - 复用 SKILL_CUTIN_ASSETS 的六张内嵌角色纹理，不新增网络资源
+   - 进度条挂接真实初始化阶段：UI 就绪 / 纹理解码 / 棋盘首帧 / 字体就绪
+   - 最短完整演出 5.38 秒（动画 4700ms + 退场淡出 680ms）
+   - 真实加载未就绪时在对应进度节点等待，累计最多额外 3000ms
+   - 点击任意位置或 Esc 跳过；?intro=0 供自动化测试与性能对照绕过
+   ============================================================ */
+function createNeonIntro(){
+  const root = document.getElementById('neonIntro');
+  if (!root) return null;
+  let bypass = false;
+  try {
+    const q = new URLSearchParams(window.location.search || '');
+    bypass = q.get('intro') === '0' || q.get('intro') === 'off';
+  } catch (e) {}
+  if (bypass) {
+    if (root.parentNode) root.parentNode.removeChild(root);
+    document.documentElement.dataset.neonIntro = 'skipped';
+    return {
+      start(){},
+      mark(){},
+      snapshot(){ return { state: 'skipped', lang: 'zh', layout: 'desktop', revealOrder: [], elapsedMs: 0, virtualT: 0, pausedMs: 0, forced: false, minTotalMs: 0, pauseCapMs: 0, real: {} }; }
+    };
+  }
+
+  const MIN_TOTAL_MS = 5380;
+  const EXIT_AT = 4700;
+  const EXIT_FADE_MS = 680;
+  const SKIP_FADE_MS = 320;
+  const PAUSE_CAP_MS = 3000;
+  const GATES = [
+    { at: 760, key: 'ui' },
+    { at: 1200, key: 'skills' },
+    { at: 2080, key: 'board' },
+    { at: 3980, key: 'ready' }
+  ];
+  const CHAR_INFO = {
+    boom: { zh: '雷区爆破', en: 'Demolition', code: '01 / BOOM', color: '#ff9040' },
+    immortal: { zh: '不死之身', en: 'Immortal Body', code: '02 / IMMORTAL', color: '#4be39a' },
+    guess: { zh: '无伤猜测', en: 'Safe Guess', code: '03 / GUESS', color: '#7fd7ff' },
+    revive: { zh: '起死回生', en: 'Revive', code: '04 / REVIVE', color: '#ff6b6b' },
+    skyeye: { zh: '天眼窥视', en: 'Sky Eye', code: '05 / SKYEYE', color: '#b38bff' },
+    sweep: { zh: '横扫千军', en: 'Sweep Strike', code: '06 / SWEEP', color: '#36e7ff' }
+  };
+  const ORDER_DESKTOP = ['boom', 'immortal', 'guess', 'revive', 'skyeye', 'sweep'];
+  const ORDER_MOBILE = ['boom', 'guess', 'immortal', 'revive', 'skyeye', 'sweep'];
+
+  function buildTimeline(order){
+    const list = [
+      { t: 0, p: 0, textZh: '系统启动中', textEn: 'SYSTEM BOOT', textSubZh: 'SYSTEM BOOT', statusZh: '正在接入雷区矩阵', statusEn: 'CONNECTING TO MINEFIELD' },
+      { t: 380, p: 6, textZh: '霓虹链路已建立', textEn: 'LINK ESTABLISHED', textSubZh: 'LINK ESTABLISHED', statusZh: '正在装载技能核心', statusEn: 'LOADING SKILL CORE' }
+    ];
+    const revealTimes = [760, 1200, 1640, 2080, 2520, 2960];
+    const reveals = [18, 32, 46, 60, 74, 88];
+    const statuses = [
+      { zh: '正在装载技能核心', en: 'LOADING SKILL CORE' },
+      { zh: '正在装载技能核心', en: 'LOADING SKILL CORE' },
+      { zh: '正在装载技能核心', en: 'LOADING SKILL CORE' },
+      { zh: '正在校准棋盘矩阵', en: 'CALIBRATING BOARD MATRIX' },
+      { zh: '正在校准棋盘矩阵', en: 'CALIBRATING BOARD MATRIX' },
+      { zh: '正在校准棋盘矩阵', en: 'CALIBRATING BOARD MATRIX' }
+    ];
+    order.forEach((id, i) => {
+      const info = CHAR_INFO[id];
+      list.push({
+        t: revealTimes[i], p: reveals[i], reveal: id,
+        textZh: info.zh + ' · 就位',
+        textEn: info.en.toUpperCase() + ' · ONLINE',
+        textSubZh: 'UNIT 0' + (i + 1) + ' ONLINE',
+        statusZh: statuses[i].zh,
+        statusEn: statuses[i].en
+      });
+    });
+    list.push(
+      { t: 3440, p: 97, textZh: '六位技能角色已就位', textEn: 'ALL SIX UNITS ONLINE', textSubZh: 'ALL SIX UNITS ONLINE', statusZh: '正在校准棋盘矩阵', statusEn: 'CALIBRATING BOARD MATRIX' },
+      { t: 3980, p: 100, textZh: '矩阵就绪 · 正在进入雷区', textEn: 'MINEFIELD READY · ENTERING', textSubZh: 'MINEFIELD READY', statusZh: '载入完成', statusEn: 'LOAD COMPLETE' }
+    );
+    return list;
+  }
+  const TIMELINES = { desktop: buildTimeline(ORDER_DESKTOP), mobile: buildTimeline(ORDER_MOBILE) };
+
+  const slots = {};
+  Array.prototype.forEach.call(root.querySelectorAll('.ni-slot'), (node) => {
+    slots[node.dataset.char] = {
+      node: node,
+      name: node.querySelector('.ni-tag-name'),
+      code: node.querySelector('.ni-tag-code')
+    };
+  });
+  const artImgs = Array.prototype.slice.call(root.querySelectorAll('.ni-art'));
+  const ticks = Array.prototype.slice.call(root.querySelectorAll('.ni-tick'));
+  const els = {
+    particles: root.querySelector('#niParticles'),
+    brandTitle: root.querySelector('#niBrandTitle'),
+    statusLine: root.querySelector('#niStatusLine'),
+    stageText: root.querySelector('#niStageText'),
+    stageSub: root.querySelector('#niStageSub'),
+    metaStatus: root.querySelector('#niMetaStatus'),
+    metaCount: root.querySelector('#niMetaCount'),
+    track: root.querySelector('#niTrack'),
+    fill: root.querySelector('#niFill'),
+    spark: root.querySelector('#niSpark'),
+    pct: root.querySelector('#niPct'),
+    skip: root.querySelector('#niSkip'),
+    cast: root.querySelector('#niCast')
+  };
+
+  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const lowPower = reducedMotion || ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.deviceMemory && navigator.deviceMemory <= 2));
+  const mobileViewport = !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches);
+  const lang = (typeof LANG === 'string' && LANG === 'en') ? 'en' : 'zh';
+  const timeline = TIMELINES[mobileViewport ? 'mobile' : 'desktop'];
+  const real = { ui: false, init: false, skills: false, board: false, fonts: false, ready: false };
+  let state = 'idle';
+  let startedAt = 0;
+  let lastFrame = 0;
+  let virtualT = 0;
+  let pausedMs = 0;
+  let forced = false;
+  let rafId = 0;
+  let exitTimer = 0;
+  let watchdogTimer = 0;
+  let lastTextKey = '';
+  let finishedElapsedMs = 0;
+  let skippedFlag = false;
+
+  function buildParticles(){
+    if (!els.particles || lowPower) return;
+    const colors = ['#36e7ff', '#a66bff', '#ff5bd8', '#8fb9ff', '#ffb347'];
+    let seed = 20261227;
+    function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    let html = '';
+    for (let i = 0; i < 30; i++) {
+      const x = (rnd() * 100).toFixed(2);
+      const sz = (1.6 + rnd() * 2.8).toFixed(1);
+      const dur = (5.5 + rnd() * 5.5).toFixed(1);
+      const delay = (-rnd() * 9).toFixed(1);
+      const col = colors[Math.floor(rnd() * colors.length)];
+      html += '<i class="ni-particle" style="--x:' + x + '%;--sz:' + sz + 'px;--dur:' + dur + 's;--d:' + delay + 's;--c:' + col + '"></i>';
+    }
+    els.particles.innerHTML = html;
+  }
+
+  function applyLanguageCopy(){
+    const en = lang === 'en';
+    root.classList.toggle('ni-lang-en', en);
+    root.lang = en ? 'en' : 'zh-CN';
+    root.setAttribute('aria-label', en ? 'Neon Minesweeper loading' : '霓虹雷区正在载入');
+    if (els.cast) els.cast.setAttribute('aria-label', en ? 'Six skill characters assembling' : '六位技能角色集结');
+    if (els.brandTitle) els.brandTitle.textContent = en ? 'NEON MINESWEEPER' : '霓虹雷区';
+    if (els.skip) els.skip.textContent = en ? 'Tap anywhere → Skip intro' : '轻点任意位置 → 跳过载入';
+    Object.keys(slots).forEach((id) => {
+      const info = CHAR_INFO[id];
+      if (slots[id].name) slots[id].name.textContent = en ? info.en : info.zh;
+      if (slots[id].code) slots[id].code.textContent = info.code;
+    });
+    lastTextKey = '';
+  }
+
+  function syncTickColors(){
+    ticks.forEach((tk) => {
+      const p = Number(tk.dataset.p);
+      const step = timeline.find((s) => s.reveal && s.p === p);
+      if (step) tk.style.setProperty('--tc', CHAR_INFO[step.reveal].color);
+    });
+  }
+
+  function waitDecoded(img){
+    return new Promise((resolve) => {
+      let done = false;
+      function finish(){ if (done) return; done = true; resolve(); }
+      function afterLoad(){
+        if (img.decode) {
+          try { img.decode().then(finish, finish); } catch (e) { finish(); }
+        } else {
+          finish();
+        }
+      }
+      if (img.complete) {
+        if (img.naturalWidth > 0) afterLoad(); else finish();
+        return;
+      }
+      img.addEventListener('load', afterLoad, { once: true });
+      img.addEventListener('error', finish, { once: true });
+      setTimeout(finish, 4200);
+    });
+  }
+
+  function updateDataset(){
+    root.dataset.introState = state;
+    root.dataset.realUi = real.ui ? '1' : '0';
+    root.dataset.realSkills = real.skills ? '1' : '0';
+    root.dataset.realBoard = real.board ? '1' : '0';
+    root.dataset.realReady = real.ready ? '1' : '0';
+  }
+
+  function maybeReady(){
+    if (real.board && real.skills && real.fonts) real.ready = true;
+  }
+
+  function sampleAt(t){
+    let stateStep = timeline[0];
+    let prev = timeline[0];
+    let p = 0;
+    for (let i = 1; i < timeline.length; i++) {
+      const cur = timeline[i];
+      if (t >= cur.t) {
+        stateStep = cur;
+        prev = cur;
+        p = cur.p;
+      } else {
+        const f = (t - prev.t) / Math.max(1, cur.t - prev.t);
+        p = prev.p + (cur.p - prev.p) * f;
+        break;
+      }
+    }
+    return { state: stateStep, p: Math.max(0, Math.min(100, p)) };
+  }
+
+  function renderAt(t, forceText){
+    const sample = sampleAt(t);
+    const p = sample.p;
+    const st = sample.state;
+    els.fill.style.width = p.toFixed(2) + '%';
+    els.spark.style.left = p.toFixed(2) + '%';
+    els.pct.textContent = String(Math.round(p)).padStart(3, '0');
+    if (els.track) els.track.setAttribute('aria-valuenow', String(Math.round(p)));
+    let count = 0;
+    timeline.forEach((step) => {
+      if (!step.reveal) return;
+      const slot = slots[step.reveal];
+      if (!slot) return;
+      const on = t >= step.t;
+      slot.node.classList.toggle('on', on);
+      if (on) count++;
+    });
+    els.metaCount.textContent = lang === 'en' ? (count + ' / 6 UNITS ONLINE') : (count + ' / 6 角色就位');
+    const mainText = lang === 'en' ? st.textEn : st.textZh;
+    const subText = st.textSubZh;
+    const statusText = lang === 'en' ? st.statusEn : st.statusZh;
+    const key = mainText + '|' + subText + '|' + statusText;
+    if (forceText || key !== lastTextKey) {
+      lastTextKey = key;
+      els.stageText.textContent = mainText;
+      els.stageSub.textContent = subText;
+      els.metaStatus.textContent = statusText;
+      els.statusLine.classList.remove('ni-swap');
+      void els.statusLine.offsetWidth;
+      els.statusLine.classList.add('ni-swap');
+    }
+    ticks.forEach((tk) => {
+      const tp = Number(tk.dataset.p);
+      tk.classList.toggle('hit', p >= tp - 0.4);
+    });
+  }
+
+  function frame(now){
+    if (state !== 'running') return;
+    let dt = now - lastFrame;
+    if (!(dt > 0)) dt = 0;
+    lastFrame = now;
+    if (!forced) {
+      const nextT = virtualT + dt;
+      let blocked = null;
+      for (let i = 0; i < GATES.length; i++) {
+        const g = GATES[i];
+        if (nextT >= g.at && !real[g.key]) { blocked = g; break; }
+      }
+      if (blocked) {
+        pausedMs += dt;
+        if (pausedMs < PAUSE_CAP_MS) {
+          renderAt(virtualT, false);
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
+        pausedMs = PAUSE_CAP_MS;
+        forced = true;
+        real.ui = true;
+        real.skills = true;
+        real.board = true;
+        real.ready = true;
+        updateDataset();
+      }
+    }
+    virtualT += dt;
+    if (virtualT >= EXIT_AT) {
+      virtualT = EXIT_AT;
+      renderAt(3980, false);
+      beginExit(false);
+      return;
+    }
+    renderAt(virtualT, false);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function onRootClick(e){
+    if (state !== 'running') return;
+    e.preventDefault();
+    e.stopPropagation();
+    skipNow();
+  }
+
+  function onKeyDown(e){
+    if (state !== 'running') return;
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      e.preventDefault();
+      e.stopPropagation();
+      skipNow();
+    }
+  }
+
+  function onVisibilityChange(){
+    if (!document.hidden && state === 'running') lastFrame = performance.now();
+  }
+
+  function beginExit(skipped){
+    if (state === 'exiting' || state === 'done') return;
+    state = 'exiting';
+    cancelAnimationFrame(rafId);
+    clearTimeout(watchdogTimer);
+    root.classList.toggle('ni-skipping', !!skipped);
+    root.classList.add('ni-leaving');
+    document.documentElement.classList.remove('ni-lock');
+    updateDataset();
+    exitTimer = setTimeout(finish, skipped ? SKIP_FADE_MS : EXIT_FADE_MS);
+    watchdogTimer = setTimeout(finish, 2500);
+  }
+
+  function skipNow(){
+    if (state !== 'running') return;
+    cancelAnimationFrame(rafId);
+    skippedFlag = true;
+    root.dataset.introSkipped = '1';
+    renderAt(3980, false);
+    beginExit(true);
+  }
+
+  function finish(){
+    if (state === 'done') return;
+    if (startedAt) finishedElapsedMs = Math.round(performance.now() - startedAt);
+    state = 'done';
+    cancelAnimationFrame(rafId);
+    clearTimeout(exitTimer);
+    clearTimeout(watchdogTimer);
+    root.removeEventListener('click', onRootClick);
+    document.removeEventListener('keydown', onKeyDown, true);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    document.documentElement.classList.remove('ni-lock');
+    document.documentElement.dataset.neonIntro = 'done';
+    root.dataset.introState = 'done';
+    root.setAttribute('aria-hidden', 'true');
+    if (root.parentNode) root.parentNode.removeChild(root);
+  }
+
+  function onWatchdog(){
+    if (state === 'running') {
+      virtualT = EXIT_AT;
+      forced = true;
+      real.ui = true;
+      real.skills = true;
+      real.board = true;
+      real.ready = true;
+      renderAt(3980, false);
+      beginExit(false);
+    } else if (state === 'exiting') {
+      finish();
+    }
+  }
+
+  function mark(name){
+    if (name === 'ui') {
+      real.ui = true;
+    } else if (name === 'init' && !real.init) {
+      real.init = true;
+      const afterBoard = () => {
+        real.board = true;
+        maybeReady();
+        updateDataset();
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(afterBoard));
+      else setTimeout(afterBoard, 32);
+    }
+    updateDataset();
+  }
+
+  function start(){
+    if (state !== 'idle') return;
+    state = 'running';
+    document.documentElement.classList.add('ni-lock');
+    root.classList.remove('ni-gone', 'ni-leaving', 'ni-skipping');
+    applyLanguageCopy();
+    syncTickColors();
+    buildParticles();
+    artImgs.forEach((img) => {
+      const id = img.dataset.char;
+      const asset = (typeof SKILL_CUTIN_ASSETS !== 'undefined' && SKILL_CUTIN_ASSETS) ? SKILL_CUTIN_ASSETS[id] : null;
+      if (asset && asset.texture) img.src = asset.texture;
+    });
+    Promise.all(artImgs.map(waitDecoded)).then(() => {
+      real.skills = true;
+      maybeReady();
+      updateDataset();
+    });
+    const onFonts = () => { real.fonts = true; maybeReady(); updateDataset(); };
+    try {
+      if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+        document.fonts.ready.then(onFonts, onFonts);
+      } else {
+        onFonts();
+      }
+    } catch (e) { onFonts(); }
+    root.addEventListener('click', onRootClick);
+    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    renderAt(0, true);
+    startedAt = performance.now();
+    lastFrame = startedAt;
+    virtualT = 0;
+    pausedMs = 0;
+    forced = false;
+    updateDataset();
+    rafId = requestAnimationFrame(frame);
+    watchdogTimer = setTimeout(onWatchdog, 9200);
+  }
+
+  function snapshot(){
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    return {
+      state: state,
+      lang: lang,
+      layout: mobileViewport ? 'mobile' : 'desktop',
+      revealOrder: timeline.filter((s) => s.reveal).map((s) => s.reveal),
+      elapsedMs: startedAt ? Math.round(now - startedAt) : 0,
+      finishedElapsedMs: finishedElapsedMs,
+      skipped: skippedFlag,
+      virtualT: Math.round(virtualT),
+      pausedMs: Math.round(pausedMs),
+      forced: forced,
+      minTotalMs: MIN_TOTAL_MS,
+      pauseCapMs: PAUSE_CAP_MS,
+      real: { ui: real.ui, init: real.init, skills: real.skills, board: real.board, fonts: real.fonts, ready: real.ready }
+    };
+  }
+
+  return { start: start, mark: mark, snapshot: snapshot };
+}
+
+NeonIntro = createNeonIntro();
+if (NeonIntro) NeonIntro.start();
 init();
 
 Cloud.canSaveUnfinishedGame = canSaveUnfinishedGame;
@@ -12770,7 +13622,7 @@ Cloud.applyUnfinishedGame = applyUnfinishedGame;
 Cloud.unfinishedSummary = unfinishedSummary;
 
 // 便于调试 / 自动化测试的只读入口（不参与界面逻辑）
-window.NeonMines = Object.freeze({
+window.NeonMines = {
   get state(){ return S; },
   startNewGame: startNewGame,
   handleLeftClick: handleLeftClick,
@@ -12831,7 +13683,13 @@ window.NeonMines = Object.freeze({
   setLanguage: setLanguage,
   get lang(){ return LANG; },
   translate: T
+};
+// 载入动画只读调试入口：不可枚举，保持既有 NeonMines 接口键集合不变
+Object.defineProperty(window.NeonMines, 'introSnapshot', {
+  value: () => (NeonIntro && NeonIntro.snapshot ? NeonIntro.snapshot() : null),
+  enumerable: false, writable: false, configurable: false
 });
+Object.freeze(window.NeonMines);
 
 })();
 </script>

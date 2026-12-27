@@ -311,7 +311,7 @@ async function main() {
       if (/challenges\.cloudflare\.com/.test(u)) requests.push('turnstile-any');
       if (/\/api\/auth\/(wechat|demo)/.test(u)) requests.push('legacy-auth');
     });
-    await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await page.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(page);
     assert.equal(await page.locator('#wechatQrShell').count(), 0);
     assert.equal(await page.locator('#demoLoginBtn').count(), 0);
@@ -487,7 +487,7 @@ async function main() {
     const errs2 = [];
     const notes2 = [];
     attachDiagnostics(p2, errs2, notes2);
-    await p2.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await p2.goto(BASE + '/?intro=0', { waitUntil: 'domcontentloaded' });
     await waitCloudReady(p2);
     await p2.click('#accountBtn');
     await p2.fill('#loginUsername', username);
