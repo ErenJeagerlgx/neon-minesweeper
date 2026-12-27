@@ -9,6 +9,32 @@
 ### Planned
 - 观测 24 小时 Cloudflare Workers / D1 免费额度与错误率；继续按 `docs/模块化架构与迁移路线图.md` 推进模块化。
 
+## [3.11.0] - 2026-12-27
+
+### Added
+- **「六技能集结 · 矩阵启动」网页载入动画**：`index.html` 新增整块 `.ni-*` 样式、`#neonIntro` 载入层与 `createNeonIntro()` 控制器；网页打开时依次呈现六个技能角色（雷区爆破、无伤猜测、不死之身、起死回生、天眼窥视、横扫千军）、矩阵网格、扫描光效、标题与进度条，进度条按真实加载阶段推进：`ui`（760ms）→ `skills`（1200ms，六角色图片 load / decode）→ `board`（2080ms，棋盘初始化）→ `ready`（3980ms，棋盘、技能资源与字体全部就绪）。动画总时长基准 **5.38 秒**（`MIN_TOTAL_MS=5380`、`EXIT_AT=4700`、`EXIT_FADE_MS=680`），满足至少 5 秒要求；真实加载阻塞时可冻结进度等待，累计最多顺延 **3 秒**（`PAUSE_CAP_MS=3000`）后强制放行；点击任意位置或按 `Esc` 可跳过（`SKIP_FADE_MS=320`）；`?intro=0` / `?intro=off` 仅用于自动化与性能测试绕过；`9200ms` watchdog 兜底防卡死；中英文随当前语言切换，`prefers-reduced-motion` 下关闭粒子 / 扫描 / 角色入场动画并保留进度与角色呈现。
+- **桌面 / 手机差异化入场与视觉比例**：桌面与横屏平板（宽度 >820px）入场顺序为 `boom → immortal → guess → revive → skyeye → sweep`；手机端（≤820px，含竖屏与横屏）调整为 `boom → guess → immortal → revive → skyeye → sweep`（先「无伤猜测」再「不死之身」）。角色视觉比例统一为 revive 1.30、boom 1.08、immortal 1.28、guess 1.00、skyeye 1.06、sweep 1.14；修复雷区爆破盾牌左侧被裁切、起死回生桌面与手机端偏小、横屏平板 / 手机角色列被撑宽裁切及手机竖屏起死回生翅膀左缘裁切的问题，保证桌面、1024×768 横屏平板、390×844 手机竖屏、667×375 / 844×390 手机横屏下角色不裁切、不遮挡标题与进度条。
+- 新增载入动画专项测试 `tests/cloudflare/run-intro-tests.mjs`（9 项）与 npm 脚本 `test:intro`，并在 `tests/run-all.mjs` 中加入该专项步骤（完整回归 12 步 → **13 步**）。
+
+### Changed
+- `window.NeonMines` 新增不可枚举只读调试方法 `introSnapshot()`（以 `Object.defineProperty(..., enumerable:false)` 挂载后再 `Object.freeze`），不改变既有 `NeonMines` 接口键集合；`init()` 内增加 `NeonIntro.mark('ui')` 与 `mark('init')` 钩子。
+- 既有浏览器测试与性能测试页面跳转统一改为 `/?intro=0`，避免 5 秒载入层阻塞；`tests/phase1/compare-phase1-reports.mjs` 增加 `LOADER_KEYFRAMES` 白名单（11 个 `ni*` keyframes）；静态测试的 `HOOK_ANCHOR` 更新为 `window.NeonMines = {`（性能 A/B 脚本兼容旧基线 `Object.freeze({` 锚点）。
+- 不修改 `worker/`、`migrations/`、`wrangler.jsonc`、数据库表结构、云端 API 契约、密钥与用户数据；不改变既有技能数值、判定、结算顺序与技能切入特效。
+- 快进合并功能分支 `feature/loading-intro`（提交 `b12baf5`）到 `main`，统一更新对外版本号为 **3.11.0**（`README.md` 标题与当前版本、`package.json`、`package-lock.json` 根版本、`CHANGELOG.md` 本条目与 README 阶段 / 文档索引）。
+
+### Deployed
+- **3.11.0 已部署上线（前端与国内直连版变更）**：
+  - 发布期间只读留档远程 D1：`backups/neon-minesweeper-remote-20261227T102916Z.sql`（51,025 字节，13 表 / 248 条 INSERT，SHA-256 `d0efd2a059cd9801e760619f69f693665924fe43ec9a9ca45ed922180af84884`）；本次未执行 D1 迁移、未改动用户数据。
+  - Worker `neon-minesweeper-api` 无代码 / 配置 / 迁移变更，未重新部署，保持 Version ID `e418d954-ae46-4dbc-8111-d57cac2e85c0`（3.9.1）；线上 `GET /api/health` 200（`ok=true`、`storage=d1`、`environment=production`、`registrationEnabled=true`、`turnstileConfigured=true`、`wechatConfigured=false`、`demoLogin=false`），`GET /api/state` 200。
+  - `npm run build:site` → `dist/index.html` **1,764,704 字节**，SHA-256 `23e595be3a2495bf3ec02074932f657f5a3cefb328533da010d29b80182c4ee4`；经本机代理手动发布 Cloudflare Pages Production **`https://164e54c2.neon-minesweeper.pages.dev`**；自定义域 `https://neon.luangaoxiang.ccwu.cc/`、备用域 `https://neon-minesweeper.pages.dev/` 与新部署子域均 200，字节数与 SHA-256 与本地一致；代理 Headless Edge 实测载入动画 5.38 秒完成并完全清理、桌面六角色顺序正确、`cloud.ready=true`、`cloud.disabled=false`、账号入口可见、81 格棋盘、应用错误 0（仅 Cloudflare 自动注入的 Web Analytics beacon 外部 `ERR_SSL_PROTOCOL_ERROR` 诊断）。
+  - 国内直连版：`npm run build:cn` → `dist-cn/index.html` **1,764,955 字节**，SHA-256 `054804a0ae32ee5a5aea9a6444791c0a6c0ecb0ca7f15cae87f544623348e2b1`；`npm run test:cn` → `CN_DIRECT_SMOKE_PASS`；更新花生壳资源 `1798117169599095956` 成功（`effective=settled`）；无代理 `curl -L --noproxy "*"` 200（1,764,955 字节，0.827 秒，哈希一致）；无代理 Headless Edge 实测载入动画 5.38 秒完成并完全清理、`cloud.disabled=true`、`cloud.ready=true`、`cloud.available=false`、账号入口 `display:none`、本地存档入口可见、上传对局按钮隐藏、仅请求 `gicp.fun`、跨站请求 0、控制台错误 0。
+
+### Verified
+- `npm run check`：**63/63** 个 JS/MJS 文件与配置 / 迁移 / 前端标记 / 模块同步检查通过。
+- 载入动画专项 `npm run test:intro`：**9/9 PASS**（`?intro=0` 绕过；桌面 ≥5 秒与六角色顺序；技能图片解码延迟 2 秒时冻结等待并顺延；就绪信号长期缺失最多多等 3 秒后强制放行；点击与 Esc 跳过；英文模式无中文残留；390×844 手机竖屏先无伤猜测再不死之身且不裁切；667×375 手机横屏不裁切不遮挡；1024×768 横屏平板桌面顺序且不遮挡）。
+- 完整 `node tests/run-all.mjs`：**13/13 步全部通过**（386.2 秒），含静态检查、紧凑存储单测 6/6、构建、载入动画专项 9/9、第一阶段 11/11 + 对照 11/11、音乐 7/7、A/B 性能、游戏烟测 6/6、本地 API 16/16、本地 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8。
+- 发布后 `npm run check`、`npm run build:site` / `build:cn`、`npm run test:cn` 通过；线上双端 curl 字节 / 哈希与无头 Edge 加载校验通过。未重跑需真实 Turnstile 人工注册的 `run-remote-tests.mjs`；未重跑真机（手机 / iPad）视觉回归。
+
 ## [3.10.0] - 2026-12-26
 
 ### Added

@@ -1,32 +1,33 @@
-回归与验收摘要（2026-12-26，3.10.0 当前版本，main 分支）
+回归与验收摘要（2026-12-27，3.11.0 当前版本，main 分支）
 
 版本与线上状态
-- 仓库 main：3.10.0（功能分支 feature/skill-cutin-bones：91fd1da、5b8480f、78709f4、87d4d53 已快进合并；发布文档见最新 main）
-- Cloudflare 完整版线上：3.10.0 前端（Pages 已手动发布 Production 部署 f217d641.neon-minesweeper.pages.dev；dist/index.html 1,721,512 字节，SHA-256 699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878，与线上一致；Worker 未变更，保持 3.9.1 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；D1 部署前已备份、未迁移、未写入）
-- 国内直连版线上：3.10.0（https://gicp.fun/s/uz0iu2 -> 200，1,721,763 字节，SHA-256 e4c39c9106c607ac23531f14973cb3ec5c144c3151a42aaa2746a2451656885e，与 dist-cn/index.html 一致，0.910 秒）
-- Cloudflare 线上文件：1,721,512 字节，SHA-256 699bd5d12dc120806d637685cde7924a180aa655ea9b59c9094e4769cc344878，自定义域与备用域均 200 且与本地 dist/index.html 一致
+- 仓库 main：3.11.0（功能分支 feature/loading-intro：b12baf5 已快进合并；发布文档见最新 main）
+- Cloudflare 完整版线上：3.11.0 前端（Pages 已手动发布 Production 部署 164e54c2.neon-minesweeper.pages.dev；dist/index.html 1,764,704 字节，SHA-256 23e595be3a2495bf3ec02074932f657f5a3cefb328533da010d29b80182c4ee4，与线上一致；Worker 未变更，保持 3.9.1 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；D1 只读备份、未迁移、未写入）
+- 国内直连版线上：3.11.0（https://gicp.fun/s/uz0iu2 -> 200，1,764,955 字节，SHA-256 054804a0ae32ee5a5aea9a6444791c0a6c0ecb0ca7f15cae87f544623348e2b1，与 dist-cn/index.html 一致，0.827 秒）
 
 一、本地自动化测试
-- npm run check：通过（62/62 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
-- node tests/run-all.mjs：12/12 步通过（325.6 秒）
-  - 静态检查、紧凑存储单测 6/6、构建、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 16/16、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
+- npm run check：通过（63/63 个 JS/MJS 文件 + 配置 / 迁移 / 前端标记 / 模块同步）
+- npm run test:intro：载入动画专项 9/9 PASS（?intro=0 绕过、桌面 ≥5 秒与六角色顺序、技能图片解码延迟 2 秒顺延、就绪信号缺失最多多等 3 秒强制放行、点击与 Esc 跳过、英文无中文残留、390×844 先无伤猜测再不死之身且不裁切、667×375 手机横屏不裁切不遮挡、1024×768 横屏平板桌面顺序且不遮挡）
+- node tests/run-all.mjs：13/13 步通过（386.2 秒）
+  - 静态检查、紧凑存储单测 6/6、构建、载入动画专项 9/9、第一阶段回归 11/11 + 对照 11/11、音乐与声音设置 7/7、A/B 性能 PASS、游戏前端烟测 6/6、本地 Worker API/安全 16/16、本地浏览器 E2E 10/10、未完成对局 API 8/8、未完成对局 E2E 8/8
 
-二、3.10.0 六技能骨骼切入与起死回生 4.5 秒
-- 六技能实机验收：雷区爆破、无伤猜测、不死之身、起死回生、天眼窥视、横扫千军 6/6 PASS（真实成功路径触发 / 次数与充能扣减正确 / 结束清理 / 可重播；未生效不播）
-- 黄金基线：6 场景 94 步 6/6 PASS（label baseline-revive-45s；与原基线差异仅为起死回生 4.5 秒文案 / 时序）
-- 起死回生 XL：8/8 PASS；4.5 秒时序专项 PASS（约 2.4 秒仍在复活与切入，4.58 秒完成复活，4.64 秒切入层清理，雷保持未揭开，0 报错）
-- 布局：六角色 1440 居中无矩形底板，仅保留 aura / ground / bloom / 两圈 ring / 16 ember / 主色 drop-shadow；1920×1080、1440×900、1280×800、1024×768、768×1024、390×844 六视口人物中心与可见棋盘中心误差 ≤0.5px
-- 蒙皮修复：雷区爆破、不死之身、天眼窥视、横扫千军四角色腿部权重重做，扭曲 / 过粗 / 过细变形消除
+二、3.11.0 六技能集结 · 矩阵启动载入动画
+- 入口与时长：index.html 整块 .ni-* 样式、#neonIntro 载入层与 createNeonIntro() 控制器；MIN_TOTAL_MS=5380、EXIT_AT=4700、EXIT_FADE_MS=680、SKIP_FADE_MS=320、PAUSE_CAP_MS=3000；基础约 5.38 秒（至少 5 秒），真实加载阻塞最多顺延 3 秒后强制放行；9200ms watchdog 兜底；?intro=0 / ?intro=off 仅测试绕过
+- 入场顺序：桌面 / 横屏平板（>820px）boom → immortal → guess → revive → skyeye → sweep；手机（≤820px）boom → guess → immortal → revive → skyeye → sweep（先无伤猜测再不死之身）
+- 比例与布局修正：revive 1.30、boom 1.08、immortal 1.28、guess 1.00、skyeye 1.06、sweep 1.14；修复雷区爆破盾牌左侧裁切、起死回生偏小、横屏平板 / 手机角色列撑宽裁切与手机竖屏翅膀左缘裁切
+- 调试接口：window.NeonMines.introSnapshot() 以不可枚举只读属性挂载，不改变既有接口键集合
+- 测试适配：既有浏览器测试与性能测试跳转改为 /?intro=0；compare-phase1-reports.mjs 增加 LOADER_KEYFRAMES 白名单（11 个 ni* keyframes）；HOOK_ANCHOR 更新为 window.NeonMines = {（性能 A/B 兼容旧锚点）
 
-三、生产部署实测（2026-12-26）
-- 远程 D1 备份：backups/neon-minesweeper-remote-20261226T155535Z.sql，42,458 字节，13 表 / 196 条 INSERT，SHA-256 d0437cb7f9ebfda559c993d5cdac1f3dc91e19ac0a5d09ecdb448cee4e9e0bd2；校验文件与清单生成成功
+三、生产部署实测（2026-12-27）
+- 远程 D1 只读备份：backups/neon-minesweeper-remote-20261227T102916Z.sql，51,025 字节，13 表 / 248 条 INSERT，SHA-256 d0efd2a059cd9801e760619f69f693665924fe43ec9a9ca45ed922180af84884；校验文件与清单生成成功
 - Worker（无变更）：未重新部署，保持 Version ID e418d954-ae46-4dbc-8111-d57cac2e85c0；线上 GET /api/health 200（ok=true、storage=d1、environment=production、registrationEnabled=true、turnstileConfigured=true、wechatConfigured=false、demoLogin=false）；GET /api/state 200；无 D1 迁移、无 secret 变更
-- Cloudflare Pages：npm run build:site -> dist/index.html 1,721,512 字节 SHA-256 699bd5d1…c344878；经本机代理 wrangler pages deploy 手动发布 f217d641.neon-minesweeper.pages.dev（上传 1 个新文件 + 1 个已存在，4.73 秒）；自定义域 200（1,721,512 字节，1.894 秒，哈希一致），备用域 200（1,721,512 字节，2.039 秒，哈希一致）
-- Cloudflare 线上页面（代理 Headless Edge）：cloud.ready=true、cloud.disabled=false、账号入口 display:flex、81 格棋盘、含 skill-cutin-layer / skill-cutin-aura / createSkillCutinService、无 .skill-cutin-panel、含 4.5 秒与 reviveCopyPulse 4.5s；应用错误 0（仅 Cloudflare 自动注入 Web Analytics beacon 的已知外部 ERR_SSL_PROTOCOL_ERROR 诊断）
-- 国内直连版：npm run build:cn -> dist-cn/index.html 1,721,763 字节 SHA-256 e4c39c91…56885e；npm run test:cn -> CN_DIRECT_SMOKE_PASS；hsk-cli 更新资源 1798117169599095956 成功（effective=settled）；无代理直连 200，1,721,763 字节，0.910 秒，哈希一致
-- 国内直连版线上页面（无代理 Headless Edge）：就绪约 2268ms、cloud.disabled=true、cloud.ready=true、账号入口隐藏、本地存档可见、上传对局隐藏、页脚国内直连版文案、81 格棋盘、含切入与 4.5 秒标记；请求 2 次均同站、跨站 0、控制台错误 0
+- Cloudflare Pages：npm run build:site -> dist/index.html 1,764,704 字节 SHA-256 23e595be3a2495bf3ec02074932f657f5a3cefb328533da010d29b80182c4ee4；经本机代理 wrangler pages deploy 手动发布 164e54c2.neon-minesweeper.pages.dev（上传 1 个新文件 + 1 个已存在，17.55 秒）；自定义域 200（1,764,704 字节，7.661 秒，哈希一致），备用域 200（3.314 秒，哈希一致），新部署子域 200（3.079 秒，哈希一致）
+- Cloudflare 线上页面（代理 Headless Edge）：载入动画运行中 state=running、桌面六角色顺序、实际 5.384 秒完成并完全移除载入层（finishedElapsedMs=5384、forced=false）；cloud.ready=true、cloud.disabled=false、cloud.available=true、账号入口 display:flex、81 格棋盘；应用错误 0（仅 Cloudflare 自动注入 Web Analytics beacon 的已知外部 ERR_SSL_PROTOCOL_ERROR 诊断）
+- 国内直连版：npm run build:cn -> dist-cn/index.html 1,764,955 字节 SHA-256 054804a0ae32ee5a5aea9a6444791c0a6c0ecb0ca7f15cae87f544623348e2b1；npm run test:cn -> CN_DIRECT_SMOKE_PASS；hsk-cli 更新资源 1798117169599095956 成功（effective=settled）；无代理直连 200，1,764,955 字节，0.827 秒，哈希一致
+- 国内直连版线上页面（无代理 Headless Edge）：载入动画运行中 state=running、桌面六角色顺序、实际 5.382 秒完成并完全移除载入层（finishedElapsedMs=5382、forced=false）、cloud.disabled=true、cloud.ready=true、cloud.available=false、账号入口 display:none、本地存档入口可见、上传对局按钮隐藏、页脚国内直连版文案、81 格棋盘；请求仅 gicp.fun、跨站 0、控制台错误 0
 
 四、历史版本证据
+- 3.10.0：六技能角色骨骼级切入特效、无背景光影居中、起死回生 4.5 秒；发布记录见 CHANGELOG.md、docs/部署验收报告.md 第 0.3 节与 Git 历史（Pages f217d641，dist 1,721,512 字节、dist-cn 1,721,763 字节）
 - 3.9.1：Worker 反滥用加固（仅 Worker 变更）部署与验收见 CHANGELOG.md、docs/部署验收报告.md 第 0.2 节与 Git 历史
 - 3.9.0：国际版手动「上传对局」按钮、Pages 手动发布 547330cb 与国内直连版更新见 CHANGELOG.md、docs/部署验收报告.md 与 Git 历史
 - 3.8.0 / 3.7.0 / 3.6.1 及更早版本：docs/、docs/phase1/、docs/phase2/ 下基线与部署报告、docs/cn-direct/国内直连版说明.md、docs/phase3/01-未完成对局云端暂存与恢复.md 与 Git 历史
