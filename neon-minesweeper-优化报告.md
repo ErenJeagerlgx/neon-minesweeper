@@ -1,6 +1,15 @@
-# NEON MINESWEEPER 优化与修复报告（3.10.0 当前版本，2026-12-26）
+# NEON MINESWEEPER 优化与修复报告（3.11.0 当前版本，2026-12-27）
 
-本报告记录《霓虹雷区 NEON MINESWEEPER》当前版本的性能、体积与工程优化结果，以及 3.4.0 → 3.10.0 的关键优化脉络。3.1.0 / 3.2.0 的旧 Node.js / SQLite / 微信阶段性能记录保留在 Git 历史中。
+本报告记录《霓虹雷区 NEON MINESWEEPER》当前版本的性能、体积与工程优化结果，以及 3.4.0 → 3.11.0 的关键优化脉络。3.1.0 / 3.2.0 的旧 Node.js / SQLite / 微信阶段性能记录保留在 Git 历史中。
+
+## 3.11.0 增量：六技能集结载入动画、真实加载闸门与移动端布局修正
+
+- **零新增网络资源的载入动画**：在 `index.html` 内联 `.ni-*` 样式、`#neonIntro` DOM 与 `createNeonIntro()` 控制器，复用既有六角色 rig / 纹理资源，不新增独立图片或脚本请求；载入层在退场完成后从 DOM 移除，不保留常驻节点与渲染循环。
+- **真实加载闸门与时长控制**：进度条不是纯定时假进度，而是按 `ui`（760ms）/ `skills`（1200ms，六图 load / decode）/ `board`（2080ms，棋盘初始化）/ `ready`（3980ms，棋盘、技能资源、字体就绪）推进；基础总时长 `MIN_TOTAL_MS=5380`（约 5.38 秒），真实加载阻塞累计最多顺延 `PAUSE_CAP_MS=3000` 后强制放行；`9200ms` watchdog 兜底；点击 / Esc 跳过（`SKIP_FADE_MS=320`），`?intro=0` / `?intro=off` 仅用于自动化与性能测试绕过。
+- **移动端与横屏布局优化**：给 `.ni-cast` / `.ni-slot` / `.ni-art-wrap` 补 `min-width:0`，解决横屏平板 / 手机角色列被内容 `min-content` 撑宽导致的裁切；手机横屏（≤820px 且 max-height≤540px）改为底部对齐并限制角色列高度，避免遮挡标题与进度条；手机竖屏角色列宽收窄为 `min(560px,84vw)`，消除 390×844 起死回生翅膀左缘约 9.6px 裁切；`niCharIn` 用负溢出 `clip-path` 防盾牌裁切；统一角色比例 revive 1.30、boom 1.08、immortal 1.28、guess 1.00、skyeye 1.06、sweep 1.14。
+- **体积变化**：载入动画内联后，`dist/index.html` 1,721,512 → **1,764,704 字节**（+43,192 字节，SHA-256 `23e595be…`），`dist-cn/index.html` 1,721,763 → **1,764,955 字节**（+43,192 字节，SHA-256 `054804a0…`）；仍为单文件、零额外运行时依赖、无新增网络请求。
+- **验证**：`npm run check` 63/63；载入动画专项 `npm run test:intro` **9/9**；完整 `node tests/run-all.mjs` **13/13 步**（386.2 秒）；`npm run test:cn` → `CN_DIRECT_SMOKE_PASS`；线上双端 curl 哈希一致，无头 Edge 实测载入动画约 5.38 秒完成并完全清理（桌面六角色顺序、手机端先无伤猜测再不死之身由专项测试覆盖）。
+- **上线**：`feature/loading-intro`（`b12baf5`）快进合并 `main` 后，手动发布 Cloudflare Pages `164e54c2.neon-minesweeper.pages.dev` 并更新花生壳资源 `1798117169599095956`；Worker / D1 未变更。线上验收见 `验收报告.md` 与 `生产部署清单.md`。
 
 ## 3.10.0 增量：六技能骨骼切入、无背景光影居中与起死回生 4.5 秒
 

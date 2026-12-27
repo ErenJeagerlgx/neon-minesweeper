@@ -1,5 +1,7 @@
-# API 文档 · NEON MINESWEEPER 3.2.0
+# API 文档 · NEON MINESWEEPER 3.2.0（历史归档，当前 3.11.0 已迁移 Cloudflare Worker）
 
+> **历史归档说明**：本文件只描述 3.2.0 的 Node.js `server.js` 旧接口，**不是当前生产契约**。当前 3.11.0 使用 Cloudflare Worker `/api/*` 与 D1，实际路由与数据结构以 `worker/index.js`、`worker/*.js`、`migrations/` 和 `ARCHITECTURE.md` 为准；API 路径保持兼容并在此基础上扩展了账号、同步 / 合并、云端未完成对局与管理接口。原文保留在 Git 历史与下方，仅作 3.2.0 → 3.3.0 迁移对照。
+>
 > 后端：`server.js`（单文件 Node.js HTTP 服务，零第三方依赖，需 Node.js ≥ 22.5）。
 > 默认监听：`http://127.0.0.1:3000`（由 `HOST`、`PORT` 控制）。
 > 前端与 API 同源部署；所有 JSON 响应默认带 `Cache-Control: no-store`。本文件描述 **3.2.0 现状**，即当前唯一实现的真实契约；迁移后必须保持兼容。

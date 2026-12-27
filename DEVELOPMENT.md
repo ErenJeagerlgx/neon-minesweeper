@@ -1,4 +1,6 @@
-# 开发规范 · NEON MINESWEEPER
+# 开发规范 · NEON MINESWEEPER（3.2.0 历史归档；当前 3.11.0 流程见 README / ARCHITECTURE）
+
+> **历史归档说明**：本文适用版本为旧 Node.js 阶段 **3.2.0**，其中 `server.js` / `npm run verify` 等流程已不参与当前生产与统一测试。当前 3.11.0 的开发、构建、测试与发布规范请以 `README.md` 第四节、`ARCHITECTURE.md`、`生产部署清单.md` 为准；3.2.0 原文仅作历史参考保留。
 
 > 适用版本：3.2.0。本文是后续所有修改（人工或 AI）必须遵循的流程、边界与测试规范。GitHub Desktop 图形界面操作步骤见 [`docs/GitHub-Desktop操作指南.md`](docs/GitHub-Desktop操作指南.md)。
 
